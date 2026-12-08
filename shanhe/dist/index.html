@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101d1b">
+<link rel="icon" href="data:,"><title>山河游观 · 中国山水画沉浸展</title><link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="atlas.css?v=8"></head>
+<body>
+<header><a class="identity" href="./" aria-label="山河游观首页"><i class="sigil">山河<br>游观</i><span>山河游观<small>SHANHE GALLERY</small></span></a><div class="headright"><button id="catalog">藏画目录</button><i></i><button id="audio" aria-label="开启环境声" aria-pressed="false"><span class="bars"><b></b><b></b><b></b><b></b><b></b></span><span id="soundtext">静音</span></button></div></header>
+<main>
+<section class="stage" aria-label="三维画卷展厅">
+<div class="world"><canvas id="land" tabindex="0" aria-label="三维山水。拖动环顾，滚轮推进，方向键控制视角和行进。"></canvas></div>
+<div class="relief-room"><div class="cast-shadow"></div><canvas id="relief" tabindex="0" aria-label="立体山水舆图，拖动或按方向键旋转，滚轮缩放"></canvas><div id="atlaspins"></div></div><div class="veil"></div>
+<div class="intro"><div class="eyebrow"><i></i> 山水舆图 <span>/</span> PAINTED ATLAS</div><h1 id="title"></h1><div class="author" id="author"></div><p id="poem"></p><div class="actions"><button id="enter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10"/></svg>入山游历</button><button id="original">展阅原画</button></div></div>
+<div class="caption"><span class="diamond"></span><span id="caption">依画意重构 · 拖动环看山形</span></div>
+<div id="journey" hidden><div id="worldpins"></div><div class="tourbar"><div><small>山河游观　/　画境寻览</small><h2 id="journeyTitle"></h2></div><div class="tourmenu"><button id="mapBtn">游览图</button><button id="photo">留影</button><button id="leave">出画 ×</button></div></div>
+<div class="navdock"><strong id="waypoint">自由寻览</strong><span id="navhint">拖动环顾 · WASD 移动 · Q / E 升降</span><div><button id="sail">随卷导览</button><button id="freeBtn">自由行走</button><button id="compare">原画</button></div><label id="routeBar" hidden>游线<input id="routePosition" type="range" min="0" max="1000" value="0"></label></div>
+<div id="pad" aria-label="触控移动摇杆"><i></i></div><div class="altitude"><button id="upHill" aria-label="升高">＋</button><button id="downHill" aria-label="降低">−</button></div>
+<aside id="mapPanel" hidden><div class="panelhead"><strong>山水游览图</strong><button id="mapClose" aria-label="关闭地图">×</button></div><canvas id="map" width="312" height="320" aria-label="点击地点前往"></canvas><small>点地面前往 · 点景名近观</small><div id="mapList"></div></aside></div>
+</section>
+<footer><div class="shelftitle"><span>典藏画卷</span><small>THE COLLECTION</small><div class="line"></div><span id="count"></span></div><div class="shelf" id="shelf"></div></footer>
+</main>
+<dialog id="directory"><div class="dialoghead"><div><small>COLLECTION INDEX</small><h2>藏画目录</h2></div><button class="close" aria-label="关闭目录">×</button></div><div id="list"></div></dialog>
+<dialog id="tour"><div class="viewer"><img id="detail" draggable="false" alt=""><div class="viewshade"></div><div class="viewtop"><div><small>山河游观　/　原作细读</small><h2 id="viewtitle"></h2></div><button id="exit">关闭原作　×</button></div><div class="viewbottom"><div class="readout"><strong id="spot"></strong><p id="reading"></p></div><div class="tools"><button id="play">暂停巡游</button><label>画幅位置<input id="position" type="range" min="0" max="1000" value="50"></label><button id="minus" aria-label="缩小画作">−</button><button id="plus" aria-label="放大画作">＋</button><button id="info">题签</button></div></div><aside id="note" hidden></aside></div></dialog>
+<dialog id="postcard"><img id="postImage" alt="当前画境的留影"><div><a id="savePhoto">保存 PNG</a><button id="closePhoto">回到画中</button></div></dialog><dialog id="siteDetail"><button id="siteClose" aria-label="关闭赏析">×</button><div id="studyImage"></div><div class="studycopy"><small id="siteBy"></small><h2 id="siteName"></h2><p id="siteText"></p><button id="visitSite"></button><button id="nextSite">下一景</button></div></dialog>
+<script src="guides.js"></script><script src="relief-data.js"></script><script src="pigments.js"></script><script src="banks.js"></script><script src="relief.js"></script><script src="works.js"></script><script src="scenes.js?v=5"></script><script src="landscape.js?v=8"></script><script src="app.js?v=8"></script>
+</body></html>
