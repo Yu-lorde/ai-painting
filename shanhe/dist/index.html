@@ -1,26 +1,371 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101d1b">
-<link rel="icon" href="data:,"><title>山河游观 · 中国山水画沉浸展</title><link rel="stylesheet" href="style.css?v=8">
-<link rel="stylesheet" href="atlas.css?v=8"></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#efecdf">
+  <link rel="icon" href="data:,">
+  <title>可游可居 · 山河游观 — 中国山水画构图三维重构与多模态交互</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
 <body>
-<header><a class="identity" href="./" aria-label="山河游观首页"><i class="sigil">山河<br>游观</i><span>山河游观<small>SHANHE GALLERY</small></span></a><div class="headright"><button id="catalog">藏画目录</button><i></i><button id="audio" aria-label="开启环境声" aria-pressed="false"><span class="bars"><b></b><b></b><b></b><b></b><b></b></span><span id="soundtext">静音</span></button></div></header>
-<main>
-<section class="stage" aria-label="三维画卷展厅">
-<div class="world"><canvas id="land" tabindex="0" aria-label="三维山水。拖动环顾，滚轮推进，方向键控制视角和行进。"></canvas></div>
-<div class="relief-room"><div class="cast-shadow"></div><canvas id="relief" tabindex="0" aria-label="立体山水舆图，拖动或按方向键旋转，滚轮缩放"></canvas><div id="atlaspins"></div></div><div class="veil"></div>
-<div class="intro"><div class="eyebrow"><i></i> 山水舆图 <span>/</span> PAINTED ATLAS</div><h1 id="title"></h1><div class="author" id="author"></div><p id="poem"></p><div class="actions"><button id="enter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10"/></svg>入山游历</button><button id="original">展阅原画</button></div></div>
-<div class="caption"><span class="diamond"></span><span id="caption">依画意重构 · 拖动环看山形</span></div>
-<div id="journey" hidden><div id="worldpins"></div><div class="tourbar"><div><small>山河游观　/　画境寻览</small><h2 id="journeyTitle"></h2></div><div class="tourmenu"><button id="mapBtn">游览图</button><button id="photo">留影</button><button id="leave">出画 ×</button></div></div>
-<div class="navdock"><strong id="waypoint">自由寻览</strong><span id="navhint">拖动环顾 · WASD 移动 · Q / E 升降</span><div><button id="sail">随卷导览</button><button id="freeBtn">自由行走</button><button id="compare">原画</button></div><label id="routeBar" hidden>游线<input id="routePosition" type="range" min="0" max="1000" value="0"></label></div>
-<div id="pad" aria-label="触控移动摇杆"><i></i></div><div class="altitude"><button id="upHill" aria-label="升高">＋</button><button id="downHill" aria-label="降低">−</button></div>
-<aside id="mapPanel" hidden><div class="panelhead"><strong>山水游览图</strong><button id="mapClose" aria-label="关闭地图">×</button></div><canvas id="map" width="312" height="320" aria-label="点击地点前往"></canvas><small>点地面前往 · 点景名近观</small><div id="mapList"></div></aside></div>
-</section>
-<footer><div class="shelftitle"><span>典藏画卷</span><small>THE COLLECTION</small><div class="line"></div><span id="count"></span></div><div class="shelf" id="shelf"></div></footer>
-</main>
-<dialog id="directory"><div class="dialoghead"><div><small>COLLECTION INDEX</small><h2>藏画目录</h2></div><button class="close" aria-label="关闭目录">×</button></div><div id="list"></div></dialog>
-<dialog id="tour"><div class="viewer"><img id="detail" draggable="false" alt=""><div class="viewshade"></div><div class="viewtop"><div><small>山河游观　/　原作细读</small><h2 id="viewtitle"></h2></div><button id="exit">关闭原作　×</button></div><div class="viewbottom"><div class="readout"><strong id="spot"></strong><p id="reading"></p></div><div class="tools"><button id="play">暂停巡游</button><label>画幅位置<input id="position" type="range" min="0" max="1000" value="50"></label><button id="minus" aria-label="缩小画作">−</button><button id="plus" aria-label="放大画作">＋</button><button id="info">题签</button></div></div><aside id="note" hidden></aside></div></dialog>
-<dialog id="postcard"><img id="postImage" alt="当前画境的留影"><div><a id="savePhoto">保存 PNG</a><button id="closePhoto">回到画中</button></div></dialog><dialog id="siteDetail"><button id="siteClose" aria-label="关闭赏析">×</button><div id="studyImage"></div><div class="studycopy"><small id="siteBy"></small><h2 id="siteName"></h2><p id="siteText"></p><button id="visitSite"></button><button id="nextSite">下一景</button></div></dialog>
-<script src="guides.js"></script><script src="relief-data.js"></script><script src="pigments.js"></script><script src="banks.js"></script><script src="relief.js"></script><script src="works.js"></script><script src="scenes.js?v=5"></script><script src="landscape.js?v=8"></script><script src="app.js?v=8"></script>
-</body></html>
+  <header class="topbar">
+    <a class="identity" href="./" aria-label="山河游观首页">
+      <i class="sigil">山河<br>游观</i>
+      <span>
+        山河游观
+        <small>SHANHE GALLERY · 可游可居</small>
+      </span>
+    </a>
+    <nav class="headright" aria-label="展厅工具">
+      <button id="workshopBtn" class="navbtn">入画工坊</button>
+      <i class="sep"></i>
+      <button id="catalogBtn" class="navbtn">藏画目录</button>
+      <i class="sep"></i>
+      <button id="audioBtn" class="navbtn audio-btn" aria-label="开启空间环境声" aria-pressed="false">
+        <span class="bars"><b></b><b></b><b></b><b></b><b></b></span>
+        <span id="soundText">静音</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="三维山水舆图与沉浸展厅">
+      <!-- Fullscreen 3D Living Landscape Canvas -->
+      <div class="world">
+        <canvas id="land" tabindex="0" aria-label="三维山水画境。拖动环顾，WASD移动，Q/E升降，双击前往。"></canvas>
+      </div>
+
+      <!-- Homepage 3D Painted Relief Atlas -->
+      <div class="relief-room">
+        <div class="cast-shadow"></div>
+        <canvas id="relief" tabindex="0" aria-label="立体山水舆图，拖动旋转，滚轮缩放"></canvas>
+        <div id="atlaspins"></div>
+
+        <!-- 3-Mode Visualization Switcher -->
+        <div class="atlas-toolbar" role="tablist" aria-label="舆图视图模式">
+          <button class="mode-tab active" data-mode="painted" role="tab" aria-selected="true">彩墨舆图</button>
+          <button class="mode-tab" data-mode="composition" role="tab" aria-selected="false">三远构图</button>
+          <button class="mode-tab" data-mode="elevation" role="tab" aria-selected="false">高程重构</button>
+        </div>
+
+        <!-- Custom Reconstruction Banner (hidden unless user reconstructed a custom painting) -->
+        <div id="customBanner" class="custom-banner" hidden>
+          <span id="customLabel">自选画作重构</span>
+          <button id="openAnalysisBtn" type="button">拆解过程</button>
+          <button id="exitCustomBtn" type="button">返回典藏</button>
+        </div>
+
+        <!-- Composition / Elevation Explanation Legend (shown in composition/elevation modes) -->
+        <aside id="atlasLegend" class="atlas-legend" hidden>
+          <div class="legend-head">
+            <strong id="legendTitle">三远构图解析</strong>
+            <span id="legendSub">郭熙《林泉高致》</span>
+          </div>
+          <p id="legendText"></p>
+          <div id="legendKeys" class="legend-keys"></div>
+        </aside>
+      </div>
+
+      <!-- Homepage Left Curatorial Intro -->
+      <div class="intro">
+        <div class="eyebrow"><i></i> 山水舆图 <span>/</span> PAINTED ATLAS</div>
+        <div class="sanyuan-badge" id="sanyuanBadge"></div>
+        <h1 id="title">千里江山图</h1>
+        <div class="author" id="author">北宋 · 王希孟</div>
+        <p id="poem"></p>
+        <div class="actions">
+          <button id="enter" class="btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10"/>
+            </svg>
+            <span>入画卧游</span>
+          </button>
+          <button id="original" class="btn-link">展阅原画</button>
+        </div>
+      </div>
+
+      <div class="caption">
+        <span class="diamond"></span>
+        <span id="caption">拖动转山 · 滚轮缩放 · 点签细读构图</span>
+      </div>
+
+      <!-- Immersive Inside-Painting HUD -->
+      <div id="journey" hidden>
+        <div id="worldpins"></div>
+
+        <!-- Top Bar inside 3D -->
+        <div class="tourbar">
+          <div class="tour-id">
+            <small>山河游观　/　画中卧游</small>
+            <div class="tour-title-row">
+              <h2 id="journeyTitle">千里江山图</h2>
+              <span id="liveMoodPill" class="live-pill">晴昼 · 自由寻览</span>
+            </div>
+          </div>
+          <div class="tourmenu">
+            <button id="audioBtnIn" class="hud-btn" aria-pressed="false">声景</button>
+            <button id="ttsBtn" class="hud-btn" aria-pressed="false" title="开启或关闭诗画语音导览">诵读：关</button>
+            <button id="mapBtn" class="hud-btn">构图对照图</button>
+            <button id="photoBtn" class="hud-btn">题诗留影</button>
+            <button id="leaveBtn" class="hud-btn hud-exit">出画 ×</button>
+          </div>
+        </div>
+
+        <!-- Poetic & Curatorial Response Slip -->
+        <aside id="poemToast" class="poem-toast" hidden>
+          <button id="toastClose" class="toast-close" aria-label="收起诗笺">×</button>
+          <div class="toast-tag" id="toastTag">高远 · 仰观青峰</div>
+          <div class="toast-poem" id="toastPoem"></div>
+          <p class="toast-note" id="toastNote"></p>
+        </aside>
+
+        <!-- Bottom-Left Navigation & SanYuan Dock -->
+        <div class="navdock">
+          <div class="dock-head">
+            <strong id="waypoint">自由寻览</strong>
+            <span id="navhint">拖动环顾 · WASD 移动 · Q/E 升降 · 双击前往</span>
+          </div>
+
+          <div class="sanyuan-bar" aria-label="三远构图视角">
+            <span class="bar-label">三远观法</span>
+            <button class="sy-btn" data-sy="gaoyuan">高远</button>
+            <button class="sy-btn" data-sy="shenyuan">深远</button>
+            <button class="sy-btn" data-sy="pingyuan">平远</button>
+          </div>
+
+          <div class="dock-actions">
+            <button id="walkBtn" title="第一人称身临其境步行与跳跃（快捷键 V）">步行漫游</button>
+            <button id="jumpBtn" hidden title="跳跃 / 空中再按施展二段轻功（空格键）">跳跃</button>
+            <button id="sailBtn">随卷导览</button>
+            <button id="freeBtn" hidden>自由飞游</button>
+            <button id="explodeBtn">白描解构</button>
+            <button id="atmoToggleBtn">四时气象</button>
+            <button id="compareBtn">展阅原画</button>
+          </div>
+
+          <label id="routeBar" class="route-bar" hidden>
+            <span>游线进度</span>
+            <input id="routePosition" type="range" min="0" max="1000" value="0">
+          </label>
+        </div>
+
+        <!-- Compact Atmosphere Popover (Mood + Weather + Mist) -->
+        <aside id="atmoPanel" class="atmo-panel" hidden>
+          <div class="panel-mini-head">
+            <strong>四时气象与烟岚</strong>
+            <button id="atmoClose" aria-label="关闭气象面板">×</button>
+          </div>
+          <div class="atmo-group">
+            <span class="atmo-label">时辰天光</span>
+            <div class="pill-row" id="moodBtns">
+              <button data-mood="dawn">晨曦</button>
+              <button data-mood="day" class="active">晴昼</button>
+              <button data-mood="dusk">暮霭</button>
+              <button data-mood="night">月夜</button>
+            </div>
+          </div>
+          <div class="atmo-group">
+            <span class="atmo-label">气象流变</span>
+            <div class="pill-row" id="weatherBtns">
+              <button data-weather="clear" class="active">晴朗</button>
+              <button data-weather="mist">烟岚</button>
+              <button data-weather="rain">烟雨</button>
+              <button data-weather="snow">飞雪</button>
+              <button data-weather="petals">落英</button>
+            </div>
+          </div>
+          <label class="atmo-slider">
+            <span>云雾浓淡</span>
+            <input id="mistSlider" type="range" min="40" max="230" value="100">
+          </label>
+        </aside>
+
+        <!-- Bottom-Right Multimodal Poetry / Voice Dock -->
+        <div id="mmDock" class="mm-dock">
+          <div id="quickChips" class="quick-chips" aria-label="推荐诗境与指令"></div>
+          <form id="mmForm" class="mm-form" autocomplete="off">
+            <button id="voiceBtn" type="button" class="mm-voice" title="点击语音说诗句或指令" aria-label="语音输入">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+                <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"/>
+              </svg>
+              <span id="voiceLabel">语音</span>
+            </button>
+            <input id="mmInput" type="text" placeholder="吟一句诗或说指令，如“独钓寒江雪”“高远主峰”“什么是三远法”">
+            <button type="submit" class="mm-send">入境</button>
+          </form>
+        </div>
+
+        <!-- Touch Joystick & Altitude -->
+        <div id="pad" aria-label="触控移动摇杆"><i></i></div>
+        <div class="altitude">
+          <button id="upHill" aria-label="升高">＋</button>
+          <button id="downHill" aria-label="降低">−</button>
+        </div>
+
+        <!-- Dual-Mode Minimap: Original Painting Sync <-> 3D Terrain Contours -->
+        <aside id="mapPanel" hidden>
+          <div class="panelhead">
+            <strong>构图与游览对照</strong>
+            <button id="mapClose" aria-label="关闭对照图">×</button>
+          </div>
+          <div class="map-tabs">
+            <button id="tabOriginalMap" class="active">原画构图联动</button>
+            <button id="tabTerrainMap">三维等高舆图</button>
+          </div>
+          <div class="map-canvas-wrap">
+            <canvas id="map" width="320" height="260" aria-label="点击画中位置前往"></canvas>
+          </div>
+          <small id="mapHint">红点为画中名胜 · 青标为当前视野 · 点景名飞临</small>
+          <div id="mapList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="collection-bar">
+      <div class="shelftitle">
+        <span>典藏画卷</span>
+        <small>THE COLLECTION</small>
+        <div class="line"></div>
+        <span id="count">01 / 03</span>
+      </div>
+      <div class="shelf" id="shelf"></div>
+    </footer>
+  </main>
+
+  <!-- Collection Directory Dialog -->
+  <dialog id="directory" class="paper-dialog">
+    <div class="dialoghead">
+      <div>
+        <small>COLLECTION INDEX</small>
+        <h2>藏画目录</h2>
+      </div>
+      <button class="close" aria-label="关闭目录">×</button>
+    </div>
+    <div id="list"></div>
+  </dialog>
+
+  <!-- Site Curatorial Study Dialog -->
+  <dialog id="siteDetail" class="paper-dialog">
+    <button id="siteClose" aria-label="关闭赏析">×</button>
+    <div id="studyImage"></div>
+    <div class="studycopy">
+      <div class="study-meta">
+        <small id="siteBy"></small>
+        <span id="siteTag" class="study-tag"></span>
+      </div>
+      <h2 id="siteName"></h2>
+      <div id="siteTech" class="study-tech"></div>
+      <p id="siteText"></p>
+      <div class="study-actions">
+        <button id="visitSite" class="btn-primary"></button>
+        <button id="nextSite" class="btn-text">下一景 →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Fullscreen High-Res Original Scroll Viewer -->
+  <dialog id="tour">
+    <div class="viewer">
+      <img id="detail" draggable="false" alt="">
+      <div class="viewshade"></div>
+      <div class="viewtop">
+        <div>
+          <small>山河游观　/　原作细读</small>
+          <h2 id="viewtitle"></h2>
+        </div>
+        <button id="exitTour">关闭原作　×</button>
+      </div>
+      <div class="viewbottom">
+        <div class="readout">
+          <strong id="spot"></strong>
+          <p id="reading"></p>
+        </div>
+        <div class="tools">
+          <button id="playTour">暂停巡游</button>
+          <label>画幅位置<input id="position" type="range" min="0" max="1000" value="50"></label>
+          <button id="minusZoom" aria-label="缩小画作">−</button>
+          <button id="plusZoom" aria-label="放大画作">＋</button>
+          <button id="infoBtn">题签</button>
+        </div>
+      </div>
+      <aside id="note" hidden></aside>
+    </div>
+  </dialog>
+
+  <!-- Museum Xuan-Paper Postcard Dialog -->
+  <dialog id="postcard" class="paper-dialog">
+    <div class="dialoghead compact">
+      <div>
+        <small>CALLIGRAPHY POSTCARD</small>
+        <h2>画境题诗留影</h2>
+      </div>
+      <button id="closePhotoTop" class="close" aria-label="关闭留影">×</button>
+    </div>
+    <img id="postImage" alt="当前画境的题诗留影">
+    <div class="postcard-actions">
+      <a id="savePhoto" class="btn-primary">保存高清 PNG</a>
+      <button id="closePhoto" class="btn-outline">回到画中</button>
+    </div>
+  </dialog>
+
+  <!-- Offline Chinese Painting 2D->3D Reconstruction Workshop Dialog -->
+  <dialog id="workshop" class="paper-dialog workshop-dialog">
+    <div class="dialoghead">
+      <div>
+        <small>OFFLINE COMPOSITION RECONSTRUCTOR</small>
+        <h2>入画工坊 · 任意山水画离线立体重构</h2>
+      </div>
+      <button id="workshopClose" class="close" aria-label="关闭工坊">×</button>
+    </div>
+    <p class="workshop-desc">
+      无需联网：纯本地执行<strong>绢纸留白压平 + 墨韵色阶提取 + 山水三远纵向先验 + 多尺度双边平滑</strong>，将任意中国山水画实时解构为语义分区与三维地形高程场，并载入立体「山水舆图」旋转赏鉴。
+    </p>
+
+    <div class="workshop-upload-row">
+      <label class="upload-drop" for="paintUpload">
+        <input id="paintUpload" type="file" accept="image/*" hidden>
+        <strong>上传本地山水画图像（JPG / PNG / WebP）</strong>
+        <span>点击选择文件，或直接在下方任选一幅馆藏原画演示实时拆解</span>
+      </label>
+      <div class="sample-btns">
+        <span>一键实测：</span>
+        <button type="button" class="sample-btn" data-sample="0">实测《千里江山图》</button>
+        <button type="button" class="sample-btn" data-sample="1">实测《富春山居图》</button>
+        <button type="button" class="sample-btn" data-sample="2">实测《早春图》</button>
+      </div>
+    </div>
+
+    <div id="reconResult" class="recon-result" hidden>
+      <div class="recon-grid">
+        <figure>
+          <img id="reconOrig" alt="原画输入">
+          <figcaption>① 原画输入</figcaption>
+        </figure>
+        <figure>
+          <img id="reconSem" alt="构图语义分割">
+          <figcaption>② 构图语义分割（留白/近坡/中峰/主峰）</figcaption>
+        </figure>
+        <figure>
+          <img id="reconDepth" alt="深度高程场">
+          <figcaption>③ 深度高程场（等高地形）</figcaption>
+        </figure>
+      </div>
+      <div class="recon-meta">
+        <div id="reconStats" class="recon-stats"></div>
+        <button id="applyReconBtn" class="btn-primary">载入立体山水舆图旋转赏览 →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="brush-texture.js"></script>
+  <script src="pigments.js"></script>
+  <script src="relief-data.js"></script>
+  <script src="works-guides.js"></script>
+  <script src="relief-atlas.js"></script>
+  <script src="multimodal-audio.js"></script>
+  <script type="module" src="three-landscape-engine.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
