@@ -67,8 +67,8 @@
         }
       ]
     },
-    '桥东执扇雅士': {
-      cue: 'fan',
+    '桥东展卷雅士': {
+      cue: 'sleeve',
       lines: [
         {
           voiceKey: 'fig_bridge_east_0',
@@ -83,7 +83,7 @@
       ]
     },
     '桥头临风高士': {
-      cue: 'staff',
+      cue: 'sleeve',
       lines: [
         {
           voiceKey: 'fig_bridgehead_0',
@@ -113,7 +113,7 @@
       ]
     },
     '水榭凭栏雅士': {
-      cue: 'fan',
+      cue: 'sleeve',
       lines: [
         {
           voiceKey: 'fig_waterpav_0',

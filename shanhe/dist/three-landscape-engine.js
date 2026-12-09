@@ -62,8 +62,8 @@ const THEME_CONFIGS = [
     heroPlacements: [
       /* 1. Authentic Wang Ximeng Open-Arm Trestle Bridge + Central Cruciform Double-Eave Daiwa Pavilion (u=0.335..0.495) */
       { match: /SongBridge/i, pos: [-5.50, -0.12, -15.0], scale: 0.45, rotY: 0.03, kind: 'arch', ground: 'water' },
-      /* 2. Authentic Bottom-Left Riverside Stilt Pavilion (Crop 01 bottom-left, u=0.024, v=0.885) */
-      { match: /WaterPavilion/i, pos: [-26.2, -0.04, -11.6], scale: 0.26, rotY: 0.14, kind: 'arch', ground: 'water' },
+      /* 2. Authentic Bottom-Left Riverside Stilt Pavilion shifted clear of western hillside onto shallow water! */
+      { match: /WaterPavilion/i, pos: [-26.80, -0.04, -10.80], scale: 0.26, rotY: 0.14, kind: 'arch', ground: 'water' },
       /* 3. Authentic Moored & Gliding Northern Song River Cargo & Arched-Canopy Boats (verified zero shore/route clipping!) */
       { match: /Boat_Lugsail/i, pos: [-2.50, -0.04, -10.50], scale: 0.28, rotY: 0.18, kind: 'boat', ground: 'water',
         clones: [
@@ -77,24 +77,24 @@ const THEME_CONFIGS = [
           { pos: [4.2, -0.04, -8.8], scale: 0.26, rotY: -0.42 },
           { pos: [-9.2, -0.04, -26.0], scale: 0.28, rotY: 0.18 }
         ] },
-      /* 4. Authentic 2-Tier Left Foot Village with Bamboo Fences (Crop 02, u=0.292, v=0.785) */
-      { match: /Arch_LeftVillage/i, pos: [-12.60, 0.0, -14.20], scale: 0.21, rotY: 0.12, kind: 'arch', ground: 'terrain', sink: 0.52 },
-      /* 5. Authentic Iconic 2-Story Double-Eave Right Valley Manor (Crop 06, u=0.654, v=0.655) */
-      { match: /Arch_ValleyManor/i, pos: [10.89, 0.0, -20.17], scale: 0.27, rotY: -0.14, kind: 'arch', ground: 'terrain', sink: 0.48 },
-      /* 6. Authentic Grand Far-Right Mountain-Valley Enclosed Compound snugly inside solid valley basin (Crop 07) */
-      { match: /Arch_MountainCompound/i, pos: [30.80, 0.0, -22.20], scale: 0.25, rotY: -0.18, kind: 'arch', ground: 'terrain', sink: 0.62 },
-      /* 7. Authentic Low-Slung Dark-Slate & Thatch Riverside/Cliff Hamlets (Crops 01, 04, 05 — 4 real painted clusters!) */
-      { match: /Arch_MeadowHamlet/i, pos: [2.00, 0.0, -34.20], scale: 0.27, rotY: -0.16, kind: 'arch', ground: 'terrain', sink: 0.44,
+      /* 4. Authentic 2-Tier Left Foot Village with Bamboo Fences (1:1 painted pos + smooth terrain terrace grading!) */
+      { match: /Arch_LeftVillage/i, pos: [-13.15, 0.0, -13.95], scale: 0.21, rotY: 0.12, kind: 'arch', ground: 'terrain', sink: 0.04, terracePad: 1.30 },
+      /* 5. Authentic Iconic 2-Story Double-Eave Right Valley Manor (1:1 painted pos + smooth terrain terrace grading!) */
+      { match: /Arch_ValleyManor/i, pos: [10.65, 0.0, -20.00], scale: 0.27, rotY: -0.14, kind: 'arch', ground: 'terrain', sink: 0.04 },
+      /* 6. Authentic Grand Far-Right Mountain-Valley Enclosed Compound (1:1 painted pos + smooth terrain terrace!) */
+      { match: /Arch_MountainCompound/i, pos: [30.80, 0.0, -22.20], scale: 0.25, rotY: -0.18, kind: 'arch', ground: 'terrain', sink: 0.04 },
+      /* 7. Authentic Low-Slung Dark-Slate & Thatch Riverside/Cliff Hamlets (1:1 painted pos + smooth terrain terraces!) */
+      { match: /Arch_MeadowHamlet/i, pos: [2.00, 0.0, -34.20], scale: 0.27, rotY: -0.16, kind: 'arch', ground: 'terrain', sink: 0.04,
         clones: [
           { pos: [-29.78, 0.0, -23.16], scale: 0.24, rotY: 0.22 },
           { pos: [-33.04, 0.0, -21.90], scale: 0.22, rotY: 0.14 },
-          { pos: [-7.52, 0.0, -46.79], scale: 0.27, rotY: 0.08 }
+          { pos: [-7.52, 0.0, -46.85], scale: 0.27, rotY: 0.08 }
         ] },
-      /* 8. Authentic Delicate Open Timber/Daiwa Resting Pavilions & Shore Huts (Crops 04, 05, 06, 08 — 4 real spots!) */
-      { match: /Arch_WatersideKiosk/i, pos: [5.64, 0.0, -14.85], scale: 0.23, rotY: -0.25, kind: 'arch', ground: 'terrain', sink: 0.46,
+      /* 8. Authentic Delicate Open Timber/Daiwa Resting Pavilions & Shore Huts (1:1 painted pos + smooth terrain terraces!) */
+      { match: /Arch_WatersideKiosk/i, pos: [5.64, 0.0, -14.85], scale: 0.23, rotY: -0.25, kind: 'arch', ground: 'terrain', sink: 0.04,
         clones: [
-          { pos: [-8.40, 0.0, -44.20], scale: 0.26, rotY: 0.20 },
-          { pos: [12.94, 0.0, -20.38], scale: 0.22, rotY: -0.18 },
+          { pos: [-8.75, 0.0, -43.85], scale: 0.26, rotY: 0.20 },
+          { pos: [13.55, 0.0, -20.45], scale: 0.22, rotY: -0.18 },
           { pos: [28.70, 0.0, -14.99], scale: 0.22, rotY: -0.32 }
         ] },
       /* 9. Airy Gongbi Weeping Willows framing BOTH bridgeheads & willow shore (zero bridge/village/water overlap!) */
@@ -133,14 +133,14 @@ const THEME_CONFIGS = [
           { pos: [20.6, 0.0, -17.6], scale: 0.36, rotY: -0.3 }
         ] }
     ],
-    /* 12. 2.5D Northern Song Gongbi Literati Figures (spawned directly as crisp cutouts — zero hidden GLB bloat!) */
+    /* 12. 6 COMPLETELY UNIQUE 2.5D Northern Song Gongbi Literati Figures (zero duplicates, zero floating, zero stone blocks!) */
     gongbiFigures: [
-      { pos: [-7.60, 0.695, -14.94], scale: 0.44, ground: 'fixed', label: '桥上携杖高士', spriteKey: 'scholar_staff' },
-      { pos: [-10.80, 0.0, -12.20], scale: 0.44, ground: 'terrain', sink: -0.01, label: '桥头临风高士', spriteKey: 'scholar_staff', flipX: true },
-      { pos: [-5.50, 0.722, -15.62], scale: 0.44, ground: 'fixed', label: '桥亭执扇雅士', spriteKey: 'scholar_fan' },
-      { pos: [-3.55, 0.710, -15.10], scale: 0.44, ground: 'fixed', label: '桥东执扇雅士', spriteKey: 'scholar_fan', flipX: true },
-      { pos: [-12.25, 0.0, -17.85], scale: 0.44, ground: 'terrain', sink: -0.02, label: '柳汀候舟雅士', spriteKey: 'scholar_willow' },
-      { pos: [-25.98, 0.222, -11.45], scale: 0.33, ground: 'fixed', label: '水榭凭栏雅士', spriteKey: 'scholar_fan', flipX: true }
+      { pos: [-7.60, 0.695, -14.94], scale: 0.44, ground: 'arch', rayStartY: 1.25, label: '桥上携杖高士', spriteKey: 'scholar_staff' },
+      { pos: [-11.85, 0.0, -12.45], scale: 0.44, ground: 'terrain', sink: 0.018, label: '桥头临风高士', spriteKey: 'scholar_elder' },
+      { pos: [-5.50, 0.722, -15.62], scale: 0.44, ground: 'arch', rayStartY: 1.25, label: '桥亭执扇雅士', spriteKey: 'scholar_fan' },
+      { pos: [-3.55, 0.710, -15.10], scale: 0.44, ground: 'arch', rayStartY: 1.25, label: '桥东展卷雅士', spriteKey: 'scholar_scroll' },
+      { pos: [-11.80, 0.0, -17.30], scale: 0.44, ground: 'terrain', sink: 0.020, terraceRad: 0.85, label: '柳汀候舟雅士', spriteKey: 'scholar_willow' },
+      { pos: [-26.60, 0.210, -10.82], scale: 0.34, ground: 'arch', rayStartY: 0.52, label: '水榭凭栏雅士', spriteKey: 'scholar_tea' }
     ],
     defaultEye: [0.0, 10.6, 20.0],
     defaultTarget: [0.0, 6.0, -10.0],
@@ -1508,7 +1508,7 @@ const WATER_FRAG = /* glsl */`
     float contactDark = 0.0;
     if (abs(uThemeId - 0.0) < 0.2) {
       vec2 db = (p - vec2(-5.5, -15.0)) / vec2(5.1, 1.25);
-      vec2 dp = (p - vec2(-26.2, -11.6)) / vec2(1.4, 1.15);
+      vec2 dp = (p - vec2(-26.8, -10.8)) / vec2(1.4, 1.15);
       vec2 d1 = (p - vec2(-2.5, -10.5)) / vec2(1.15, 0.48);
       vec2 d2 = (p - vec2(-1.4, -9.6)) / vec2(1.0, 0.44);
       vec2 d3 = (p - vec2(-12.8, -9.2)) / vec2(1.05, 0.45);
@@ -1546,7 +1546,7 @@ const WATER_FRAG = /* glsl */`
       vec2 dL = (p - glowCenter) / vec2(3.8, 3.2);
       float lanGlow = exp(-dot(dL, dL) * 0.78) * waveShimmer * boost * 0.20;
       if (abs(uThemeId - 0.0) < 0.2) {
-        vec2 dP = (p - vec2(-26.2, -11.6)) / vec2(1.9, 2.0);
+        vec2 dP = (p - vec2(-26.8, -10.8)) / vec2(1.9, 2.0);
         vec2 dV = (p - vec2(-12.6, -14.2)) / vec2(2.4, 2.2);
         lanGlow += (exp(-dot(dP, dP) * 0.95) * 0.16 + exp(-dot(dV, dV) * 1.1) * 0.11) * waveShimmer * boost;
       }
@@ -2666,11 +2666,160 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     return best !== null ? best : sampleTerrainH(slot, x, z);
   }
 
+  function sampleArchDeckH(slot, x, z, rayStartY = 1.25, fallbackY = 0.0) {
+    if (!slot.walkArchMeshes || !slot.walkArchMeshes.length) return fallbackY;
+    terrainRayOrigin.set(x, rayStartY, z);
+    terrainRay.set(terrainRayOrigin, terrainRayDown);
+    terrainRay.far = rayStartY + 1.5;
+    const hits = terrainRay.intersectObjects(slot.walkArchMeshes, false);
+    if (hits.length) return hits[0].point.y;
+    return fallbackY;
+  }
+
+  function sampleFigureFootH(slot, x, z, withLedge = false) {
+    if (!slot.terrainMeshes || !slot.terrainMeshes.length) return sampleTerrainH(slot, x, z);
+    const castOne = (px, pz) => {
+      terrainRayOrigin.set(px, 42.0, pz);
+      terrainRay.set(terrainRayOrigin, terrainRayDown);
+      terrainRay.far = 48.0;
+      const hits = terrainRay.intersectObjects(slot.terrainMeshes, false);
+      return hits.length ? hits[0].point.y : null;
+    };
+    const hc = castOne(x, z);
+    if (hc === null) return sampleTerrainH(slot, x, z);
+    if (withLedge) return hc;
+    /* Sample tight boot-span around center and bias toward the lower boot so NEITHER foot ever floats on a slope! */
+    let hMin = hc;
+    for (const [dx, dz] of [[0.065, 0], [-0.065, 0], [0, 0.065], [0, -0.065]]) {
+      const h = castOne(x + dx, z + dz);
+      if (h !== null && h < hMin) hMin = h;
+    }
+    return Math.min(hc, hMin + 0.015);
+  }
+
+  /* Smooth organic terrain terrace grading directly on terrain_qianli.glb vertices:
+   * Levels gentle natural mountain pads under every hillside building & shoreline figure so
+   * ZERO walls/roofs clip into slopes AND ZERO buildings/figures float — with ZERO fake square blocks! */
+  function gradeTerrainTerraces(slot) {
+    if (slot.cfg.id !== 0 || slot.terrainGraded || !slot.terrainMeshes.length) return;
+    const sites = [];
+    for (const gh of slot.groundedHolders) {
+      if (gh.kind === 'arch' && gh.ground === 'terrain' && gh.hx > 0.05 && gh.hz > 0.05) {
+        const hCtr = sampleRealTerrainH(slot, gh.x, gh.z, 0);
+        const hTarget = Math.max(0.28, hCtr - 0.06);
+        sites.push({
+          x: gh.x, z: gh.z, rotY: gh.rotY || 0,
+          inX: gh.hx + 0.72, inZ: gh.hz + 0.72,
+          pad: gh.terracePad ?? 1.65, targetY: hTarget, gh, isShore: false
+        });
+      }
+    }
+    for (const fc of (slot.cfg.gongbiFigures || [])) {
+      if (fc.ground === 'terrain' && fc.terraceRad > 0) {
+        const hCtr = sampleRealTerrainH(slot, fc.pos[0], fc.pos[2], 0);
+        sites.push({
+          x: fc.pos[0], z: fc.pos[2], rotY: 0,
+          inX: fc.terraceRad, inZ: fc.terraceRad,
+          pad: 1.05, targetY: Math.max(0.22, hCtr - 0.05), gh: null, isShore: true
+        });
+      }
+    }
+    if (!sites.length) return;
+    slot.terrainGraded = true;
+
+    const tmpV = new THREE.Vector3();
+    for (const mesh of slot.terrainMeshes) {
+      const geo = mesh.geometry;
+      const posAttr = geo?.attributes?.position;
+      if (!posAttr) continue;
+      mesh.updateMatrixWorld(true);
+      const invMat = mesh.matrixWorld.clone().invert();
+      let modified = false;
+
+      for (let i = 0; i < posAttr.count; i++) {
+        tmpV.fromBufferAttribute(posAttr, i).applyMatrix4(mesh.matrixWorld);
+        const vx = tmpV.x, vy = tmpV.y, vz = tmpV.z;
+        /* Never raise underwater riverbed vertices above water (preserves cove shoreline & barge clearance!) */
+        if (vy < 0.04) continue;
+        let inCount = 0, inYSum = 0;
+        let outW = 0, outYSum = 0, maxOutW = 0;
+        for (const st of sites) {
+          const dx = vx - st.x, dz = vz - st.z;
+          const maxR = Math.max(st.inX, st.inZ) + st.pad;
+          if (Math.abs(dx) > maxR || Math.abs(dz) > maxR) continue;
+          const c = Math.cos(-(st.rotY || 0)), s = Math.sin(-(st.rotY || 0));
+          const lx = dx * c + dz * s;
+          const lz = -dx * s + dz * c;
+          const ox = Math.max(0, Math.abs(lx) - st.inX);
+          const oz = Math.max(0, Math.abs(lz) - st.inZ);
+          const dOut = Math.hypot(ox, oz);
+          if (dOut >= st.pad) continue;
+          if (dOut <= 1e-4) {
+            inCount++;
+            inYSum += st.targetY;
+          } else {
+            const u = dOut / st.pad;
+            const w = 1.0 - (u * u * (3.0 - 2.0 * u));
+            const wp = w * w * w;
+            outW += wp;
+            outYSum += wp * st.targetY;
+            if (w > maxOutW) maxOutW = w;
+          }
+        }
+        let newY = vy;
+        let changed = false;
+        if (inCount > 0) {
+          /* Strict inner-pad priority: neighboring skirts NEVER drag down a building's flat terrace! */
+          newY = inYSum / inCount;
+          changed = true;
+        } else if (maxOutW > 0.0001 && outW > 0) {
+          newY = lerp(vy, outYSum / outW, clamp(maxOutW, 0, 1));
+          changed = true;
+        }
+        if (changed) {
+          tmpV.set(vx, newY, vz).applyMatrix4(invMat);
+          posAttr.setXYZ(i, tmpV.x, tmpV.y, tmpV.z);
+          modified = true;
+        }
+      }
+      if (modified) {
+        posAttr.needsUpdate = true;
+        geo.computeVertexNormals();
+        geo.computeBoundingBox();
+        geo.computeBoundingSphere();
+      }
+    }
+    /* Remember exact graded terrace height on each arch holder */
+    for (const st of sites) {
+      if (st.gh) st.gh.gradedY = st.targetY;
+    }
+  }
+
   function snapGroundedProps(slot) {
     if (!slot.terrainMeta && (!slot.terrainMeshes || !slot.terrainMeshes.length)) return;
     for (const gh of slot.groundedHolders) {
-      const th = sampleRealTerrainH(slot, gh.x, gh.z, gh.kind === 'figure' ? 0.14 : 0);
-      const targetY = Math.max(-0.08, th - (gh.sink ?? 0.22));
+      let targetY = gh.holder.position.y;
+      if (gh.ground === 'arch') {
+        targetY = sampleArchDeckH(slot, gh.x, gh.z, gh.rayStartY || 1.25, gh.fallbackY ?? targetY) - 0.004;
+      } else if (gh.kind === 'figure') {
+        const th = sampleFigureFootH(slot, gh.x, gh.z, Boolean(gh.stonePad));
+        targetY = Math.max(-0.08, th - (gh.sink ?? 0.02));
+      } else if (slot.cfg.id === 0 && gh.kind === 'arch' && Number.isFinite(gh.gradedY)) {
+        /* Place building floor squarely on its freshly leveled natural mountain terrace (0% clipping, 0% tall stilts!) */
+        const c = Math.cos(gh.rotY || 0), s = Math.sin(gh.rotY || 0);
+        let thMax = Math.max(gh.gradedY, sampleRealTerrainH(slot, gh.x, gh.z, 0));
+        for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+          const lx = sx * gh.hx * 0.55, lz = sz * gh.hz * 0.55;
+          const wx = gh.x + lx * c - lz * s;
+          const wz = gh.z + lx * s + lz * c;
+          const h = sampleRealTerrainH(slot, wx, wz, 0);
+          if (h > thMax) thMax = h;
+        }
+        targetY = Math.max(0.08, thMax - (gh.sink ?? 0.04));
+      } else {
+        const th = sampleRealTerrainH(slot, gh.x, gh.z, 0);
+        targetY = Math.max(-0.08, th - (gh.sink ?? 0.22));
+      }
       const dy = targetY - gh.holder.position.y;
       if (Math.abs(dy) > 0.001) {
         gh.holder.position.y = targetY;
@@ -2747,7 +2896,14 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         const addedLanterns = slot.glowSprites.slice(beforeLan).map((g) => g.sprite);
 
         if (itemGround === 'terrain') {
-          slot.groundedHolders.push({ holder, kind: rule.kind, x: px, z: pz, sink: itemSink, lanternSprites: addedLanterns });
+          const hx = !localBox.isEmpty() ? (localSize.x * 0.5 * cfgItem.scale) : 0;
+          const hz = !localBox.isEmpty() ? (localSize.z * 0.5 * cfgItem.scale) : 0;
+          slot.groundedHolders.push({
+            holder, kind: rule.kind, ground: itemGround, x: px, z: pz,
+            scale: cfgItem.scale, rotY: cfgItem.rotY || 0, hx, hz,
+            sink: itemSink, terracePad: cfgItem.terracePad ?? rule.terracePad,
+            lanternSprites: addedLanterns, plinthMesh: null
+          });
         }
 
         if (rule.kind === 'figure') {
@@ -2937,18 +3093,19 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     card.name = 'GongbiFigure_Card';
     group.add(card);
 
-    /* Natural mossy blue-gray flat rock ledge for slope/waterside scholars (eliminates slope clipping & floating!) */
+    /* Natural low weathered Song shoreline stepping-stone ledge (blends into warm ochre-moss riverbank, zero tall block!) */
     if (withStonePad) {
+      const isLedge = withStonePad === 'ledge';
       const isWaterRock = withStonePad === 'water';
-      const padH = isWaterRock ? 1.55 : 0.72;
-      const topR = isWaterRock ? w * 0.86 : w * 0.68;
-      const botR = isWaterRock ? w * 1.45 : w * 1.05;
-      const padGeo = new THREE.CylinderGeometry(topR, botR, padH, 14, 2);
+      const padH = isLedge ? 0.56 : isWaterRock ? 1.55 : 0.72;
+      const topR = isLedge ? w * 0.72 : isWaterRock ? w * 0.86 : w * 0.68;
+      const botR = isLedge ? w * 1.24 : isWaterRock ? w * 1.45 : w * 1.05;
+      const padGeo = new THREE.CylinderGeometry(topR, botR, padH, 16, 2);
       const pp = padGeo.attributes.position;
       for (let i = 0; i < pp.count; i++) {
         const vx = pp.getX(i), vy = pp.getY(i), vz = pp.getZ(i);
         const ang = Math.atan2(vz, vx);
-        const crag = 1.0 + 0.16 * Math.sin(ang * 3.0 + 0.7) + 0.09 * Math.cos(ang * 5.0 - 0.4);
+        const crag = 1.0 + 0.14 * Math.sin(ang * 3.0 + 0.7) + 0.08 * Math.cos(ang * 5.0 - 0.4);
         pp.setXYZ(i, vx * crag, vy - padH * 0.5, vz * crag);
       }
       padGeo.computeVertexNormals();
@@ -2957,12 +3114,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         fragmentShader: HERO_FRAG,
         uniforms: {
           ...shared,
-          uBaseColor: { value: new THREE.Color(isWaterRock ? 0x627c6c : 0x697c6d) },
+          uBaseColor: { value: new THREE.Color(isLedge ? 0x998c66 : isWaterRock ? 0x627c6c : 0x697c6d) },
           uEmissive: { value: new THREE.Color(0x000000) },
           uHasMap: { value: rockMap ? 1.0 : 0.0 }, uMap: { value: rockMap || brushTex },
           uHasNormalMap: { value: rockNrm ? 1.0 : 0.0 }, uNormalMap: { value: rockNrm || brushTex },
           uAlphaCutout: { value: 0.0 }, uIsFoliage: { value: 0.0 },
-          uIsLantern: { value: 0.0 }, uRoughness: { value: 0.88 }, uIsFigure: { value: 0.0 }
+          uIsLantern: { value: 0.0 }, uRoughness: { value: 0.90 }, uIsFigure: { value: 0.0 }
         },
         side: THREE.DoubleSide
       });
@@ -2971,13 +3128,13 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       group.add(padMesh);
     }
 
-    /* Soft ink contact shadow disc beneath boots */
+    /* Soft ink contact shadow disc tightly hugging boot soles */
     const shdMat = new THREE.MeshBasicMaterial({
-      map: softParticleTex, color: 0x16221e, transparent: true, opacity: 0.40, depthWrite: false
+      map: softParticleTex, color: 0x16221e, transparent: true, opacity: 0.45, depthWrite: false
     });
-    const shd = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.78, w * 0.50), shdMat);
+    const shd = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.76, w * 0.46), shdMat);
     shd.rotation.x = -Math.PI / 2;
-    shd.position.y = 0.008;
+    shd.position.y = 0.004;
     group.add(shd);
 
     const ringMat = new THREE.MeshBasicMaterial({
@@ -3009,21 +3166,27 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         if (!manifest || typeof manifest !== 'object') return;
         const resolveUrl = (k) => manifest[k] ? `${slot.cfg.hybridDir}/figures/${manifest[k]}` : null;
 
-        /* 1. Spawn configured 2.5D Song Gongbi scholar cutouts directly (zero hidden GLB bloat!) */
+        /* 1. Spawn configured 2.5D Song Gongbi scholar cutouts directly (zero hidden GLB bloat, millimeter deck/ground lock!) */
         const figConfigs = slot.cfg.gongbiFigures || [];
         figConfigs.forEach((fc) => {
           const holder = new THREE.Group();
           const px = fc.pos[0], pz = fc.pos[2];
           let py = fc.pos[1];
-          if (fc.ground === 'terrain') {
-            const hReal = sampleRealTerrainH(slot, px, pz, 0.14);
-            py = Math.max(-0.08, hReal - (fc.sink ?? 0.0));
+          if (fc.ground === 'arch') {
+            py = sampleArchDeckH(slot, px, pz, fc.rayStartY || 1.25, py) - 0.004;
+          } else if (fc.ground === 'terrain') {
+            const hReal = sampleFigureFootH(slot, px, pz, Boolean(fc.stonePad));
+            py = Math.max(-0.08, hReal - (fc.sink ?? 0.02));
           }
           holder.position.set(px, py, pz);
           holder.scale.setScalar(fc.scale || 0.44);
           slot.heroGroup.add(holder);
-          if (fc.ground === 'terrain') {
-            slot.groundedHolders.push({ holder, kind: 'figure', x: px, z: pz, sink: fc.sink ?? 0.0, lanternSprites: [] });
+          if (fc.ground === 'terrain' || fc.ground === 'arch') {
+            slot.groundedHolders.push({
+              holder, kind: 'figure', ground: fc.ground, x: px, z: pz,
+              sink: fc.sink ?? 0.02, stonePad: fc.stonePad || false,
+              rayStartY: fc.rayStartY || 1.25, fallbackY: fc.pos[1], lanternSprites: []
+            });
           }
           const fIdx = slot.figures.length;
           const fg = {
@@ -3099,6 +3262,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     const finishOne = () => {
       remaining--;
       if (remaining <= 0) {
+        gradeTerrainTerraces(slot);
         snapGroundedProps(slot);
         applyGongbiFigureSprites(slot);
         slot.loaded = true;
