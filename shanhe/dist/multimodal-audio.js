@@ -32,7 +32,7 @@
 
   const perspectiveLabel = { gaoyuan: '高远', shenyuan: '深远', pingyuan: '平远' };
   const moodLabel = { dawn: '破晓', day: '日间', dusk: '薄暮', night: '入夜' };
-  const weatherLabel = { clear: '天清', rain: '烟雨', snow: '飞雪', mist: '烟岚' };
+  const weatherLabel = { clear: '天清', rain: '烟雨', snow: '飞雪', mist: '烟岚', petals: '落英' };
   function perspective(x) {
     const s = fold(x);
     if (/高远|仰观|仰望|仰视|gaoyuan/.test(s)) return 'gaoyuan';
@@ -94,9 +94,9 @@
     }
   ];
   const chips = [
-    ['两岸青山相对出', '江上长桥听暮雨', '明月松间照', '高远仰观石青峰'],
-    ['孤舟蓑笠翁，独钓寒江雪', '一水留白看平远', '春风又绿江南岸', '访临水草堂'],
-    ['空山新雨后，天气晚来秋', '云深不知处', '曲涧飞瀑听春声', '什么是三远法？']
+    ['泛舟游江听暮雨', '两岸青山相对出', '明月松间照', '高远仰观石青峰'],
+    ['孤舟蓑笠翁，独钓寒江雪', '泛舟一水留白', '春风又绿江南岸', '访临水草堂'],
+    ['空山新雨后，天气晚来秋', '泛舟溪涧听瀑', '云深不知处', '什么是三远法？']
   ];
   function themeNumber(x, fallback = 0) {
     if (x && typeof x === 'object') x = x.index ?? x.id ?? x.title ?? x.name;
@@ -322,12 +322,14 @@
       [/晴天|天晴|放晴|散雾|雾散|晴朗|晴空|万里无云|雨过天青|雨霁|雪霁|雨停(?:了)?|雪停(?:了)?|停雨|停雪|关掉雨|关掉雪|无雨|无雪|清朗/, 'clear'],
       [/雨天|下(?:一场|场|点)?(?:春|秋|细|小|大)?雨|降雨|听雨|春雨|烟雨|细雨|暮雨|夜雨|雨丝|雨幕|飘雨|雨/, 'rain'],
       [/雪天|下(?:一场|场|点)?(?:大|小)?雪|降雪|飘雪|飞雪|寒江雪|雪/, 'snow'],
-      [/雾天|雾景|起雾|云雾|烟岚|烟霭|大雾|浓雾|薄雾|轻雾|晨雾/, 'mist']
+      [/雾天|雾景|起雾|云雾|烟岚|烟霭|大雾|浓雾|薄雾|轻雾|晨雾/, 'mist'],
+      [/落英|落花|飞花|花瓣|桃花雨/, 'petals']
     ]);
     if (kind === 'clear') Object.assign(out, { mood: 'day', mist: 0.7, weather: 'clear' });
     if (kind === 'rain') Object.assign(out, { mist: 1.5, weather: 'rain' });
     if (kind === 'snow') Object.assign(out, { mist: 1.45, weather: 'snow' });
     if (kind === 'mist') Object.assign(out, { mist: /薄雾|轻雾/.test(s) ? 1.2 : 1.72, weather: 'mist' });
+    if (kind === 'petals') Object.assign(out, { mist: 0.95, weather: 'petals' });
     const mood = lastRule(s, [
       [/黎明|晨曦|晨光|破晓|清晨|晨雾|拂晓|日出|早晨|朝霞|清早/, 'dawn'],
       [/白天|白昼|日间|正午|午后|中午|日景/, 'day'],
@@ -359,7 +361,7 @@
     const distant = {
       clear: air.mist > 1.35 ? '烟际微' : '天际明',
       mist: air.mist < 1.35 ? '隔轻纱' : '淡欲无',
-      rain: air.mist > 1.6 ? '雨冥冥' : '雨丝斜', snow: '雪初匀'
+      rain: air.mist > 1.6 ? '雨冥冥' : '雨丝斜', snow: '雪初匀', petals: '落英飞'
     };
     const a = loc.image + (air.weather === 'clear' ? lightInk : timeInk)[air.mood];
     const b = paintings[t].views[sy] + distant[air.weather];
@@ -421,6 +423,24 @@
       ]);
       if (!mode && /切换模式|换个模式/.test(commands)) mode = ctx.mode === 'guide' ? 'free' : 'guide';
       const takePhoto = lastRule(commands, [[/留影|拍照|拍(?:一张|个|张)照(?:片)?|明信片|生成卡片|截(?:张)?图/, true]]) === true;
+      const boatAction = lastRule(commands, [
+        [/下船|离船|弃舟|登岸|上岸|退出(?:泛舟|坐船)/, 'exit'],
+        [/坐船|泛舟|登舟|划船|划桨|游船|开船|乘舟|撑船|行舟|上船/, 'enter']
+      ]);
+      const flowSpeed = lastRule(commands, [
+        [/急流|湍流|激流|水流(?:变快|加快|湍急|更急)/, 2.1],
+        [/静水|止水|平波|水流(?:变慢|放慢|平缓|静止)/, 0.4],
+        [/缓流|正常水流|水流恢复/, 1.0]
+      ]);
+      const windStrength = lastRule(commands, [
+        [/大风|狂风|劲风|松风阵阵|起风|风(?:变大|更大|加大)/, 2.1],
+        [/微风|风停|无风|风(?:变小|减弱)/, 0.5]
+      ]);
+      const lanternAction = lastRule(commands, [
+        [/点灯|亮灯|开灯|燃灯|点亮灯火|渔火点亮/, true],
+        [/关灯|熄灯|灭灯/, false]
+      ]);
+      const rippleAction = lastRule(commands, [[/点水|涟漪|戏水|泛起波纹/, true]]) === true;
       const patch = Object.assign({}, v?.atmosphere, airCommand(commands, v?.atmosphere || base));
       const atmosphere = Object.keys(patch).length ? patch : null;
       const air = airState(patch, base);
@@ -429,6 +449,12 @@
       const view = compose(t, siteIndex ?? current, viewSy, air);
       const changes = [];
       if (switchTheme != null) changes.push(`展卷《${c.title}》`);
+      if (boatAction === 'enter') changes.push('登舟泛游');
+      if (boatAction === 'exit') changes.push('弃舟登岸');
+      if (flowSpeed != null) changes.push(flowSpeed > 1.4 ? '江流湍急' : flowSpeed < 0.7 ? '江波平缓' : '水流舒缓');
+      if (windStrength != null) changes.push(windStrength > 1.4 ? '松风渐起' : '微风轻拂');
+      if (lanternAction != null) changes.push(lanternAction ? '点亮亭桥灯火' : '收息灯火');
+      if (rippleAction) changes.push('点水生漪');
       if (siteIndex != null) changes.push(`驻目${c.sites[siteIndex].name}`);
       if (sanyuan) changes.push(`取${perspectiveLabel[sanyuan]}势`);
       if (atmosphere) changes.push(`${moodLabel[air.mood]}${weatherLabel[air.weather]}`);
@@ -436,12 +462,14 @@
       if (takePhoto) changes.push('题笺留影');
       const plan = {
         replyTitle: qa ? '策展问答 · ' + qa.title : v?.heading ||
-          (takePhoto ? '游观留影 · ' + c.sites[siteIndex ?? current].name : view.sealTitle),
+          (boatAction === 'enter' ? '泛舟游观 · 轻棹随流' :
+            takePhoto ? '游观留影 · ' + c.sites[siteIndex ?? current].name : view.sealTitle),
         poem: v ? v.lines.join('\n') : view.couplet,
         narration: qa?.answer || (v ? `${v.author}《${v.title}》：${v.note}` : changes.length
           ? `${changes.join('，')}。${view.caption}。`
           : `眼前是《${c.title}》的${c.sites[current].name}。可点题“${chips[t][0]}”，或问“什么是三远法？”`),
         switchTheme, siteIndex, sanyuan, mode, atmosphere, takePhoto,
+        boatAction, flowSpeed, windStrength, lanternAction, rippleAction,
         guqinScale: scaleFor(air, viewSy)
       };
       if (text) {
@@ -517,40 +545,9 @@
         w.speechSynthesis?.cancel();
       } catch (_) {}
     }
-    function speak(text) {
+    function speak(_text) {
+      /* Robotic OS speechSynthesis disabled; natural neural offline voiceovers run through SpatialAudio.playVoice(). */
       stopSpeak();
-      try {
-        const synth = w.speechSynthesis, Utterance = w.SpeechSynthesisUtterance;
-        const s = str(text).trim();
-        if (!s || !synth || !Utterance) return;
-        function trySpeak() {
-          const local = synth.getVoices().filter(v => v.localService === true &&
-            /^(zh|cmn)(-|_|$)/i.test(v.lang));
-          const voice = local.find(v => /^(zh|cmn)[-_](?:hans[-_])?cn$/i.test(v.lang)) ||
-            local.find(v => /hans/i.test(v.lang)) || local[0];
-          if (!voice) return false;
-          const u = new Utterance(s);
-          u.voice = voice;
-          u.lang = 'zh-CN';
-          u.rate = 0.94;
-          u.pitch = 1.0;
-          synth.speak(u);
-          return true;
-        }
-        if (trySpeak()) return;
-        let timer;
-        function cleanup() {
-          w.clearTimeout(timer);
-          synth.removeEventListener('voiceschanged', changed);
-          if (pendingVoice === cleanup) pendingVoice = null;
-        }
-        function changed() {
-          try { if (trySpeak()) cleanup(); } catch (_) { cleanup(); }
-        }
-        pendingVoice = cleanup;
-        synth.addEventListener('voiceschanged', changed);
-        timer = w.setTimeout(cleanup, 1800);
-      } catch (_) {}
     }
     return {
       getQuickChips: t => chips[themeNumber(t)].slice(),
@@ -570,6 +567,9 @@
     let ac = null, g = null, wanted = false, generation = 0, listening = false;
     let camera = {}, air = airState(null), lastView = '', nextBird = 0, lastPluck = -Infinity;
     let t = 0, spot = '', sy = '', inFlight = false;
+    let ambLoaded = { river: false, wind: false, fall: false, night: false };
+    let activeVoiceSrc = null, voiceTicket = 0;
+    const voiceBufCache = new Map();
     const voices = new Set();
     const targets = new WeakMap();
     const rnd = (a, b) => a + Math.random() * (b - a);
@@ -645,46 +645,120 @@
       p.connect(out);
       return p;
     }
+    function buildValleyReverb(seconds = 1.55) {
+      const sr = ac.sampleRate, len = Math.floor(sr * seconds);
+      const ir = ac.createBuffer(2, len, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const u = i / len;
+          const env = Math.pow(1 - u, 2.75) * (i < 900 ? i / 900 : 1);
+          const raw = (Math.random() * 2 - 1) * env;
+          lp = lp * 0.72 + raw * 0.28;
+          d[i] = lp * 0.42;
+        }
+      }
+      const conv = ac.createConvolver();
+      conv.buffer = ir;
+      return conv;
+    }
+    function loadAmbienceLoops() {
+      const ticket = generation;
+      const tracks = [
+        ['river', 'audio/ambience/qianli_river_stereo.mp3', () => g?.waterRealGain, () => g?.waterProcGain],
+        ['wind', 'audio/ambience/qianli_forest_wind.mp3', () => g?.windRealGain, () => g?.windProcGain],
+        ['fall', 'audio/ambience/qianli_waterfall_stereo.mp3', () => g?.fallRealGain, () => g?.fallProcGain],
+        ['night', 'audio/ambience/qianli_night_ambience.mp3', () => g?.nightRealGain, null]
+      ];
+      tracks.forEach(([keyName, url, getReal, getProc]) => {
+        fetch(url)
+          .then(r => (r.ok && ticket === generation ? r.arrayBuffer() : null))
+          .then(ab => (ab && ticket === generation && ac && ac.state !== 'closed' ? ac.decodeAudioData(ab) : null))
+          .then(buf => {
+            if (!buf || ticket !== generation || !ac || !g || ac.state === 'closed') return;
+            const realBus = getReal();
+            if (!realBus) return;
+            const src = ac.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+            src.connect(realBus);
+            src.start(0, Math.random() * Math.max(0.5, buf.duration * 0.4));
+            ambLoaded[keyName] = true;
+            smooth(realBus.gain, 1.0, 0.45, true);
+            const procBus = getProc ? getProc() : null;
+            if (procBus) smooth(procBus.gain, 0.0, 0.45, true);
+          })
+          .catch(() => {});
+      });
+    }
     function build() {
       const master = gain(0);
       const limiter = ac.createDynamicsCompressor();
-      limiter.threshold.value = -15;
-      limiter.knee.value = 12;
-      limiter.ratio.value = 3.5;
+      limiter.threshold.value = -14;
+      limiter.knee.value = 14;
+      limiter.ratio.value = 3.2;
       limiter.attack.value = 0.008;
-      limiter.release.value = 0.22;
+      limiter.release.value = 0.24;
       master.connect(limiter);
       limiter.connect(ac.destination);
+
+      const ambBus = gain(1.0, master);
+      const voiceBus = gain(0.96, master);
+      const revSend = gain(0.24, master);
+      const valleyRev = buildValleyReverb(1.55);
+      valleyRev.connect(revSend);
 
       const river = noiseBuffer('river', 4.31), pink = noiseBuffer('pink', 5.17);
       const spray = noiseBuffer('white', 2.83), drops = noiseBuffer('patter', 4.73);
 
-      const waterGain = gain(0, master);
-      const swell = gain(0.78, waterGain);
-      lfo(0.22, 0.19, swell.gain);
+      const waterGain = gain(0, ambBus);
+      const waterFilter = filter('lowpass', 2400, 0.62, waterGain);
+      const waterRealGain = gain(0, waterFilter);
+      const waterProcGain = gain(0.42, waterFilter);
+      const swell = gain(0.78, waterProcGain);
+      lfo(0.22, 0.16, swell.gain);
       loop(river, filter('lowpass', 880, 0.64, swell));
 
-      const fallPan = panNode(master), fallGain = gain(0, fallPan || master);
-      loop(pink, filter('bandpass', 1220, 0.67, fallGain), 1.7);
-      loop(spray, filter('highpass', 4050, 0.64, gain(0.27, fallGain)), 0.84);
+      const fallPan = panNode(ambBus), fallGain = gain(0, fallPan || ambBus);
+      const fallRealGain = gain(0, fallGain);
+      const fallProcGain = gain(0.45, fallGain);
+      loop(pink, filter('bandpass', 1220, 0.67, fallProcGain), 1.7);
+      loop(spray, filter('highpass', 4050, 0.64, gain(0.24, fallProcGain)), 0.84);
 
-      const windGain = gain(0, master), gust = gain(0.84, windGain);
+      const windGain = gain(0, ambBus);
+      const windRealGain = gain(0, windGain);
+      const windProcGain = gain(0.38, windGain);
+      const gust = gain(0.84, windProcGain);
       const pine = filter('bandpass', 645, 1.05, gust);
       lfo(0.051, 180, pine.frequency);
       lfo(0.087, 0.15, gust.gain);
       loop(pink, pine, 3.46);
 
-      const weatherGain = gain(0, master);
+      const nightGain = gain(0, ambBus);
+      const nightRealGain = gain(0, nightGain);
+
+      const weatherGain = gain(0, ambBus);
       const rain = gain(0, weatherGain), snow = gain(0, weatherGain);
       loop(drops, filter('highpass', 2550, 0.61, rain));
       loop(river, filter('lowpass', 670, 0.65, snow), 2.52);
 
-      const qin = gain(0.82, master);
+      const qin = gain(0.76, master);
+      qin.connect(valleyRev);
       const delay = ac.createDelay(0.5);
-      delay.delayTime.value = 0.153;
+      delay.delayTime.value = 0.165;
       qin.connect(delay);
-      delay.connect(filter('lowpass', 1850, 0.6, gain(0.115, master)));
-      g = { master, waterGain, fallGain, fallPan, windGain, pine, weatherGain, rain, snow, qin, spray };
+      delay.connect(filter('lowpass', 1750, 0.6, gain(0.11, master)));
+      g = {
+        master, ambBus, voiceBus, valleyRev,
+        waterGain, waterFilter, waterRealGain, waterProcGain,
+        fallGain, fallPan, fallRealGain, fallProcGain,
+        windGain, pine, windRealGain, windProcGain,
+        nightGain, nightRealGain,
+        weatherGain, rain, snow, qin, spray, pink
+      };
+      ambLoaded = { river: false, wind: false, fall: false, night: false };
+      loadAmbienceLoops();
     }
 
     // A note owns all of its nodes, including modulation. Nothing is left
@@ -776,7 +850,7 @@
     }
     function playBird() {
       try {
-        if (!isEnabled() || !calm()) return;
+        if (!isEnabled() || !calm() || ambLoaded.wind) return;
         const base = rnd(1830, 2530), side = rnd(-0.75, 0.75);
         const start = ac.currentTime + 0.018;
         for (let i = 0; i < 2; i++) {
@@ -840,19 +914,30 @@
         const eye = vector(c.eye ?? c.position, [0, 4, 9]);
         const y = eye[1], shoreDist = Math.max(0, Math.abs(y - 2) - 2);
         const shore = 1 / (1 + shoreDist * 0.24);
-        smooth(g.waterGain.gain, (t === 2 ? 0.062 : 0.31) * shore + 0.021, 0.28);
+        const flow = clamp(num(c.flowSpeed, 1), 0.2, 2.5);
+        const wind = clamp(num(c.windStrength, 1), 0.3, 2.5);
+        const boatSpd = clamp(num(c.boatSpeed, 0), 0, 6);
+        smooth(g.waterGain.gain, ((t === 2 ? 0.10 : 0.34) * shore + 0.032) * (0.68 + 0.42 * flow) + boatSpd * 0.028, 0.25);
+        smooth(g.waterFilter?.frequency, clamp(1350 + flow * 950 + boatSpd * 180, 900, 4800), 0.35);
 
-        const dx = -4.8 - eye[0], dy = 3.0 - y, dz = -7 - eye[2];
-        const d = Math.hypot(dx, dy, dz), right = rightOf(c, eye);
-        const pan = d > 1e-6 ? (dx * right[0] + dy * right[1] + dz * right[2]) / d : 0;
+        const wfPos = vector(c.waterfallPos, t === 2 ? [6.8, 11.8, -17.6] : [-28.8, 3.6, -23.2]);
+        const dx = wfPos[0] - eye[0], dy = wfPos[1] - y, dz = wfPos[2] - eye[2];
+        const d = Number.isFinite(c.distanceToWaterfall) ? c.distanceToWaterfall : Math.hypot(dx, dy, dz);
+        const right = rightOf(c, eye);
+        const pan = d > 1e-6 && d < 500 ? (dx * right[0] + dy * right[1] + dz * right[2]) / Math.max(1, Math.hypot(dx, dy, dz)) : 0;
         smooth(g.fallPan?.pan, clamp(pan, -0.95, 0.95), 0.085);
-        smooth(g.fallGain.gain, t === 2 ? 0.58 / (1 + (d / 6.8) ** 1.65) : 0, 0.21);
+        smooth(g.fallGain.gain, d < 80 ? (0.58 * (0.72 + 0.34 * flow)) / (1 + (d / 10.5) ** 1.55) : 0, 0.21);
 
         const height = clamp((y - 1) / 26, 0, 1);
         const haze = clamp(air.mist - 1, 0, 1);
         const windy = air.weather === 'snow' ? 0.088 : air.weather === 'mist' ? 0.052 : 0;
-        smooth(g.windGain.gain, 0.062 + 0.17 * height + 0.063 * haze + windy, 0.54);
-        smooth(g.pine.frequency, 545 + 355 * height + 105 * haze, 0.68);
+        smooth(g.windGain.gain, (0.14 + 0.18 * height + 0.065 * haze + windy) * (0.58 + 0.48 * wind), 0.48);
+        smooth(g.pine.frequency, clamp((545 + 355 * height + 105 * haze) * (0.78 + 0.28 * wind), 340, 1800), 0.58);
+
+        const isNightWet = air.weather === 'rain' || air.weather === 'snow';
+        const nightTarget = isNightWet ? 0 : air.mood === 'night' ? 0.44 : air.mood === 'dusk' ? 0.16 : 0;
+        smooth(g.nightGain?.gain, nightTarget, 0.55);
+
         smooth(g.rain.gain, air.weather === 'rain' ? 1 : 0, 0.14);
         smooth(g.snow.gain, air.weather === 'snow' ? 0.76 : 0, 0.33);
         smooth(g.weatherGain.gain, air.weather === 'rain' ? 0.35 : air.weather === 'snow' ? 0.17 : 0, 0.29);
@@ -872,6 +957,7 @@
     function disable() {
       const ticket = ++generation;
       wanted = false;
+      stopVoice();
       try {
         if (listening) { w.removeEventListener(poetryEvent, onPoetry); listening = false; }
         for (const dispose of voices) dispose();
@@ -915,9 +1001,305 @@
         return true;
       } catch (_) { disable(); return false; }
     }
+    function playSplash(intensity = 0.65) {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime, amp = clamp(intensity, 0.15, 1.2);
+        transient((own, src) => {
+          const n = src(ac.createBufferSource()), env = own(gain(0, g.master));
+          const bp = own(filter('bandpass', rnd(750, 1250), 1.4, env));
+          n.buffer = g.spray;
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.11 * amp, now + 0.014);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+          n.connect(bp); n.start(now, rnd(0, 1.5)); n.stop(now + 0.26);
+          const o = src(ac.createOscillator()), oEnv = own(gain(0, g.master));
+          o.type = 'sine';
+          const f0 = rnd(390, 560);
+          o.frequency.setValueAtTime(f0, now + 0.01);
+          o.frequency.exponentialRampToValueAtTime(f0 * 1.92, now + 0.11);
+          oEnv.gain.setValueAtTime(0.0001, now + 0.01);
+          oEnv.gain.linearRampToValueAtTime(0.055 * amp, now + 0.025);
+          oEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+          o.connect(oEnv); o.start(now + 0.01); o.stop(now + 0.16);
+          return n;
+        });
+      } catch (_) {}
+    }
+    function playOarStroke() {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        transient((own, src) => {
+          const n = src(ac.createBufferSource()), env = own(gain(0, g.master));
+          const lp = own(filter('lowpass', 620, 0.8, env));
+          n.buffer = g.pink;
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.13, now + 0.09);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          n.connect(lp); n.start(now, rnd(0, 3.0)); n.stop(now + 0.45);
+          const wOsc = src(ac.createOscillator()), wEnv = own(gain(0, g.master));
+          wOsc.type = 'triangle';
+          wOsc.frequency.setValueAtTime(rnd(165, 205), now + 0.03);
+          wOsc.frequency.exponentialRampToValueAtTime(rnd(115, 145), now + 0.24);
+          wEnv.gain.setValueAtTime(0.0001, now + 0.03);
+          wEnv.gain.linearRampToValueAtTime(0.024, now + 0.08);
+          wEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+          wOsc.connect(wEnv); wOsc.start(now + 0.03); wOsc.stop(now + 0.28);
+          return n;
+        });
+      } catch (_) {}
+    }
+    function playWindRustle() {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        transient((own, src) => {
+          const n = src(ac.createBufferSource()), env = own(gain(0, g.master));
+          const bp = own(filter('bandpass', 1450, 0.9, env));
+          n.buffer = g.pink;
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.14, now + 0.16);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
+          n.connect(bp); n.start(now, rnd(0, 3.0)); n.stop(now + 0.82);
+          return n;
+        });
+      } catch (_) {}
+    }
+    function playCraneCall() {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime, side = rnd(-0.62, 0.62);
+        transient((own, src) => {
+          const p = panNode(g.master);
+          if (p) { own(p); p.pan.value = side; }
+          const out = p || g.master;
+          if (g.valleyRev) {
+            const send = own(gain(0.55, g.valleyRev));
+            out.connect(send);
+          }
+          const body = own(filter('bandpass', 1480, 2.2, out));
+          const env = own(gain(0, body));
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.085, now + 0.065);
+          env.gain.exponentialRampToValueAtTime(0.048, now + 0.26);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 0.64);
+          const o1 = src(ac.createOscillator());
+          o1.type = 'sawtooth';
+          o1.frequency.setValueAtTime(980, now);
+          o1.frequency.exponentialRampToValueAtTime(1440, now + 0.14);
+          o1.frequency.exponentialRampToValueAtTime(1120, now + 0.58);
+          o1.connect(env); o1.start(now); o1.stop(now + 0.66);
+          const vib = src(ac.createOscillator()), vAmt = own(gain(24, o1.frequency));
+          vib.frequency.value = 28;
+          vib.connect(vAmt); vib.start(now); vib.stop(now + 0.66);
+          return o1;
+        });
+      } catch (_) {}
+    }
+    function playFigureCue(style = 'staff') {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        if (style === 'staff') {
+          /* Gentle bamboo walking staff tapping twice on warm cedar plank / stone */
+          [0, 0.19].forEach((dt, idx) => {
+            transient((own, src) => {
+              const t0 = now + dt;
+              const n = src(ac.createBufferSource()), env = own(gain(0, g.master));
+              const bp = own(filter('bandpass', idx ? 640 : 580, 4.2, env));
+              n.buffer = g.pink;
+              env.gain.setValueAtTime(0.0001, t0);
+              env.gain.linearRampToValueAtTime(idx ? 0.12 : 0.16, t0 + 0.006);
+              env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.085);
+              n.connect(bp); n.start(t0, rnd(0, 2.0)); n.stop(t0 + 0.095);
+              return n;
+            });
+          });
+          stringNote(293.7, now + 0.08, 0.10, 'serene');
+        } else if (style === 'fan') {
+          /* Crisp silk round-fan flutter breeze + airy guqin harmonic */
+          transient((own, src) => {
+            const n = src(ac.createBufferSource()), env = own(gain(0, g.master));
+            const bp = own(filter('bandpass', 1850, 1.4, env));
+            bp.frequency.exponentialRampToValueAtTime(920, now + 0.24);
+            n.buffer = g.pink;
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(0.11, now + 0.05);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+            n.connect(bp); n.start(now, rnd(0, 2.5)); n.stop(now + 0.30);
+            return n;
+          });
+          stringNote(392.0, now + 0.06, 0.095, 'bright');
+        } else {
+          /* Soft silk wide-sleeve brush + gentle water-side guqin harmonic */
+          transient((own, src) => {
+            const n = src(ac.createBufferSource()), env = own(gain(0, g.master));
+            const bp = own(filter('bandpass', 1150, 1.1, env));
+            n.buffer = g.pink;
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(0.085, now + 0.08);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+            n.connect(bp); n.start(now, rnd(0, 2.5)); n.stop(now + 0.36);
+            return n;
+          });
+          stringNote(329.6, now + 0.07, 0.095, 'serene');
+        }
+      } catch (_) {}
+    }
+    function stopVoice() {
+      voiceTicket++;
+      try {
+        if (activeVoiceSrc) {
+          activeVoiceSrc.onended = null;
+          try { activeVoiceSrc.stop(); } catch (_) {}
+          try { activeVoiceSrc.disconnect(); } catch (_) {}
+          activeVoiceSrc = null;
+        }
+        if (ac && g?.ambBus && ac.state === 'running') {
+          smooth(g.ambBus.gain, 1.0, 0.28, true);
+        }
+      } catch (_) {}
+    }
+    async function playVoice(voiceKey) {
+      if (!voiceKey) return false;
+      const ticket = ++voiceTicket;
+      try {
+        if (!isEnabled()) {
+          const ok = await enable();
+          if (!ok || ticket !== voiceTicket) return false;
+        }
+        if (activeVoiceSrc) {
+          activeVoiceSrc.onended = null;
+          try { activeVoiceSrc.stop(); } catch (_) {}
+          try { activeVoiceSrc.disconnect(); } catch (_) {}
+          activeVoiceSrc = null;
+        }
+        const url = `audio/voices/${voiceKey}.mp3`;
+        let buf = voiceBufCache.get(url);
+        if (!buf) {
+          const res = await fetch(url);
+          if (!res.ok) return false;
+          const ab = await res.arrayBuffer();
+          if (!ac || ac.state === 'closed' || ticket !== voiceTicket) return false;
+          buf = await ac.decodeAudioData(ab);
+          voiceBufCache.set(url, buf);
+        }
+        if (!ac || !g || ac.state !== 'running' || ticket !== voiceTicket) return false;
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        src.connect(g.voiceBus);
+        activeVoiceSrc = src;
+        smooth(g.ambBus.gain, 0.42, 0.18, true);
+        src.onended = () => {
+          if (activeVoiceSrc === src) {
+            activeVoiceSrc = null;
+            if (ac && g?.ambBus && ac.state === 'running') {
+              smooth(g.ambBus.gain, 1.0, 0.36, true);
+            }
+          }
+        };
+        src.start(0);
+        return true;
+      } catch (_) {
+        if (ac && g?.ambBus && ac.state === 'running') smooth(g.ambBus.gain, 1.0, 0.28, true);
+        return false;
+      }
+    }
+    function playLanternChime() {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        [523.3, 784.0].forEach((f, idx) => {
+          transient((own, src) => {
+            const o = src(ac.createOscillator()), env = own(gain(0, g.qin));
+            o.type = 'sine'; o.frequency.value = f;
+            const t0 = now + idx * 0.07;
+            env.gain.setValueAtTime(0.0001, t0);
+            env.gain.linearRampToValueAtTime(idx ? 0.06 : 0.09, t0 + 0.012);
+            env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.95);
+            o.connect(env); o.start(t0); o.stop(t0 + 1.0);
+            return o;
+          });
+        });
+      } catch (_) {}
+    }
+    function playFootstep(surface = 'mountain', sprinting = false) {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        const gainMul = sprinting ? 1.32 : 0.92;
+        if (surface === 'water') {
+          playSplash(sprinting ? 0.62 : 0.42);
+          return;
+        }
+        transient((own, src) => {
+          const isWood = surface === 'bridge' || surface === 'pier';
+          /* 1. Natural sole scuff / gravel crunch from filtered noise */
+          const scuff = src(ac.createBufferSource()), sEnv = own(gain(0, g.master));
+          const sBp = own(filter('bandpass', isWood ? rnd(520, 780) : rnd(950, 1750), isWood ? 1.8 : 1.15, sEnv));
+          scuff.buffer = isWood ? g.pink : g.spray;
+          sEnv.gain.setValueAtTime(0.0001, now);
+          sEnv.gain.linearRampToValueAtTime((isWood ? 0.065 : 0.052) * gainMul, now + 0.012);
+          sEnv.gain.exponentialRampToValueAtTime(0.0001, now + (isWood ? 0.09 : 0.11));
+          scuff.connect(sBp); scuff.start(now, rnd(0, 1.8)); scuff.stop(now + 0.13);
+
+          /* 2. Soft low-end heel-strike body resonance (hollow cedar plank vs damp earth) */
+          const thud = src(ac.createBufferSource()), tEnv = own(gain(0, g.master));
+          const tLp = own(filter(isWood ? 'bandpass' : 'lowpass', isWood ? rnd(185, 255) : rnd(125, 175), isWood ? 3.2 : 0.9, tEnv));
+          thud.buffer = g.pink;
+          tEnv.gain.setValueAtTime(0.0001, now);
+          tEnv.gain.linearRampToValueAtTime((isWood ? 0.15 : 0.12) * gainMul, now + 0.009);
+          tEnv.gain.exponentialRampToValueAtTime(0.0001, now + (isWood ? 0.115 : 0.095));
+          thud.connect(tLp); thud.start(now, rnd(0, 2.5)); thud.stop(now + 0.13);
+          return scuff;
+        });
+      } catch (_) {}
+    }
+    function playWalkJump(isDouble = false) {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        transient((own, src) => {
+          const n = src(ac.createBufferSource()), env = own(gain(0, g.master));
+          const bp = own(filter('bandpass', isDouble ? 1150 : 620, 1.1, env));
+          bp.frequency.exponentialRampToValueAtTime(isDouble ? 2100 : 1080, now + 0.16);
+          n.buffer = g.pink;
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(isDouble ? 0.09 : 0.065, now + 0.04);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 0.20);
+          n.connect(bp); n.start(now, rnd(0, 2.5)); n.stop(now + 0.22);
+          return n;
+        });
+      } catch (_) {}
+    }
+    function playWalkLand(surface = 'mountain', impact = 0.12) {
+      try {
+        if (!isEnabled()) return;
+        if (surface === 'water') {
+          playSplash(clamp(0.55 + impact * 2.4, 0.5, 1.15));
+          return;
+        }
+        const now = ac.currentTime, amp = clamp(0.85 + impact * 3.2, 0.7, 1.6);
+        transient((own, src) => {
+          const isWood = surface === 'bridge' || surface === 'pier';
+          const n = src(ac.createBufferSource()), env = own(gain(0, g.master));
+          const lp = own(filter(isWood ? 'bandpass' : 'lowpass', isWood ? 210 : 150, isWood ? 2.6 : 0.85, env));
+          n.buffer = g.pink;
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.16 * amp, now + 0.012);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          n.connect(lp); n.start(now, rnd(0, 2.5)); n.stop(now + 0.18);
+          return n;
+        });
+      } catch (_) {}
+    }
     return {
       toggle: () => wanted ? Promise.resolve(disable()) : enable(),
-      enable, disable, isEnabled, update, playGuqin, playBird
+      enable, disable, isEnabled, update, playGuqin, playBird,
+      playSplash, playOarStroke, playWindRustle, playCraneCall, playLanternChime,
+      playFigureCue, playVoice, stopVoice,
+      playFootstep, playWalkJump, playWalkLand
     };
   };
 

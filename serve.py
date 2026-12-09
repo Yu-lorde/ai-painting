@@ -1,6 +1,5 @@
 import functools
 import http.server
-import socketserver
 import threading
 import webbrowser
 from pathlib import Path
@@ -16,6 +15,7 @@ class QuietHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         ".mjs": "application/javascript; charset=utf-8",
         ".glb": "model/gltf-binary",
         ".webp": "image/webp",
+        ".mp3": "audio/mpeg",
         ".css": "text/css; charset=utf-8",
         ".html": "text/html; charset=utf-8",
     }
@@ -27,11 +27,11 @@ class QuietHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
 
 def main():
     handler = functools.partial(QuietHTTPRequestHandler, directory=str(APP_DIR))
-    socketserver.TCPServer.allow_reuse_address = True
+    http.server.ThreadingHTTPServer.allow_reuse_address = True
     port = PORT
     for candidate in range(PORT, PORT + 20):
         try:
-            httpd = socketserver.TCPServer(("127.0.0.1", candidate), handler)
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", candidate), handler)
             port = candidate
             break
         except OSError:

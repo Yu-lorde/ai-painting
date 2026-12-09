@@ -22,14 +22,136 @@
   let activeSite = 0;
   let worldState = null;
   let mapMode = 'original'; // 'original' | 'terrain'
-  let ttsEnabled = false;
+  let ttsEnabled = true;
+  let userMutedAudio = false;
   let customRecon = null;
   let activeCustom = false;
   let currentAtlasMode = 'painted';
   let currentSanYuan = null;
   let currentAtmo = { mood: 'day', mist: 1.0, weather: 'clear' };
+  let currentEnv = { flowSpeed: 1.0, windStrength: 1.0, lanternOverride: null };
   let lastPoemLines = [];
   let toastTimer = null;
+  let currentInteractPrompt = null;
+  const figureTalkIdx = Object.create(null);
+
+  /* Natural painting-grounded dialogues for Northern Song figures in 《千里江山图》 (paired with offline neural voiceovers) */
+  const FIGURE_DIALOGUES = {
+    '桥上携杖高士': {
+      cue: 'staff',
+      lines: [
+        {
+          voiceKey: 'fig_bridge_staff_0',
+          headline: '「踏桥听水 · 宋画木构」',
+          text: '脚下这座跨江长桥，正是王希孟笔下最见匠心的一笔。两侧敞露木栈架柱跨水，中间挑起十字重檐桥亭。走在桥板上听江水从木桩间流过，才真正懂得古人说的“可游、可望”。'
+        },
+        {
+          voiceKey: 'fig_bridge_staff_1',
+          headline: '「三矾九染 · 青绿笔骨」',
+          text: '你看对面那片重峦，先以赭石打底，山腰铺染石绿，峰巅再厚厚罩上一层石青。王希孟十八岁绘就这卷青绿江山，走的正是三矾九染的古法，走近了连斧劈皴的笔骨都历历在目。'
+        }
+      ]
+    },
+    '桥亭执扇雅士': {
+      cue: 'fan',
+      lines: [
+        {
+          voiceKey: 'fig_bridge_pav_0',
+          headline: '「凭栏北望 · 烟波卧岛」',
+          text: '站在这重檐桥亭北侧凭栏远望，视野最是开阔。左手垂柳水湾里泊着一叶观览画舫，正前方四面环水的青绿孤岛，就是卷中极耐看的“烟波卧岛”。'
+        },
+        {
+          voiceKey: 'fig_bridge_pav_1',
+          headline: '「一亭览尽 · 郭熙三远」',
+          text: '北宋郭熙论山水，讲高远、深远、平远。你看我们此刻立在桥心：平眺江心孤岛便是平远，抬头仰望东侧石青主峰是高远，透过谷口烟岚望进山坳深处，正是深远。'
+        }
+      ]
+    },
+    '桥东执扇雅士': {
+      cue: 'fan',
+      lines: [
+        {
+          voiceKey: 'fig_bridge_east_0',
+          headline: '「山坳庄院 · 可居烟火」',
+          text: '顺着桥东这片柳岸往山坳里细看，林木间藏着一座双层黛瓦山庄，门屋、敞廊、山亭一应俱全。古人营构千里江山，再雄伟的峰峦之间，也总要留几处可居的人间烟火。'
+        },
+        {
+          voiceKey: 'fig_bridge_east_1',
+          headline: '「四时天光 · 暮夜灯影」',
+          text: '这幅长卷原本画的是晴昼金碧气象。你若兴起，不妨把天光换成暮霭或月夜，等亭桥与山村里的暖灯次第亮起，倒映在这片江波里，又是另一番幽静味道。'
+        }
+      ]
+    },
+    '桥头临风高士': {
+      cue: 'staff',
+      lines: [
+        {
+          voiceKey: 'fig_bridgehead_0',
+          headline: '「西岸水村 · 步下柳汀」',
+          text: '我身后依山而建的是竹篱茅舍与二层民居，全是北宋水村的旧模样。从这片草坡顺路往桥北柳汀走几步，便能直接登舟入江，一路看山听水，不必翻山越岭。'
+        },
+        {
+          voiceKey: 'fig_bridgehead_1',
+          headline: '「九百载古绢 · 暖茶底色」',
+          text: '你细看天光与江水的底色，并非刺眼的纯白，而是北宋古绢历经九百年沉淀出来的暖茶调。正因为有了这层温润绢色压阵，浓重的石青石绿才显得沉静而贵气。'
+        }
+      ]
+    },
+    '柳汀候舟雅士': {
+      cue: 'sleeve',
+      lines: [
+        {
+          voiceKey: 'fig_cove_0',
+          headline: '「柳汀候舟 · 内江环游」',
+          text: '画舫就静静泊在身旁这片深水湾里。上船后不必穿桥，顺着内江清波一路绕行烟波卧岛，遥望石青主峰与西峡飞瀑。水势平缓得很，走近船边按 E 就能解缆启航。'
+        },
+        {
+          voiceKey: 'fig_cove_1',
+          headline: '「惜墨画水 · 唤醒江波」',
+          text: '王希孟画水极惜墨，整片江面大多顺绢留白，只以细笔轻勾波纹与行舟。你若轻点水面，或是登舟摇橹，便像把这幅静止了九百年的江水轻轻唤醒。'
+        }
+      ]
+    },
+    '水榭凭栏雅士': {
+      cue: 'fan',
+      lines: [
+        {
+          voiceKey: 'fig_waterpav_0',
+          headline: '「西岸水榭 · 回望长卷」',
+          text: '难得有游人走到最西边这座临水小榭来。其实从这里回望跨江长桥和连绵青峰，最能体会长卷徐徐展开的辽阔气度，仿佛整片山河都在眼前缓缓流动。'
+        },
+        {
+          voiceKey: 'fig_waterpav_1',
+          headline: '「西峡飞瀑 · 云气断山」',
+          text: '听见后山传来的水声和鹤鸣了吗？绝壁深处一道飞瀑直落幽潭，山腰那带浮云把前后峰峦虚实隔开，画论里叫“云气断山”，山势顿时就有了万仞之高。'
+        }
+      ]
+    }
+  };
+
+  const BOAT_STOP_VOICES = {
+    '桥北柳汀': 'boat_stop_0',
+    '回望长桥': 'boat_stop_1',
+    '翠谷望庄': 'boat_stop_2',
+    '烟波卧岛': 'boat_stop_3',
+    '西峡听瀑': 'boat_stop_4',
+    '归棹柳岸': 'boat_stop_5'
+  };
+
+  async function ensureAudioForInteraction(force = false) {
+    if (spatialAudio.isEnabled()) return true;
+    if (userMutedAudio && !force) return false;
+    const ok = await spatialAudio.enable();
+    syncAudioButtons();
+    return ok;
+  }
+
+  function speakVoiceIfOn(voiceKey) {
+    if (!ttsEnabled || !voiceKey || userMutedAudio) return;
+    ensureAudioForInteraction().then((ok) => {
+      if (ok && ttsEnabled) spatialAudio.playVoice?.(voiceKey);
+    });
+  }
 
   /* Preload thumbnails for dual-mode original painting minimap */
   const paintingImages = WORKS.map((w) => {
@@ -43,46 +165,12 @@
   const spatialAudio = window.createSpatialAudio();
   const postcardRenderer = window.createPostcardRenderer();
 
-  /* Offline lightweight WebAudio footstep, jump & double-jump cues when Soundscape is active */
-  let walkAudioCtx = null;
+  /* Organic WebAudio footstep, jump & landing cues routed through SpatialAudio */
   function playWalkCue(type, info = {}) {
     if (!spatialAudio.isEnabled()) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!walkAudioCtx) walkAudioCtx = new AC();
-      if (walkAudioCtx.state === 'suspended') walkAudioCtx.resume();
-      const now = walkAudioCtx.currentTime;
-      const osc = walkAudioCtx.createOscillator();
-      const gain = walkAudioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(walkAudioCtx.destination);
-      if (type === 'step') {
-        const isWat = info.surface === 'water';
-        const isBr = info.surface === 'bridge';
-        osc.type = isWat ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(isWat ? 280 : isBr ? 155 : 115, now);
-        osc.frequency.exponentialRampToValueAtTime(isWat ? 140 : 52, now + 0.065);
-        gain.gain.setValueAtTime(info.sprinting ? 0.055 : 0.036, now);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
-        osc.start(now); osc.stop(now + 0.08);
-      } else if (type === 'jump') {
-        osc.type = 'sine';
-        const baseF = info.double ? 340 : 210;
-        osc.frequency.setValueAtTime(baseF, now);
-        osc.frequency.exponentialRampToValueAtTime(baseF * 1.9, now + 0.14);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        osc.start(now); osc.stop(now + 0.17);
-      } else if (type === 'land') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(125, now);
-        osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
-        gain.gain.setValueAtTime(Math.min(0.09, 0.04 + (info.impact || 0.1) * 0.25), now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
-        osc.start(now); osc.stop(now + 0.11);
-      }
-    } catch {}
+    if (type === 'step') spatialAudio.playFootstep?.(info.surface, info.sprinting);
+    else if (type === 'jump') spatialAudio.playWalkJump?.(Boolean(info.double));
+    else if (type === 'land') spatialAudio.playWalkLand?.(info.surface, info.impact);
   }
 
   let landscape = null;
@@ -93,6 +181,84 @@
         $('sailBtn').textContent = active ? '暂停导览' : '随卷导览';
       },
       onWalkEvent: playWalkCue,
+      onBoatEvent: (type, info = {}) => {
+        if (type === 'stroke') {
+          spatialAudio.playOarStroke?.();
+        } else if (type === 'board') {
+          ensureAudioForInteraction().then((ok) => {
+            if (ok) {
+              spatialAudio.playSplash?.(0.72);
+              spatialAudio.playGuqin('serene');
+            }
+          });
+          if (selected === 0) speakVoiceIfOn('boat_stop_0');
+          showPoeticToast(
+            WORKS[selected].title + ' · ' + (info.name || '游览画舫') + '启航',
+            info.poem || '一叶画舫随波去\n两岸青山入画来',
+            info.note || '已登上专属游览画舫，正沿画中内江水路缓缓巡游：拖动画面可 360° 自由赏景，按空格泊舟听水，W/S 调节船速，拖动进度条可任意移步换景。',
+            false,
+            11000
+          );
+        } else if (type === 'stop') {
+          spatialAudio.playGuqin('serene');
+          const vKey = selected === 0 ? BOAT_STOP_VOICES[info.stopName] : null;
+          if (vKey) speakVoiceIfOn(vKey);
+          showPoeticToast(
+            (info.boatName || '游览画舫') + ' · ' + (info.stopName || '水路胜境'),
+            info.poem || '',
+            info.note || '',
+            false,
+            10500
+          );
+        } else if (type === 'progress') {
+          if (worldState?.mode === 'boat') {
+            $('routePosition').value = Math.round((info.progress || 0) * 1000);
+          }
+        } else if (type === 'exit') {
+          spatialAudio.stopVoice?.();
+          spatialAudio.playSplash?.(0.45);
+        }
+      },
+      onEnvInteract: (kind, info = {}) => {
+        if (kind === 'water') {
+          ensureAudioForInteraction().then((ok) => { if (ok) spatialAudio.playSplash?.(0.75); });
+        } else if (kind === 'tree') {
+          ensureAudioForInteraction().then((ok) => { if (ok) spatialAudio.playWindRustle?.(); });
+          showPoeticToast('松风落叶 · ' + (info.label || '古木松柳'), '风动疏林叶影轻', '轻触画中林木，山风拂动枝叶并惊落飞叶浮英。', false, 5200);
+        } else if (kind === 'lantern') {
+          ensureAudioForInteraction().then((ok) => { if (ok) spatialAudio.playLanternChime?.(); });
+          currentEnv.lanternOverride = info.on;
+          syncEnvUI();
+          showPoeticToast(
+            (info.label || '亭桥院落') + (info.on ? ' · 暖灯初上' : ' · 灯火渐息'),
+            info.on ? '渔火微明映碧波' : '万籁俱寂归画色',
+            info.on ? '已点亮画中亭台长桥与山村灯火，水面同步映出暖黄灯影。' : '已收息画中灯火，随四时天光自然明暗。',
+            false,
+            5200
+          );
+        } else if (kind === 'crane') {
+          ensureAudioForInteraction().then((ok) => { if (ok) spatialAudio.playCraneCall?.(); });
+          showPoeticToast('凌空仙鹤 · 闻声振翼', '晴空一鹤排云上', '仙鹤应声振翼盘旋，掠过青峰与江面烟岚。', false, 5200);
+        } else if (kind === 'figure') {
+          const lbl = info.label || '画中高士';
+          const dlg = FIGURE_DIALOGUES[lbl];
+          if (dlg && dlg.lines.length) {
+            const turn = figureTalkIdx[lbl] || 0;
+            const entry = dlg.lines[turn % dlg.lines.length];
+            figureTalkIdx[lbl] = (turn + 1) % dlg.lines.length;
+            ensureAudioForInteraction().then((ok) => {
+              if (ok) {
+                spatialAudio.playFigureCue?.(dlg.cue || 'staff');
+                if (ttsEnabled) spatialAudio.playVoice?.(entry.voiceKey);
+              }
+            });
+            showPoeticToast(lbl + ' · 画中闲谈', entry.headline, entry.text, false, 16000);
+          } else {
+            ensureAudioForInteraction().then((ok) => { if (ok) spatialAudio.playFigureCue?.('sleeve'); });
+            showPoeticToast(lbl + ' · 画中闲谈', '「同游千里江山」', '北宋高士驻足致意，邀君细看这卷青绿山水的笔墨匠心。', false, 7000);
+          }
+        }
+      },
       onCamera: handleWorldUpdate
     });
   } catch (err) {
@@ -226,10 +392,13 @@
     });
 
     currentAtmo = { ...w.defaultAtmosphere };
+    currentEnv = { flowSpeed: 1.0, windStrength: 1.0, lanternOverride: null };
     lastPoemLines = [];
     setActiveSanYuanUI(null);
     syncAtmosphereUI();
+    syncEnvUI();
     landscape?.select(i);
+    landscape?.setEnvironment?.(currentEnv);
     reliefAtlas?.select(i);
     reliefAtlas?.setViewMode?.(currentAtlasMode);
     updateAtlasLegend();
@@ -277,22 +446,27 @@
   }
 
   $('audioBtn').onclick = async () => {
-    await spatialAudio.toggle();
-    if (spatialAudio.isEnabled()) spatialAudio.playGuqin('serene');
+    const on = await spatialAudio.toggle();
+    userMutedAudio = !on;
+    if (on) spatialAudio.playGuqin('serene');
     syncAudioButtons();
   };
 
   $('audioBtnIn').onclick = async () => {
-    await spatialAudio.toggle();
-    if (spatialAudio.isEnabled()) spatialAudio.playGuqin('serene');
+    const on = await spatialAudio.toggle();
+    userMutedAudio = !on;
+    if (on) spatialAudio.playGuqin('serene');
     syncAudioButtons();
   };
 
   $('ttsBtn').onclick = () => {
     ttsEnabled = !ttsEnabled;
     $('ttsBtn').setAttribute('aria-pressed', String(ttsEnabled));
-    $('ttsBtn').textContent = ttsEnabled ? '诵读：开' : '诵读：关';
-    if (!ttsEnabled) poetryEngine.stopSpeak();
+    $('ttsBtn').textContent = ttsEnabled ? '人声导览：开' : '人声导览：关';
+    if (!ttsEnabled) {
+      poetryEngine.stopSpeak();
+      spatialAudio.stopVoice?.();
+    }
   };
 
   /* ================= SITE CURATORIAL DETAIL MODAL ================= */
@@ -475,23 +649,55 @@
   window.addEventListener('resize', paintViewer);
 
   /* ================= IMMERSIVE 3D LIVING WORLD ================= */
-  function showPoeticToast(tag, poem, note, speakIt = true) {
+  let toastAutoMs = 0;
+  function scheduleToastHide(ms) {
     clearTimeout(toastTimer);
+    if (!ms || ms <= 0) return;
+    toastTimer = setTimeout(() => {
+      const el = $('poemToast');
+      if (!el || el.hidden) return;
+      el.classList.add('fading');
+      setTimeout(() => {
+        if (el.classList.contains('fading')) {
+          el.hidden = true;
+          el.classList.remove('fading');
+        }
+      }, 420);
+    }, ms);
+  }
+
+  function showPoeticToast(tag, poem, note, speakIt = true, autoHideMs = 0) {
+    clearTimeout(toastTimer);
+    toastAutoMs = autoHideMs;
+    const el = $('poemToast');
+    el.classList.remove('fading');
     $('toastTag').textContent = tag || WORKS[selected].title;
     $('toastPoem').textContent = poem || '';
     $('toastNote').textContent = note || '';
     if (poem) {
       lastPoemLines = poem.split(/\n|，|。/).map((s) => s.trim()).filter(Boolean).slice(0, 4);
     }
-    $('poemToast').hidden = false;
+    el.hidden = false;
     if (speakIt && ttsEnabled) {
       poetryEngine.speak((poem ? poem + '。' : '') + (note || ''));
     }
+    if (autoHideMs > 0) scheduleToastHide(autoHideMs);
   }
 
+  $('poemToast').addEventListener('pointerenter', () => {
+    clearTimeout(toastTimer);
+    $('poemToast').classList.remove('fading');
+  });
+  $('poemToast').addEventListener('pointerleave', () => {
+    if (toastAutoMs > 0 && !$('poemToast').hidden) scheduleToastHide(2400);
+  });
+
   $('toastClose').onclick = () => {
+    clearTimeout(toastTimer);
+    $('poemToast').classList.remove('fading');
     $('poemToast').hidden = true;
     poetryEngine.stopSpeak();
+    spatialAudio.stopVoice?.();
   };
 
   function syncAtmosphereUI() {
@@ -505,10 +711,27 @@
     updateLivePill();
   }
 
+  function syncEnvUI() {
+    if ($('flowSlider')) $('flowSlider').value = Math.round((currentEnv.flowSpeed ?? 1.0) * 100);
+    if ($('windSlider')) $('windSlider').value = Math.round((currentEnv.windStrength ?? 1.0) * 100);
+    if ($('lanternToggleBtn')) {
+      const lit = currentEnv.lanternOverride === true || (currentEnv.lanternOverride === null && (currentAtmo.mood === 'night' || currentAtmo.mood === 'dusk'));
+      $('lanternToggleBtn').classList.toggle('active', lit);
+      $('lanternToggleBtn').textContent = lit ? '收息亭桥灯火' : '点亮亭桥灯火';
+    }
+  }
+
+  function applyEnvironment(patch) {
+    currentEnv = { ...currentEnv, ...patch };
+    landscape?.setEnvironment?.(currentEnv);
+    syncEnvUI();
+  }
+
   function applyAtmosphere(patch) {
     currentAtmo = { ...currentAtmo, ...patch };
     landscape?.setAtmosphere?.(currentAtmo);
     syncAtmosphereUI();
+    syncEnvUI();
   }
 
   function updateLivePill() {
@@ -562,13 +785,27 @@
 
       renderQuickChips();
       currentAtmo = { ...WORKS[selected].defaultAtmosphere };
+      currentEnv = { flowSpeed: 1.0, windStrength: 1.0, lanternOverride: null };
       syncAtmosphereUI();
+      syncEnvUI();
       landscape.enter();
       landscape.setAtmosphere?.(currentAtmo);
-      spatialAudio.playGuqin('bright');
+      landscape.setEnvironment?.(currentEnv);
+      ensureAudioForInteraction().then((ok) => {
+        if (ok) {
+          spatialAudio.playGuqin('bright');
+          if (selected === 0 && ttsEnabled) {
+            setTimeout(() => {
+              if (stage.classList.contains('inside') && selected === 0 && ttsEnabled) {
+                spatialAudio.playVoice?.('intro_qianli');
+              }
+            }, 650);
+          }
+        }
+      });
 
       const w = WORKS[selected];
-      showPoeticToast(w.title + ' · ' + w.dominantSanYuan, w.poem, w.compositionNote, false);
+      showPoeticToast(w.title + ' · ' + w.dominantSanYuan, w.poem, w.compositionNote, false, 11000);
     }
 
     if (siteIdx !== null && siteIdx !== undefined) {
@@ -585,8 +822,11 @@
     $('mapPanel').hidden = true;
     $('atmoPanel').hidden = true;
     $('poemToast').hidden = true;
+    if ($('interactHint')) $('interactHint').hidden = true;
+    if ($('worldInteractPin')) $('worldInteractPin').hidden = true;
     document.body.style.overflow = '';
     poetryEngine.stopSpeak();
+    spatialAudio.stopVoice?.();
     poetryEngine.stopVoice?.();
     landscape?.exit();
     reliefAtlas?.refresh?.();
@@ -599,9 +839,13 @@
     const guide = mode === 'guide';
     const sites = FIELD_GUIDES[selected].sites;
 
-    if (mode === 'walk') {
+    if (mode === 'boat') {
+      const bs = state.boatState || {};
+      const stateTxt = bs.running === false ? '泊舟小憩' : (bs.stopName || '水路巡游');
+      $('waypoint').textContent = (bs.name || '游览画舫') + ' · ' + stateTxt;
+    } else if (mode === 'walk') {
       const ws = state.walkState || {};
-      const surfName = ws.surface === 'bridge' ? '踏桥廊行' : ws.surface === 'water' ? '涉浅水汀' : '登临青峰';
+      const surfName = ws.surface === 'pier' ? '步入柳岸渡口' : ws.surface === 'bridge' ? '踏桥廊行' : ws.surface === 'water' ? '涉浅水汀' : '登临青峰';
       $('waypoint').textContent = ws.grounded === false ? '轻功跃起 · 身临其境' : '身临其境 · ' + surfName;
     } else if (mode === 'site' && state.site >= 0 && sites[state.site]) {
       $('waypoint').textContent = sites[state.site].name;
@@ -618,18 +862,99 @@
       $('walkBtn').classList.toggle('active', mode === 'walk');
       $('walkBtn').textContent = mode === 'walk' ? '退出步行' : '步行漫游';
     }
+    if ($('boatBtn')) {
+      $('boatBtn').classList.toggle('active', mode === 'boat');
+      $('boatBtn').textContent = mode === 'boat' ? '弃舟登岸' : '画舫游船';
+    }
+    if ($('boatPauseBtn')) {
+      $('boatPauseBtn').hidden = mode !== 'boat';
+      const cruising = state.boatState?.running !== false;
+      $('boatPauseBtn').classList.toggle('active', mode === 'boat' && !cruising);
+      $('boatPauseBtn').textContent = cruising ? '泊舟停歇' : '启航续游';
+    }
     if ($('jumpBtn')) $('jumpBtn').hidden = mode !== 'walk';
     $('freeBtn').hidden = mode === 'free';
     $('explodeBtn').classList.toggle('active', !!state.exploded);
-    $('routeBar').hidden = !guide;
+    $('routeBar').hidden = !(guide || mode === 'boat');
+    if ($('routeBarLabel')) {
+      $('routeBarLabel').textContent = mode === 'boat' ? '画舫航程' : '游线进度';
+    }
     $('navhint').textContent =
-      mode === 'walk'
-        ? 'WASD 步行 · Space 跳跃/二段轻功 · Shift 疾行 · 拖动环顾（按 F 锁视角）'
-        : mode === 'site'
-          ? '拖动绕景细观 · 滚轮推近 · 点击景签赏析'
-          : matchMedia('(pointer:coarse)').matches
-            ? '左侧摇杆移动 · 拖动画面环顾'
-            : 'WASD 飞游 · Q/E 升降 · 点「步行漫游」或按 V 落脚行走跳跃';
+      mode === 'boat'
+        ? '专属游船正沿特定水路巡游 · 拖动360°赏景 · Space 泊舟/启航 · W/S 调速 · B 登岸'
+        : mode === 'walk'
+          ? 'WASD 漫步 · Shift 缓跑 · Space 跳跃/轻功 · 拖动环顾（F 锁视角）· 近画舫按 E 登船'
+          : mode === 'site'
+            ? '拖动绕景细观 · 滚轮推近 · 点击景签或水面/画舫/林木交互'
+            : matchMedia('(pointer:coarse)').matches
+              ? '左侧摇杆移动 · 拖动环顾 · 点击水面/画舫/林木交互'
+              : 'WASD 飞游 · 点「画舫游船」(B) 沿水路巡游 · 点「步行漫游」(V) · 点击水/树/亭/鹤交互';
+
+    currentInteractPrompt = state.interactPrompt || null;
+    const hintBtn = $('interactHint');
+    if (hintBtn) {
+      const showPrompt = currentInteractPrompt && !document.querySelector('dialog[open]');
+      hintBtn.hidden = !showPrompt;
+      if (showPrompt) {
+        hintBtn.classList.toggle('has-key', Boolean(currentInteractPrompt.key));
+        if (currentInteractPrompt.key) {
+          const kEl = document.createElement('span');
+          kEl.className = 'interact-key';
+          kEl.textContent = currentInteractPrompt.key;
+          const tEl = document.createElement('span');
+          tEl.textContent = currentInteractPrompt.label;
+          hintBtn.replaceChildren(kEl, tEl);
+        } else {
+          hintBtn.textContent = currentInteractPrompt.label;
+        }
+      }
+    }
+
+    const worldPin = $('worldInteractPin');
+    if (worldPin) {
+      const bp = state.boatPrompt;
+      const showBp = Boolean(bp) && !document.querySelector('dialog[open]') && ($('atmoPanel')?.hidden !== false);
+      worldPin.hidden = !showBp;
+      if (showBp) {
+        const isReady = bp.state === 'ready';
+        worldPin.classList.toggle('is-ready', isReady);
+        worldPin.classList.toggle('is-nearby', !isReady);
+        if (isReady) {
+          const kEl = document.createElement('span');
+          kEl.className = 'interact-key';
+          kEl.textContent = bp.key || 'E';
+          const tEl = document.createElement('span');
+          tEl.textContent = bp.title;
+          const sEl = document.createElement('span');
+          sEl.className = 'pin-sub';
+          sEl.textContent = '· ' + bp.sub;
+          worldPin.replaceChildren(kEl, tEl, sEl);
+        } else {
+          worldPin.textContent = bp.title;
+        }
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 760;
+        const pinW = worldPin.offsetWidth || 130;
+        const pinH = worldPin.offsetHeight || 30;
+        const padX = Math.max(14, pinW * 0.5 + 10);
+        let px = Math.min(vw - padX, Math.max(padX, bp.x * vw));
+        let py = Math.min(vh - 20, Math.max(82 + pinH, bp.y * vh));
+        const avoidEls = [document.querySelector('.navdock'), $('mmDock'), document.querySelector('.tourbar')];
+        for (const el of avoidEls) {
+          if (!el || el.hidden) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) continue;
+          const pinL = px - pinW * 0.5, pinR = px + pinW * 0.5;
+          const pinT = py - pinH, pinB = py;
+          if (pinR > r.left - 8 && pinL < r.right + 8 && pinB > r.top - 8 && pinT < r.bottom + 8) {
+            if (r.top > 110 + pinH) py = r.top - 12;
+            else py = Math.min(vh - 20, r.bottom + pinH + 12);
+          }
+        }
+        worldPin.style.left = px.toFixed(1) + 'px';
+        worldPin.style.top = py.toFixed(1) + 'px';
+      }
+    }
 
     const shown = [];
     [...$('worldpins').children].forEach((b, i) => {
@@ -660,8 +985,13 @@
       landscape?.setSanYuan?.(sy);
       const preset = WORKS[selected].sanyuan[sy];
       const composed = poetryEngine.composeForView(selected, -1, sy, currentAtmo);
-      showPoeticToast(preset.name, composed.couplet, preset.quote, true);
-      spatialAudio.playGuqin(sy === 'gaoyuan' ? 'solemn' : sy === 'pingyuan' ? 'serene' : 'bright');
+      showPoeticToast(preset.name, composed.couplet, preset.quote, false, 9500);
+      ensureAudioForInteraction().then((ok) => {
+        if (ok) {
+          spatialAudio.playGuqin(sy === 'gaoyuan' ? 'solemn' : sy === 'pingyuan' ? 'serene' : 'bright');
+          if (selected === 0 && ttsEnabled) spatialAudio.playVoice?.('sy_' + sy);
+        }
+      });
     };
   });
 
@@ -695,6 +1025,69 @@
   $('mistSlider').oninput = (e) => {
     applyAtmosphere({ mist: Number(e.target.value) / 100 });
   };
+
+  if ($('flowSlider')) {
+    $('flowSlider').oninput = (e) => {
+      applyEnvironment({ flowSpeed: Number(e.target.value) / 100 });
+    };
+  }
+  if ($('windSlider')) {
+    $('windSlider').oninput = (e) => {
+      applyEnvironment({ windStrength: Number(e.target.value) / 100 });
+    };
+  }
+  if ($('lanternToggleBtn')) {
+    $('lanternToggleBtn').onclick = () => {
+      const lit = currentEnv.lanternOverride === true || (currentEnv.lanternOverride === null && (currentAtmo.mood === 'night' || currentAtmo.mood === 'dusk'));
+      applyEnvironment({ lanternOverride: !lit });
+      spatialAudio.playLanternChime?.();
+    };
+  }
+  if ($('rippleDemoBtn')) {
+    $('rippleDemoBtn').onclick = () => {
+      landscape?.spawnWaterRipple?.(null, null, 1.35);
+      spatialAudio.playSplash?.(0.8);
+    };
+  }
+  if ($('worldInteractPin')) {
+    $('worldInteractPin').onclick = () => {
+      const bp = worldState?.boatPrompt;
+      if (bp?.state === 'ready') {
+        if (bp.kind === 'figure') {
+          landscape?.greetFigure?.(bp.figureIndex ?? 0);
+        } else {
+          setActiveSanYuanUI(null);
+          landscape?.enterBoat?.();
+        }
+      }
+      $('land').focus();
+    };
+  }
+  if ($('interactHint')) {
+    $('interactHint').onclick = () => {
+      const p = currentInteractPrompt;
+      if (!p) return;
+      if (p.kind === 'boat') {
+        setActiveSanYuanUI(null);
+        landscape?.enterBoat?.(p.boatIdx);
+      } else if (p.kind === 'disembark') {
+        setActiveSanYuanUI(null);
+        landscape?.exitBoat?.();
+      } else if (p.kind === 'water') {
+        landscape?.spawnWaterRipple?.(null, null, 1.3);
+        spatialAudio.playSplash?.(0.8);
+      } else if (p.kind === 'arch') {
+        $('lanternToggleBtn')?.click();
+      } else if (p.kind === 'crane') {
+        spatialAudio.playCraneCall?.();
+      } else if (p.kind === 'tree') {
+        spatialAudio.playWindRustle?.();
+      } else if (p.kind === 'figure') {
+        landscape?.greetFigure?.(p.figureIndex ?? 0);
+      }
+      $('land').focus();
+    };
+  }
 
   /* ================= DUAL-MODE MINIMAP ================= */
   function paintMinimap() {
@@ -929,13 +1322,30 @@
           return b;
         })
       );
+      renderQuickChips();
     }
 
     if (plan.atmosphere) {
       applyAtmosphere(plan.atmosphere);
     }
+    if (plan.flowSpeed != null) applyEnvironment({ flowSpeed: plan.flowSpeed });
+    if (plan.windStrength != null) applyEnvironment({ windStrength: plan.windStrength });
+    if (plan.lanternAction != null) {
+      applyEnvironment({ lanternOverride: plan.lanternAction });
+      spatialAudio.playLanternChime?.();
+    }
+    if (plan.rippleAction) {
+      landscape?.spawnWaterRipple?.(null, null, 1.35);
+      spatialAudio.playSplash?.(0.8);
+    }
 
-    if (plan.siteIndex !== null && plan.siteIndex !== undefined && plan.siteIndex >= 0) {
+    if (plan.boatAction === 'enter') {
+      setActiveSanYuanUI(null);
+      landscape?.enterBoat?.(-1);
+    } else if (plan.boatAction === 'exit') {
+      setActiveSanYuanUI(null);
+      landscape?.exitBoat?.();
+    } else if (plan.siteIndex !== null && plan.siteIndex !== undefined && plan.siteIndex >= 0) {
       setActiveSanYuanUI(null);
       landscape?.inspect(plan.siteIndex);
     } else if (plan.sanyuan) {
@@ -1101,13 +1511,32 @@
       landscape?.toggleWalk?.();
       if (landscape?.isWalking?.()) {
         spatialAudio.playGuqin('serene');
+        const spotHints = [
+          '已落脚长桥西侧柳岸：向右即可踏上跨江长桥与桥亭雅士叙诗；向前顺草坡步至桥北柳汀，走近画舫按 E 即可解缆环游内江与烟波卧岛。',
+          '已落脚临水草堂沙洲：WASD 漫步水墨坡岸、Space 轻功跃丘、涉水可激起涟漪，靠近渔舟可按 E 泛舟富春江。',
+          '已落脚早春溪岸木桥：WASD 循涧登高、Space 轻功跃岩、点松木可惊起松风，靠近溪舟可按 E 登舟听瀑。'
+        ];
         showPoeticToast(
           WORKS[selected].title + ' · 身临其境步行漫游',
           '踏桥听碧水，举步入青峰',
-          '已落脚江上长桥桥头：WASD 行走、Shift 疾行、Space 跳跃（空中再按施展二段轻功）、双击任意山峰或孤岛即刻登临。',
-          false
+          spotHints[selected] || spotHints[0],
+          false,
+          7000
         );
       }
+      $('land').focus();
+    };
+  }
+  if ($('boatBtn')) {
+    $('boatBtn').onclick = () => {
+      setActiveSanYuanUI(null);
+      landscape?.toggleBoat?.();
+      $('land').focus();
+    };
+  }
+  if ($('boatPauseBtn')) {
+    $('boatPauseBtn').onclick = () => {
+      landscape?.toggleBoatPause?.();
       $('land').focus();
     };
   }
@@ -1142,7 +1571,11 @@
       );
     }
   };
-  $('routePosition').oninput = (e) => landscape?.seek(Number(e.target.value) / 1000);
+  $('routePosition').oninput = (e) => {
+    const p = Number(e.target.value) / 1000;
+    if (worldState?.mode === 'boat') landscape?.seekBoat?.(p);
+    else landscape?.seek(p);
+  };
   $('compareBtn').onclick = () => $('original').click();
 
   const pad = $('pad');
@@ -1172,6 +1605,10 @@
     if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
     if (e.code === 'KeyV' && !e.repeat && !document.querySelector('dialog[open]')) {
       $('walkBtn')?.click();
+      return;
+    }
+    if (e.code === 'KeyB' && !e.repeat && !document.querySelector('dialog[open]')) {
+      $('boatBtn')?.click();
       return;
     }
     if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {

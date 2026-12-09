@@ -105,7 +105,7 @@
           </div>
           <div class="tourmenu">
             <button id="audioBtnIn" class="hud-btn" aria-pressed="false">声景</button>
-            <button id="ttsBtn" class="hud-btn" aria-pressed="false" title="开启或关闭诗画语音导览">诵读：关</button>
+            <button id="ttsBtn" class="hud-btn" aria-pressed="true" title="开启或关闭画中人物与景致真人语音导览">人声导览：开</button>
             <button id="mapBtn" class="hud-btn">构图对照图</button>
             <button id="photoBtn" class="hud-btn">题诗留影</button>
             <button id="leaveBtn" class="hud-btn hud-exit">出画 ×</button>
@@ -119,6 +119,11 @@
           <div class="toast-poem" id="toastPoem"></div>
           <p class="toast-note" id="toastNote"></p>
         </aside>
+
+        <!-- Subtle Context Environment Interaction Prompt -->
+        <button id="interactHint" class="interact-hint" type="button" hidden></button>
+        <!-- World-Space Floating Interaction Marker anchored above the moored boat -->
+        <button id="worldInteractPin" class="world-interact-pin" type="button" hidden></button>
 
         <!-- Bottom-Left Navigation & SanYuan Dock -->
         <div class="navdock">
@@ -137,6 +142,8 @@
           <div class="dock-actions">
             <button id="walkBtn" title="第一人称身临其境步行与跳跃（快捷键 V）">步行漫游</button>
             <button id="jumpBtn" hidden title="跳跃 / 空中再按施展二段轻功（空格键）">跳跃</button>
+            <button id="boatBtn" title="乘坐专属游览画舫，沿画中水路自动巡游（快捷键 B）">画舫游船</button>
+            <button id="boatPauseBtn" hidden title="停泊小憩或继续航行（空格键）">泊舟停歇</button>
             <button id="sailBtn">随卷导览</button>
             <button id="freeBtn" hidden>自由飞游</button>
             <button id="explodeBtn">白描解构</button>
@@ -145,15 +152,15 @@
           </div>
 
           <label id="routeBar" class="route-bar" hidden>
-            <span>游线进度</span>
+            <span id="routeBarLabel">游线进度</span>
             <input id="routePosition" type="range" min="0" max="1000" value="0">
           </label>
         </div>
 
-        <!-- Compact Atmosphere Popover (Mood + Weather + Mist) -->
+        <!-- Compact Atmosphere Popover (Mood + Weather + Mist + Flow + Wind) -->
         <aside id="atmoPanel" class="atmo-panel" hidden>
           <div class="panel-mini-head">
-            <strong>四时气象与烟岚</strong>
+            <strong>四时气象与水势风物</strong>
             <button id="atmoClose" aria-label="关闭气象面板">×</button>
           </div>
           <div class="atmo-group">
@@ -179,6 +186,18 @@
             <span>云雾浓淡</span>
             <input id="mistSlider" type="range" min="40" max="230" value="100">
           </label>
+          <label class="atmo-slider">
+            <span>水流势态</span>
+            <input id="flowSlider" type="range" min="20" max="240" value="100">
+          </label>
+          <label class="atmo-slider">
+            <span>山风强弱</span>
+            <input id="windSlider" type="range" min="30" max="240" value="100">
+          </label>
+          <div class="atmo-env-row">
+            <button id="lanternToggleBtn" type="button" class="atmo-mini-btn">点亮亭桥灯火</button>
+            <button id="rippleDemoBtn" type="button" class="atmo-mini-btn">点水生漪</button>
+          </div>
         </aside>
 
         <!-- Bottom-Right Multimodal Poetry / Voice Dock -->
@@ -192,7 +211,7 @@
               </svg>
               <span id="voiceLabel">语音</span>
             </button>
-            <input id="mmInput" type="text" placeholder="吟一句诗或说指令，如“独钓寒江雪”“高远主峰”“什么是三远法”">
+            <input id="mmInput" type="text" placeholder="吟诗或说指令，如“独钓寒江雪”“泛舟游江”">
             <button type="submit" class="mm-send">入境</button>
           </form>
         </div>
