@@ -16,15 +16,18 @@ const THEME_CONFIGS = [
     id: 0,
     name: '千里江山图',
     hybridDir: 'hybrid/qianli',
-    terrainModel: 'models/terrain_qianli.glb',
+    terrainModel: 'models/ridge_q5.glb',
+    terrainMetaFile: 'ridge_q5.json',
     surroundModel: 'models/terrain_qianli_surround.glb',
     surroundMap: 'hybrid/qianli/canvas_surround.webp',
     heroModels: [
       'models/hero_qianli.glb',
       'models/arch_qianli.glb',
-      'models/props_qianli.glb'
+      'models/props_qianli.glb',
+      'models/shore_props_qianli.glb',
+      'models/liuting.glb'
     ],
-    walkSpawn: { pos: [-11.15, 0.92, -15.85], yaw: 2.48, pitch: -0.06 },
+    walkSpawn: { pos: [-9.25, 0.42, -15.00], yaw: 1.54, pitch: -0.02 },
     waterFlow: { dir: [0.88, 0.47], speed: 1.0 },
     riverZone: { minX: -32, maxX: 24, minZ: -44, maxZ: 6 },
     tourBoat: {
@@ -63,19 +66,22 @@ const THEME_CONFIGS = [
       /* 1. Authentic Wang Ximeng Open-Arm Trestle Bridge + Central Cruciform Double-Eave Daiwa Pavilion (u=0.335..0.495) */
       { match: /SongBridge/i, pos: [-5.50, -0.12, -15.0], scale: 0.45, rotY: 0.03, kind: 'arch', ground: 'water' },
       /* 2. Authentic Bottom-Left Riverside Stilt Pavilion shifted clear of western hillside onto shallow water! */
-      { match: /WaterPavilion/i, pos: [-26.80, -0.04, -10.80], scale: 0.26, rotY: 0.14, kind: 'arch', ground: 'water' },
-      /* 3. Authentic Moored & Gliding Northern Song River Cargo & Arched-Canopy Boats (verified zero shore/route clipping!) */
-      { match: /Boat_Lugsail/i, pos: [-2.50, -0.04, -10.50], scale: 0.28, rotY: 0.18, kind: 'boat', ground: 'water',
+      { match: /WaterPavilion/i, pos: [-27.15, -0.04, -10.65], scale: 0.33, rotY: 0.14, kind: 'arch', ground: 'water' },
+      /* 3. Authentic Moored & Gliding Northern Song River Cargo & Arched-Canopy Boats (buoyant waterline y=+0.052/+0.048, zero sinking!) */
+      { match: /Boat_Lugsail/i, pos: [-5.20, 0.050, -7.20], scale: 0.28, rotY: 0.18, kind: 'boat', ground: 'water',
+        cruise: { cx: -5.2, cz: -7.2, rx: 5.0, rz: 1.0, speed: 0.11, phase: 1.2, slotIdx: 0 },
         clones: [
-          { pos: [-7.4, -0.04, -22.5], scale: 0.30, rotY: 0.14 },
-          { pos: [-11.5, -0.04, -31.5], scale: 0.32, rotY: -0.20 },
-          { pos: [-3.5, -0.04, -39.5], scale: 0.31, rotY: 0.22 }
+          { pos: [-9.6, 0.054, -27.6], scale: 0.30, rotY: 0.14,
+            cruise: { cx: -9.6, cz: -27.6, rx: 2.8, rz: 2.2, speed: 0.13, phase: 0.4, slotIdx: 1 } },
+          { pos: [-11.5, 0.058, -31.5], scale: 0.32, rotY: -0.20 },
+          { pos: [-3.5, 0.056, -39.5], scale: 0.31, rotY: 0.22 }
         ] },
-      { match: /Boat_Canopy/i, pos: [-1.40, -0.04, -9.60], scale: 0.26, rotY: -0.22, kind: 'boat', ground: 'water',
+      { match: /Boat_Canopy/i, pos: [-1.40, 0.048, -9.60], scale: 0.26, rotY: -0.22, kind: 'boat', ground: 'water',
         clones: [
-          { pos: [-12.8, -0.04, -9.2], scale: 0.27, rotY: 0.30 },
-          { pos: [4.2, -0.04, -8.8], scale: 0.26, rotY: -0.42 },
-          { pos: [-9.2, -0.04, -26.0], scale: 0.28, rotY: 0.18 }
+          { pos: [-12.8, 0.050, -9.2], scale: 0.27, rotY: 0.30 },
+          { pos: [4.2, 0.048, -8.8], scale: 0.26, rotY: -0.42 },
+          { pos: [-16.2, 0.052, -33.2], scale: 0.28, rotY: 0.18,
+            cruise: { cx: -16.2, cz: -33.2, rx: 2.8, rz: 2.2, speed: -0.12, phase: 2.1, slotIdx: 2 } }
         ] },
       /* 4. Authentic 2-Tier Left Foot Village with Bamboo Fences (1:1 painted pos + smooth terrain terrace grading!) */
       { match: /Arch_LeftVillage/i, pos: [-13.15, 0.0, -13.95], scale: 0.21, rotY: 0.12, kind: 'arch', ground: 'terrain', sink: 0.04, terracePad: 1.30 },
@@ -98,10 +104,10 @@ const THEME_CONFIGS = [
           { pos: [28.70, 0.0, -14.99], scale: 0.22, rotY: -0.32 }
         ] },
       /* 9. Airy Gongbi Weeping Willows framing BOTH bridgeheads & willow shore (zero bridge/village/water overlap!) */
-      { match: /SongWillow/i, pos: [-11.35, 0.0, -13.10], scale: 0.32, rotY: 0.12, kind: 'tree', ground: 'terrain', sink: 0.22,
+      { match: /^Liuting_SongWillow$/i, pos: [-12.15, 0.0, -16.65], scale: 0.32, rotY: -0.9, kind: 'tree', ground: 'terrain', sink: 0.22 },
+      { match: /^Prop_SongWillow$/i, pos: [-11.35, 0.0, -13.10], scale: 0.32, rotY: 0.12, kind: 'tree', ground: 'terrain', sink: 0.22,
         clones: [
           { pos: [-12.60, 0.0, -12.25], scale: 0.30, rotY: 1.4 },
-          { pos: [-12.15, 0.0, -16.65], scale: 0.29, rotY: -0.9 },
           { pos: [0.35, 0.0, -14.6], scale: 0.33, rotY: -0.6 },
           { pos: [1.65, 0.0, -14.2], scale: 0.31, rotY: 2.1 },
           { pos: [2.85, 0.0, -14.8], scale: 0.32, rotY: 0.8 },
@@ -131,16 +137,53 @@ const THEME_CONFIGS = [
           { pos: [12.4, 0.0, -19.2], scale: 0.36, rotY: -1.4 },
           { pos: [14.5, 0.0, -21.2], scale: 0.38, rotY: 1.1 },
           { pos: [20.6, 0.0, -17.6], scale: 0.36, rotY: -0.3 }
+        ] },
+      /* 11b. Coastal Stone Path (bridge west -> willow cove), Mooring Bollard, Reeds, Lotus & Mossy Cobbles */
+      { match: /Shore_StoneStep/i, pos: [-10.65, 0.0, -15.35], scale: 0.36, rotY: 0.35, kind: 'arch', ground: 'terrain', sink: 0.03, noTerrace: true, label: '柳岸青石步阶',
+        clones: [
+          { pos: [-10.82, 0.0, -15.72], scale: 0.38, rotY: 0.42 },
+          { pos: [-10.98, 0.0, -16.10], scale: 0.38, rotY: 0.30 },
+          { pos: [-11.12, 0.0, -16.48], scale: 0.38, rotY: 0.38 },
+          { pos: [-11.24, 0.0, -16.84], scale: 0.40, rotY: 0.22 },
+          { pos: [-11.32, 0.0, -17.15], scale: 0.44, rotY: 0.15 }
+        ] },
+      { match: /Shore_MooringPost/i, pos: [-11.40, 0.0, -17.20], scale: 0.48, rotY: 0.65, kind: 'pier', ground: 'terrain', sink: 0.05, noTerrace: true, label: '系舟旧木桩' },
+      { match: /Prop_ReedClump/i, pos: [-10.65, -0.02, -16.80], scale: 0.33, rotY: 0.4, kind: 'tree', ground: 'water', label: '浅滩芦苇',
+        clones: [
+          { pos: [-11.42, -0.02, -17.68], scale: 0.24, rotY: 1.5 },
+          { pos: [-9.55, -0.02, -13.70], scale: 0.48, rotY: 2.3 },
+          { pos: [-0.80, -0.02, -16.45], scale: 0.50, rotY: 0.9 },
+          { pos: [-1.95, -0.02, -13.90], scale: 0.46, rotY: -1.1 },
+          { pos: [-25.50, -0.02, -10.45], scale: 0.45, rotY: 1.8 }
+        ] },
+      { match: /Prop_LotusCluster/i, pos: [-10.20, 0.008, -17.25], scale: 0.62, rotY: 0.3, kind: 'tree', ground: 'water', label: '碧波浮荷',
+        clones: [
+          { pos: [-11.65, 0.008, -18.85], scale: 0.60, rotY: 1.9 },
+          { pos: [-1.05, 0.008, -16.85], scale: 0.64, rotY: 2.6 },
+          { pos: [-25.95, 0.008, -9.85], scale: 0.58, rotY: -0.7 },
+          { pos: [-28.35, 0.008, -11.15], scale: 0.62, rotY: 1.1 }
+        ] },
+      { match: /^Liuting_MossyRock$/i, pos: [-13.38, 0.0, -18.31], scale: 0.61, rotY: 0.8, kind: 'arch', ground: 'terrain', sink: 0.22, noTerrace: true, label: '柳汀叠石',
+        clones: [
+          { pos: [-13.36, 0.0, -18.72], scale: 0.34, rotY: -0.4, sink: 0.16 },
+          { pos: [-14.47, 0.0, -17.44], scale: 0.82, rotY: -1.1, sink: 0.29 }
+        ] },
+      { match: /Prop_MossyRock/i, pos: [-10.72, 0.0, -16.55], scale: 0.34, rotY: 0.5, kind: 'arch', ground: 'terrain', sink: 0.08, noTerrace: true, label: '岸边苔石',
+        clones: [
+          { pos: [-11.90, 0.0, -17.65], scale: 0.36, rotY: 1.8 },
+          { pos: [-10.55, 0.0, -13.95], scale: 0.38, rotY: 2.4 },
+          { pos: [0.22, 0.0, -15.58], scale: 0.36, rotY: -0.8 },
+          { pos: [-25.55, 0.0, -11.05], scale: 0.34, rotY: 1.2 }
         ] }
     ],
-    /* 12. 6 COMPLETELY UNIQUE 2.5D Northern Song Gongbi Literati Figures (zero duplicates, zero floating, zero stone blocks!) */
+    /* 12. 6 COMPLETELY UNIQUE 2.5D Northern Song Gongbi Literati Figures (eye-level human proportion, zero floating!) */
     gongbiFigures: [
-      { pos: [-7.60, 0.695, -14.94], scale: 0.44, ground: 'arch', rayStartY: 1.25, label: '桥上携杖高士', spriteKey: 'scholar_staff' },
-      { pos: [-11.85, 0.0, -12.45], scale: 0.44, ground: 'terrain', sink: 0.018, label: '桥头临风高士', spriteKey: 'scholar_elder' },
-      { pos: [-5.50, 0.722, -15.62], scale: 0.44, ground: 'arch', rayStartY: 1.25, label: '桥亭执扇雅士', spriteKey: 'scholar_fan' },
-      { pos: [-3.55, 0.710, -15.10], scale: 0.44, ground: 'arch', rayStartY: 1.25, label: '桥东展卷雅士', spriteKey: 'scholar_scroll' },
-      { pos: [-11.80, 0.0, -17.30], scale: 0.44, ground: 'terrain', sink: 0.020, terraceRad: 0.85, label: '柳汀候舟雅士', spriteKey: 'scholar_willow' },
-      { pos: [-26.60, 0.210, -10.82], scale: 0.34, ground: 'arch', rayStartY: 0.52, label: '水榭凭栏雅士', spriteKey: 'scholar_tea' }
+      { pos: [-7.60, 0.695, -14.94], scale: 0.60, ground: 'arch', rayStartY: 1.25, label: '桥上携杖高士', spriteKey: 'scholar_staff' },
+      { pos: [-11.85, 0.0, -12.45], scale: 0.60, ground: 'terrain', sink: 0.018, terraceRad: 0.72, label: '桥头临风高士', spriteKey: 'scholar_elder' },
+      { pos: [-5.50, 0.722, -15.62], scale: 0.60, ground: 'arch', rayStartY: 1.25, label: '桥亭执扇雅士', spriteKey: 'scholar_fan' },
+      { pos: [-3.55, 0.710, -15.10], scale: 0.60, ground: 'arch', rayStartY: 1.25, label: '桥东展卷雅士', spriteKey: 'scholar_scroll' },
+      { pos: [-11.80, 0.0, -17.30], scale: 0.60, ground: 'terrain', sink: 0.020, terraceRad: 0.85, label: '柳汀候舟雅士', spriteKey: 'scholar_willow' },
+      { pos: [-26.92, 0.270, -10.68], scale: 0.48, ground: 'arch', rayStartY: 0.68, label: '水榭凭栏雅士', spriteKey: 'scholar_tea' }
     ],
     defaultEye: [0.0, 10.6, 20.0],
     defaultTarget: [0.0, 6.0, -10.0],
@@ -331,7 +374,7 @@ const THEME_CONFIGS = [
     hybridDir: 'hybrid/zaochun',
     terrainModel: 'models/terrain_zaochun.glb',
     heroModels: ['models/hero_zaochun.glb', 'models/props_zaochun.glb'],
-    walkSpawn: { pos: [-1.4, 0.36, -7.8], yaw: 0.14, pitch: 0.24 },
+    walkSpawn: { pos: [-1.4, 0.52, -8.8], yaw: 0.14, pitch: 0.24 },
     waterFlow: { dir: [-0.28, 0.96], speed: 1.25 },
     riverZone: { minX: -11, maxX: 11, minZ: -22, maxZ: 6 },
     tourBoat: {
@@ -596,26 +639,69 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
   uniform float uInkOutline;
   uniform float uSnow;
   uniform float uWet;
+  uniform float uSeasonAutumn;
   uniform float uBlueprint;
   uniform float uThemeId;
+  uniform float uClipBelowWater;
+  uniform sampler2D uSunShadowMap;
+  uniform mat4 uSunShadowMatrix;
+  uniform float uHasSunShadow;
 
   float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+  float decodeSunDepthM(vec4 c) { return dot(c, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }
+  float sampleSunShadowM(vec3 wp, vec3 n, vec3 l) {
+    if (uHasSunShadow < 0.5) return 0.0;
+    vec4 sp = uSunShadowMatrix * vec4(wp, 1.0);
+    vec3 sc = sp.xyz / max(sp.w, 0.0001) * 0.5 + 0.5;
+    if (sc.x <= 0.01 || sc.x >= 0.99 || sc.y <= 0.01 || sc.y >= 0.99 || sc.z >= 0.995) return 0.0;
+    float edge = smoothstep(0.01, 0.09, sc.x) * smoothstep(0.99, 0.91, sc.x)
+               * smoothstep(0.01, 0.09, sc.y) * smoothstep(0.99, 0.91, sc.y);
+    float bias = 0.0028 + 0.0032 * (1.0 - max(dot(n, l), 0.0));
+    float d = sc.z - bias;
+    float tx = 1.0 / 1024.0 * 1.45;
+    float s = 0.0;
+    s += step(decodeSunDepthM(texture2D(uSunShadowMap, sc.xy + vec2(-tx, -tx))), d);
+    s += step(decodeSunDepthM(texture2D(uSunShadowMap, sc.xy + vec2( tx, -tx))), d);
+    s += step(decodeSunDepthM(texture2D(uSunShadowMap, sc.xy + vec2(-tx,  tx))), d);
+    s += step(decodeSunDepthM(texture2D(uSunShadowMap, sc.xy + vec2( tx,  tx))), d);
+    return (s * 0.25) * edge;
+  }
+
+  vec3 rockNormal(vec3 p, vec3 w) {
+    vec3 x = texture2D(uRockCunfaNormal, p.zy).rgb * 2.0 - 1.0;
+    vec3 y = texture2D(uRockCunfaNormal, p.xz).rgb * 2.0 - 1.0;
+    vec3 z = texture2D(uRockCunfaNormal, p.xy).rgb * 2.0 - 1.0;
+    if (uThemeId >= 0.5) return x*w.x + y*w.y + z*w.z;
+    // Perturb in each projection's tangent plane, not along a fixed world Z axis.
+    return vec3(0.0,x.y,x.x)*w.x + vec3(y.x,0.0,y.y)*w.y + vec3(z.xy,0.0)*w.z;
+  }
 
   void main() {
+    if (uClipBelowWater > 0.5 && vWorldPos.y < -0.03) discard;
     vec3 geoN = normalize(vWorldNormal) * (gl_FrontFacing ? 1.0 : -1.0);
     vec3 V = normalize(cameraPosition - vWorldPos);
     vec3 L = normalize(uSunDir);
 
-    /* 0. EXACT Closed-Form Per-Pixel Camera Projection from Front Reference Camera C_proj! */
+    // A grazing projection collapses the scroll onto a line. Use rock grain there instead.
+    vec3 refDir = normalize(uProjEye - vWorldPos);
+    float scrollFit = 1.0;
+    if (uThemeId < 0.5) {
+      float incidence = dot(geoN, refDir);
+      float offAxis = 1.0 - smoothstep(0.68, 0.995, dot(V, refDir));
+      scrollFit = smoothstep(0.06, 0.52, incidence) * (1.0 - 0.92 * offAxis);
+    }
     float sRef = (uProjEye.z - uProjZRef) / max(1.5, uProjEye.z - vWorldPos.z);
     vec2 pRef = uProjEye.xy + (vWorldPos.xy - uProjEye.xy) * sRef;
     vec2 projUv = vec2(pRef.x / uProjWH.x + 0.5, (pRef.y - uProjYBase) / uProjWH.y);
     /* Clamp away from bottom dark museum frame border on qianli (v >= 0.058)! */
-    float vBotClamp = abs(uThemeId - 0.0) < 0.2 ? 0.058 : 0.004;
+    float vBotClamp = uThemeId < 0.5 ? mix(0.004, 0.058, smoothstep(0.0, 8.0, distance(cameraPosition, uProjEye))) : 0.004;
     vec2 paintUv = clamp(projUv, vec2(0.003, vBotClamp), vec2(0.997, 0.996));
 
-    /* 1. Authentic Ultra-HD Original Painting Sample + Crisp Local Ink-Trace (墨痕) Micro-Contrast! */
-    vec3 paintRgb = texture2D(uCanvasMap, paintUv).rgb;
+    if (uThemeId < 0.5) {
+      scrollFit *= smoothstep(vBotClamp, vBotClamp + 0.035, projUv.y);
+    }
+    vec3 scrollPigment = texture2D(uCanvasMap, paintUv).rgb;
+    vec3 paintRgb = scrollPigment;
     vec3 paintNrm = texture2D(uReliefNormalMap, paintUv).rgb * 2.0 - 1.0;
 
     /* Extract refined ink brushwork contours (墨痕提神) while keeping mineral pigment gradients luminous & clean */
@@ -641,28 +727,30 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
     vec3 cunfaCol = texture2D(uRockCunfaMap, vWorldPos.zy * sFreq).rgb * bw.x
                   + texture2D(uRockCunfaMap, vWorldPos.xz * sFreq).rgb * bw.y
                   + texture2D(uRockCunfaMap, vWorldPos.xy * sFreq).rgb * bw.z;
-    vec3 cunfaNrm = (texture2D(uRockCunfaNormal, vWorldPos.zy * sFreq).rgb * 2.0 - 1.0) * bw.x
-                  + (texture2D(uRockCunfaNormal, vWorldPos.xz * sFreq).rgb * 2.0 - 1.0) * bw.y
-                  + (texture2D(uRockCunfaNormal, vWorldPos.xy * sFreq).rgb * 2.0 - 1.0) * bw.z;
+    vec3 cunfaNrm = rockNormal(vWorldPos * sFreq, bw);
 
     /* Fine silk-paper weave + subtle mineral crystal sparkle grain */
     float microGran = texture2D(uBrushTex, vWorldPos.xy * 0.42 + vWorldPos.zy * 0.38).r;
     float fineMineral = texture2D(uBrushTex, vWorldPos.xy * 1.65 - vWorldPos.zy * 1.48).r;
     float cLuma = max(0.18, luma(cunfaCol));
+    if (uThemeId < 0.5) cLuma = 0.24 + (cLuma - 0.24) * 0.58;
 
     /* For hidden gorge walls & back slopes (vFrontVis -> 0), synthesize luminous Northern Song 三矾九染 mineral strata */
     vec3 sideCol;
     if (abs(uThemeId - 0.0) < 0.2) {
-      vec3 ochreBase = vec3(0.58, 0.46, 0.26);
+      vec3 ochreBase = vec3(0.40, 0.34, 0.20);
       vec3 malachite = vec3(0.28, 0.51, 0.36);
       vec3 azurite   = vec3(0.19, 0.39, 0.57);
       vec3 strat = mix(ochreBase, malachite, smoothstep(0.06, 0.44, vElevNorm));
       strat = mix(strat, azurite, smoothstep(0.40, 0.86, vElevNorm));
-      vec3 pureCunfa = strat * (0.62 + 0.72 * cLuma);
-      pureCunfa = mix(pureCunfa, uInkColor * 1.05, smoothstep(0.38, 0.18, cLuma) * (0.28 + 0.20 * slopeSteep));
+      float seam = smoothstep(0.42, 0.90, vCavityAO);
+      strat = mix(vec3(0.14, 0.31, 0.32), strat, 0.56 + 0.44 * seam);
+      vec3 pureCunfa = strat * (0.52 + 0.80 * cLuma);
+      float dryInk = 1.0 - smoothstep(0.10, 0.44, cLuma);
+      pureCunfa = mix(pureCunfa, uInkColor * 1.05, dryInk * (0.22 + 0.14 * slopeSteep));
       float pLuma = max(0.18, c0);
-      vec3 harmSide = mix(pureCunfa, cunfaCol * (paintRgb / pLuma) * 0.78, 0.48 * vFrontVis);
-      sideCol = harmSide;
+      vec3 harmSide = mix(pureCunfa, cunfaCol * (paintRgb / pLuma) * 0.78, 0.48 * vFrontVis * scrollFit);
+      sideCol = mix(harmSide, malachite * (0.5 + cLuma), 0.24 * nearAmt * slopeSteep);
     } else {
       float pLuma = max(0.16, c0);
       sideCol = mix(cunfaCol, cunfaCol * (paintRgb / pLuma) * 0.74, 0.46);
@@ -673,23 +761,31 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
     float inBounds = smoothstep(0.0, 0.025, projUv.x) * smoothstep(1.0, 0.975, projUv.x)
                    * smoothstep(0.0, 0.03, projUv.y) * smoothstep(1.0, 0.97, projUv.y);
     float frontW = smoothstep(0.08, 0.44, geoN.z) * inBounds * smoothstep(0.16, 0.82, vFrontVis);
+    frontW *= scrollFit;
     vec3 albedo = mix(sideCol, paintRgb, frontW);
 
     /* Dual-scale authentic Song 斧劈皴 rock brushwork micro-relief up close (crisp & organic, zero synthetic stripes) */
     vec3 cMed = texture2D(uRockCunfaMap, vWorldPos.zy * 0.24).rgb * bw.x
               + texture2D(uRockCunfaMap, vWorldPos.xz * 0.24).rgb * bw.y
               + texture2D(uRockCunfaMap, vWorldPos.xy * 0.24).rgb * bw.z;
-    vec3 cFine = texture2D(uRockCunfaMap, vWorldPos.zy * 0.72).rgb * bw.x
-               + texture2D(uRockCunfaMap, vWorldPos.xz * 0.72).rgb * bw.y
-               + texture2D(uRockCunfaMap, vWorldPos.xy * 0.72).rgb * bw.z;
-    vec3 cMedNrm = (texture2D(uRockCunfaNormal, vWorldPos.zy * 0.24).rgb * 2.0 - 1.0) * bw.x
-                 + (texture2D(uRockCunfaNormal, vWorldPos.xz * 0.24).rgb * 2.0 - 1.0) * bw.y
-                 + (texture2D(uRockCunfaNormal, vWorldPos.xy * 0.24).rgb * 2.0 - 1.0) * bw.z;
-    vec3 cFineNrm = (texture2D(uRockCunfaNormal, vWorldPos.zy * 0.52).rgb * 2.0 - 1.0) * bw.x
-                  + (texture2D(uRockCunfaNormal, vWorldPos.xz * 0.52).rgb * 2.0 - 1.0) * bw.y
-                  + (texture2D(uRockCunfaNormal, vWorldPos.xy * 0.52).rgb * 2.0 - 1.0) * bw.z;
+    vec3 fineP = vWorldPos * 0.72;
+    if (uThemeId < 0.5) fineP = vWorldPos * 0.537 + 0.115 * sin(vWorldPos.yzx * 0.94);
+    vec3 cFine = texture2D(uRockCunfaMap, fineP.zy).rgb * bw.x
+               + texture2D(uRockCunfaMap, fineP.xz).rgb * bw.y
+               + texture2D(uRockCunfaMap, fineP.xy).rgb * bw.z;
+    vec3 cMedNrm = rockNormal(vWorldPos * 0.24, bw);
+    vec3 cFineNrm = rockNormal(uThemeId < 0.5 ? fineP : vWorldPos * 0.52, bw);
 
     float strataMod = (luma(cMed) - 0.50) * 0.58 + (luma(cFine) - 0.50) * 0.42;
+    if (uThemeId < 0.5) {
+      strataMod = (strataMod + 0.245) * 0.78;
+      // Vary the wash along rock bedding, retaining fine dry-brush marks in the cuts.
+      float grain = luma(cFine) - 0.245;
+      float fold = dot(vWorldPos, vec3(0.84, 2.9, -0.56)) + 1.8 * luma(cMed) + sin(vWorldPos.z + 0.6 * vWorldPos.x);
+      float seam = (1.0 - smoothstep(0.0, 0.44, abs(sin(fold)))) * smoothstep(0.08, 0.42, luma(cMed));
+      float relief = nearAmt * (1.0 - frontW) * (0.35 + 0.65 * slopeSteep);
+      albedo *= 1.0 + relief * (0.52 * grain - 0.19 * seam);
+    }
     float detailGain = mix(0.28, 0.52, slopeSteep) * nearAmt;
     albedo *= mix(1.0, 0.86 + 0.28 * cLuma, (1.0 - frontW) * 0.44 + 0.16);
     albedo *= (1.0 + strataMod * detailGain);
@@ -707,6 +803,13 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
     float rockNrmScale = mix(0.42, 0.74, slopeSteep);
     vec3 closeRockN = cMedNrm * 0.48 + cFineNrm * 0.52;
     vec3 detailN = mix(cunfaNrm * 0.92, paintNrm * paintNrmW + cunfaNrm * 0.35, frontW) + closeRockN * (rockNrmScale * nearAmt);
+    if (uThemeId < 0.5) {
+      // Keep the silk relief on the distant scroll, not on walk-up cliffs.
+      float cliff = slopeSteep * (1.0 - smoothstep(4.0, 14.0, vViewDist));
+      detailN = (detailN - geoN * dot(detailN, geoN)) * (0.38 + 0.18 * cliff);
+      vec3 glaze = mix(vec3(0.54, 0.84, 0.88), vec3(0.81, 1.06, 0.89), smoothstep(0.30, 0.65, luma(cMed)));
+      albedo = mix(albedo, albedo * glaze, cliff * 0.86);
+    }
     vec3 N = normalize(geoN + vec3(detailN.x, detailN.y * 0.56, detailN.z * 0.48));
 
     /* Sculptural museum-grade warm sunlit key + cool luminous azurite sky shadow + rich cavity AO */
@@ -720,7 +823,9 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
     /* Luminous warm sunlight on sculpted rock ridges vs cool translucent azurite-celadon ambient fill in valleys */
     vec3 warmCoolTint = mix(vec3(0.87, 0.96, 1.06), vec3(1.06, 1.01, 0.93), smoothstep(0.22, 0.80, halfNdotL));
     if (abs(uThemeId - 0.0) > 0.2) warmCoolTint = mix(vec3(1.0), warmCoolTint, 0.35);
-    vec3 lit = albedo * uPaintGrade * shade * warmCoolTint;
+    /* 2A: Real-time near-shore directional sunlight shadow map (4-tap PCF, moves with 12-shichen sun!) */
+    float sunSh = sampleSunShadowM(vWorldPos, geoN, L) * smoothstep(0.14, 0.38, L.y);
+    vec3 lit = albedo * uPaintGrade * shade * warmCoolTint * mix(1.0, 0.74, sunSh);
 
     /* Refined azurite/malachite ground-mineral crystal micro-sheen + atmospheric warm ridge rim glow */
     float dayLum = clamp(dot(uPaintGrade, vec3(0.33)), 0.2, 1.0);
@@ -742,6 +847,14 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
       lit = mix(lit, lit * vec3(0.86, 1.04, 0.88), mossBand * 0.22);
     }
 
+    /* E4: Subtle Northern Song Autumn-Maple (秋山染丹) ochre-cinnabar foliage shift on upper slopes */
+    if (uSeasonAutumn > 0.01 && abs(uThemeId - 0.0) < 0.2) {
+      float greenMask = smoothstep(0.01, 0.14, albedo.g - albedo.r * 0.85) * smoothstep(0.08, 0.72, vElevNorm);
+      float leafPatch = smoothstep(0.32, 0.78, microGran * 0.6 + fineMineral * 0.4);
+      vec3 autCol = mix(vec3(0.66, 0.44, 0.18), vec3(0.72, 0.26, 0.15), leafPatch) * (0.65 + 0.55 * cLuma);
+      lit = mix(lit, autCol * uPaintGrade * shade, greenMask * uSeasonAutumn * 0.52);
+    }
+
     /* Wet-ink deepening during rain */
     lit = mix(lit, lit * (0.76 + 0.36 * lit), uWet * 0.42);
 
@@ -758,15 +871,27 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
       lit = mix(lit, snowCol, snowMask * uSnow * 0.84);
     }
 
-    /* SanYuan Atmospheric Depth Perspective (近浓 -> 中润 -> 远淡) with warm sun-kissed valley haze */
-    float depthMist = pow(vDepthNorm, 1.80) * 0.33 * clamp(uMistStrength, 0.4, 2.2);
-    float distFog = clamp(1.0 - exp(-max(vViewDist - 22.0, 0.0) * uFogDensity * (0.65 + 0.65 * uMistStrength)), 0.0, 0.72);
+    /* 2B: SanYuan Aerial Perspective (近浓 -> 中润 -> 远青淡) separating foreground, mid & distant peaks */
+    float depthMist = pow(vDepthNorm, 1.55) * 0.38 * clamp(uMistStrength, 0.4, 2.2);
+    float distFog = clamp(1.0 - exp(-max(vViewDist - 20.0, 0.0) * uFogDensity * (0.68 + 0.65 * uMistStrength)), 0.0, 0.74);
     float valleyWave = 0.78 + 0.22 * sin(vWorldPos.x * 0.09 + vWorldPos.z * 0.06);
-    float valleyMist = exp(-max(vWorldPos.y, 0.0) * 0.32) * 0.20 * valleyWave * clamp(uMistStrength - 0.3, 0.0, 1.6) * smoothstep(0.12, 0.65, vDepthNorm);
+    float valleyMist = exp(-max(vWorldPos.y, 0.0) * 0.30) * 0.22 * valleyWave * clamp(uMistStrength - 0.3, 0.0, 1.6) * smoothstep(0.10, 0.62, vDepthNorm);
     float edgeFade = (1.0 - inBounds) * 0.38;
     float sunGlowHaze = pow(max(dot(-V, L), 0.0), 4.0) * 0.16;
-    vec3 mistTint = mix(uFogColor, uSunColor * 0.92, sunGlowHaze * clamp(dot(uPaintGrade, vec3(0.33)), 0.25, 1.0));
-    vec3 col = mix(lit, mistTint, clamp(depthMist + distFog * 0.48 + valleyMist + edgeFade, 0.0, 0.78));
+    float dayVisA = clamp(dot(uPaintGrade, vec3(0.33)), 0.25, 1.0);
+    vec3 jadeAerial = abs(uThemeId - 0.0) < 0.2
+      ? mix(uFogColor, vec3(0.45, 0.61, 0.60) * uPaintGrade, smoothstep(0.26, 0.92, vDepthNorm) * 0.30 * dayVisA)
+      : uFogColor;
+    vec3 mistTint = mix(jadeAerial, uSunColor * 0.92, sunGlowHaze * dayVisA);
+    vec3 col = mix(lit, mistTint, clamp(depthMist + distFog * 0.50 + valleyMist + edgeFade, 0.0, 0.80));
+
+    if (uThemeId < 0.5) {
+      float alignment = 1.0 - smoothstep(0.0, 8.0, distance(cameraPosition, uProjEye));
+      float daylight = 1.0 - smoothstep(0.015, 0.12, length(uPaintGrade - vec3(1.0)));
+      float clearDay = daylight * (1.0 - max(max(uSnow, uWet), uSeasonAutumn));
+      float coverage = smoothstep(0.0, 0.015, min(min(projUv.x, 1.0-projUv.x), min(projUv.y, 1.0-projUv.y)));
+      col = mix(col, scrollPigment, 0.87 * alignment * clearDay * coverage);
+    }
 
     /* Interactive Song-Dynasty Baimiao Line-Art & Topographic Elevation Contour Deconstruction */
     if (uBlueprint > 0.01) {
@@ -839,11 +964,14 @@ const SURROUND_MOUNTAIN_FRAG = /* glsl */`
   uniform float uFogDensity;
   uniform float uMistStrength;
   uniform float uSnow;
+  uniform float uSeasonAutumn;
   uniform float uBlueprint;
+  uniform float uClipBelowWater;
 
   float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
   void main() {
+    if (uClipBelowWater > 0.5 && vWorldPos.y < -0.03) discard;
     vec3 geoN = normalize(vWorldNormal) * (gl_FrontFacing ? 1.0 : -1.0);
     vec3 L = normalize(uSunDir);
     vec3 V = normalize(cameraPosition - vWorldPos);
@@ -877,6 +1005,10 @@ const SURROUND_MOUNTAIN_FRAG = /* glsl */`
     float shade = mix(0.62, 1.16, halfL) * mix(0.76, 1.05, vCavityAO);
     vec3 warmCool = mix(vec3(0.86, 0.96, 1.08), vec3(1.06, 1.00, 0.90), smoothstep(0.25, 0.80, halfL));
     vec3 lit = albedo * uPaintGrade * shade * warmCool;
+    if (uSeasonAutumn > 0.01) {
+      float gM = smoothstep(0.02, 0.14, albedo.g - albedo.r * 0.85);
+      lit = mix(lit, vec3(0.64, 0.36, 0.17) * uPaintGrade * shade, gM * uSeasonAutumn * 0.45);
+    }
 
     /* Subtle distant ridge ink outline (远山淡墨勾勒) */
     float ndotv = clamp(abs(dot(geoN, V)), 0.0, 1.0);
@@ -894,8 +1026,9 @@ const SURROUND_MOUNTAIN_FRAG = /* glsl */`
     float cloudBelt = exp(-pow((vWorldPos.y - beltY) / 2.2, 2.0)) * smoothstep(0.28, 0.76, beltNoise) * 0.38 * clamp(uMistStrength, 0.4, 2.0);
     float distFog = clamp(1.0 - exp(-max(vViewDist - 40.0, 0.0) * uFogDensity * (0.70 + 0.48 * uMistStrength)), 0.0, 0.76);
     float baseMist = exp(-max(vWorldPos.y, 0.0) * 0.24) * 0.28;
-    vec3 mistCol = mix(uFogColor, mix(uFogColor, uSunColor * 0.94, 0.22), cloudBelt);
-    vec3 col = mix(lit, mistCol, clamp(vDepthNorm * 0.30 + distFog * 0.46 + baseMist + cloudBelt, 0.12, 0.82));
+    vec3 farJade = mix(uFogColor, vec3(0.42, 0.58, 0.60) * uPaintGrade, 0.24 * clamp(dot(uPaintGrade, vec3(0.33)), 0.25, 1.0));
+    vec3 mistCol = mix(farJade, mix(uFogColor, uSunColor * 0.94, 0.22), cloudBelt);
+    vec3 col = mix(lit, mistCol, clamp(vDepthNorm * 0.32 + distFog * 0.48 + baseMist + cloudBelt, 0.14, 0.84));
 
     if (uBlueprint > 0.01) {
       float rim = pow(1.0 - ndotv, 2.4);
@@ -945,6 +1078,7 @@ const HERO_VERT = /* glsl */`
   uniform float uIsFoliage;
   uniform vec3 uGustPos;
   uniform float uGustAmt;
+  uniform vec4 uFigureAnim;
 
   void main() {
     vUv = uv;
@@ -956,9 +1090,20 @@ const HERO_VERT = /* glsl */`
       vVColor = vec3(1.0);
     #endif
 
-    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vec3 localP = position;
     if (uIsFoliage > 2.5) {
-      /* 2.5D Song Gongbi figure stays poised & distortion-free (zero jelly wobble) */
+      /* Grounded 2.5D Song Gongbi figure: feet & lower hem (uv.y <= 0.12) stay 100% nailed to ground;
+         only upper torso/shoulders above waist (uv.y > 0.34) bow forward, sway gently & breathe! */
+      float footPin = smoothstep(0.12, 0.38, uv.y);
+      float waistBend = pow(smoothstep(0.34, 0.96, uv.y), 1.35);
+      localP.z += uFigureAnim.x * waistBend * 0.125;
+      localP.y -= abs(uFigureAnim.x) * waistBend * 0.030;
+      localP.x += uFigureAnim.y * waistBend * 0.014;
+      localP.y += (uFigureAnim.z + uFigureAnim.w) * footPin * 0.012;
+    }
+    vec4 wp = modelMatrix * vec4(localP, 1.0);
+    if (uIsFoliage > 2.5) {
+      /* Upper-body deformation already applied cleanly in local space above */
     } else if (uIsFoliage > 1.5) {
       /* Weeping willow fronds: top branch attachment (uv.y=0) strictly pinned, hanging tips (uv.y=1) drift downwind */
       float hang = pow(clamp(uv.y, 0.0, 1.0), 1.65);
@@ -1019,12 +1164,37 @@ const HERO_FRAG = /* glsl */`
   uniform float uInkOutline;
   uniform float uSnow;
   uniform float uWet;
+  uniform float uSeasonAutumn;
   uniform float uLanternBoost;
   uniform float uBlueprint;
   uniform float uThemeId;
   uniform float uIsLantern;
+  uniform float uIsWindow;
   uniform float uRoughness;
   uniform float uIsFigure;
+  uniform float uClipBelowWater;
+  uniform sampler2D uSunShadowMap;
+  uniform mat4 uSunShadowMatrix;
+  uniform float uHasSunShadow;
+
+  float decodeSunDepthH(vec4 c) { return dot(c, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }
+  float sampleSunShadowH(vec3 wp, vec3 n, vec3 l) {
+    if (uHasSunShadow < 0.5) return 0.0;
+    vec4 sp = uSunShadowMatrix * vec4(wp, 1.0);
+    vec3 sc = sp.xyz / max(sp.w, 0.0001) * 0.5 + 0.5;
+    if (sc.x <= 0.01 || sc.x >= 0.99 || sc.y <= 0.01 || sc.y >= 0.99 || sc.z >= 0.995) return 0.0;
+    float edge = smoothstep(0.01, 0.09, sc.x) * smoothstep(0.99, 0.91, sc.x)
+               * smoothstep(0.01, 0.09, sc.y) * smoothstep(0.99, 0.91, sc.y);
+    float bias = 0.0026 + 0.0030 * (1.0 - max(dot(n, l), 0.0));
+    float d = sc.z - bias;
+    float tx = 1.0 / 1024.0 * 1.45;
+    float s = 0.0;
+    s += step(decodeSunDepthH(texture2D(uSunShadowMap, sc.xy + vec2(-tx, -tx))), d);
+    s += step(decodeSunDepthH(texture2D(uSunShadowMap, sc.xy + vec2( tx, -tx))), d);
+    s += step(decodeSunDepthH(texture2D(uSunShadowMap, sc.xy + vec2(-tx,  tx))), d);
+    s += step(decodeSunDepthH(texture2D(uSunShadowMap, sc.xy + vec2( tx,  tx))), d);
+    return (s * 0.25) * edge;
+  }
 
   vec3 perturbNormal(vec3 eyePos, vec3 surfNorm, vec2 uv, vec3 mapN, float scale) {
     vec3 q0 = dFdx(eyePos);
@@ -1041,6 +1211,7 @@ const HERO_FRAG = /* glsl */`
   }
 
   void main() {
+    if (uClipBelowWater > 0.5 && vWorldPos.y < -0.03) discard;
     vec3 geoN = normalize(vWorldNormal) * (gl_FrontFacing ? 1.0 : -1.0);
     vec3 V = normalize(cameraPosition - vWorldPos);
     vec3 L = normalize(uSunDir);
@@ -1087,7 +1258,10 @@ const HERO_FRAG = /* glsl */`
     float ndotl = dot(N, L);
     float halfLam = clamp(ndotl * 0.45 + 0.62, 0.0, 1.0);
     float skyFill = clamp(N.y * 0.28 + 0.76, 0.45, 1.0);
-    vec3 lit = albedo * (uAmbientColor * skyFill * 0.54 + uSunColor * halfLam * 0.68) * uPaintGrade;
+    float hShadow = (uIsLantern < 0.5 && (uIsFigure < 0.5 || uThemeId < 0.5))
+      ? sampleSunShadowH(vWorldPos, geoN, L) * smoothstep(0.14, 0.38, L.y) * (1.0 - smoothstep(1.2, 2.2, uLanternBoost))
+      : 0.0;
+    vec3 lit = albedo * (uAmbientColor * skyFill * 0.54 + uSunColor * halfLam * 0.68 * mix(1.0, 0.52, hShadow)) * uPaintGrade;
     lit *= grainMod;
 
     /* PBR roughness-driven specular sheen (glazed celadon/brass vs. matte cedar/stone/silk) + river bounce light */
@@ -1112,15 +1286,42 @@ const HERO_FRAG = /* glsl */`
         /* Authentic 2.5D Northern Song Gongbi figure: gentle cylindrical volume shading + warm silk response */
         float cylShd = mix(0.84, 1.08, clamp(halfLam, 0.0, 1.0));
         float volCurve = mix(0.90, 1.04, clamp(abs(dot(geoN, V)), 0.0, 1.0));
-        lit = albedo * uPaintGrade * cylShd * volCurve;
+        vec3 silk = albedo * uPaintGrade * cylShd * volCurve;
+        if (uThemeId < 0.5) {
+          silk = mix(silk, lit, 0.36) * (1.0 - 0.18 * hShadow);
+          silk *= mix(0.74, 1.0, smoothstep(0.0, 0.22, vUv.y));
+          silk = mix(uInkColor, silk, smoothstep(0.10, 0.62, alpha));
+        }
+        lit = silk;
         float nightLan = smoothstep(0.45, 2.2, uLanternBoost);
         lit += albedo * vec3(1.0, 0.74, 0.38) * nightLan * 0.24;
       } else {
-        /* Warm backlit leaf translucency for willows & Song mountain pines */
+        /* Warm backlit leaf translucency for willows & Song mountain pines + E4 Autumn maple tint */
         float backLight = pow(clamp(dot(-V, L), 0.0, 1.0), 3.0) * 0.26;
-        lit = albedo * uPaintGrade * mix(0.84, 1.10, clamp(halfLam, 0.0, 1.0));
-        lit += albedo * uSunColor * backLight * 0.85;
+        vec3 leafAlb = albedo;
+        if (uSeasonAutumn > 0.01 && abs(uThemeId - 0.0) < 0.2) {
+          float autMix = smoothstep(0.01, 0.12, leafAlb.g - leafAlb.r * 0.78) * uSeasonAutumn;
+          vec3 maple = mix(vec3(0.76, 0.46, 0.18), vec3(0.74, 0.24, 0.14), fract(vWorldPos.x * 0.37 + vWorldPos.z * 0.29));
+          leafAlb = mix(leafAlb, maple, autMix * 0.68);
+        }
+        lit = leafAlb * uPaintGrade * mix(0.84, 1.10, clamp(halfLam, 0.0, 1.0));
+        lit += leafAlb * uSunColor * backLight * 0.85;
       }
+    }
+
+    /* G3: Warm multi-point local lantern illumination onto Song bridge deck, pavilion timber & nearby scholars at dusk/night */
+    if (uIsLantern < 0.5 && uLanternBoost > 0.40 && abs(uThemeId - 0.0) < 0.2) {
+      float nW = smoothstep(0.40, 2.20, uLanternBoost);
+      float dC = length(vWorldPos - vec3(-5.50, 1.45, -15.00));
+      float dW = length(vWorldPos - vec3(-8.35, 1.25, -14.92));
+      float dE = length(vWorldPos - vec3(-2.65, 1.25, -15.08));
+      float dP = length(vWorldPos - vec3(-27.15, 0.95, -10.65));
+      float localLan =
+        exp(-dC * dC * 0.14) * 0.42 +
+        exp(-dW * dW * 0.18) * 0.30 +
+        exp(-dE * dE * 0.18) * 0.30 +
+        exp(-dP * dP * 0.16) * 0.32;
+      lit += albedo * vec3(1.0, 0.68, 0.28) * localLan * nW;
     }
 
     lit = mix(lit, lit * (0.76 + 0.36 * lit), uWet * 0.42);
@@ -1147,12 +1348,33 @@ const HERO_FRAG = /* glsl */`
       vec3 daySilk = vec3(0.22, 0.14, 0.07) * uPaintGrade;
       vec3 nightGlow = max(uEmissive, vec3(1.0, 0.68, 0.24)) * (0.95 + uLanternBoost * 1.05) * flicker;
       lit = mix(daySilk, nightGlow, nightW);
+      if (uThemeId < 0.5) {
+        float facing = abs(dot(geoN, V));
+        float ribs = 0.5 + 0.5 * cos(vWorldPos.y * 190.0);
+        float close = 1.0 - smoothstep(1.6, 4.0, vViewDist);
+        vec3 paper = mix(vec3(0.54, 0.17, 0.055) * uPaintGrade, vec3(1.15, 0.56, 0.14) * flicker, nightW);
+        lit = mix(lit, paper * (0.62 + 0.38 * facing) * (1.0 - 0.22 * ribs), close);
+      }
+    } else if (uIsWindow > 0.5 && uLanternBoost > 0.45 && abs(N.y) < 0.45) {
+      /* Q3: Warm glowing Song timber-lattice cottage & valley manor windows at dusk/night */
+      float nWinW = smoothstep(0.45, 2.0, uLanternBoost);
+      vec2 wCell = fract(vec2((vWorldPos.x + vWorldPos.z) * 1.45, vWorldPos.y * 2.15));
+      float pane = smoothstep(0.18, 0.28, wCell.x) * smoothstep(0.82, 0.72, wCell.x)
+                 * smoothstep(0.22, 0.34, wCell.y) * smoothstep(0.76, 0.64, wCell.y);
+      float hBand = smoothstep(0.35, 0.75, vWorldPos.y) * smoothstep(5.8, 3.8, vWorldPos.y);
+      float rndOn = step(0.42, fract(sin(floor((vWorldPos.x + vWorldPos.z) * 1.45) * 37.2 + floor(vWorldPos.y * 2.15) * 17.9) * 43758.5));
+      float warmWin = pane * hBand * rndOn * nWinW * (0.88 + 0.12 * sin(uTime * 2.3 + vWorldPos.x));
+      lit += vec3(1.15, 0.72, 0.28) * warmWin * 0.95;
     }
 
     float distFog = 1.0 - exp(-max(vViewDist - 12.0, 0.0) * uFogDensity * (0.65 + 0.55 * uMistStrength));
     float totalFog = clamp(distFog, 0.0, 0.75);
     if (uIsLantern > 0.5) totalFog *= 0.28;
     vec3 col = mix(lit, uFogColor, totalFog);
+    if (uThemeId < 0.5 && uIsLantern < 0.5) {
+      float ink = smoothstep(14.0, 34.0, vViewDist) * (1.0 - smoothstep(0.2, 0.9, uLanternBoost));
+      col = mix(col, lit * vec3(0.62, 0.64, 0.67), ink * 0.82);
+    }
 
     if (uBlueprint > 0.01 && (uAlphaCutout < 0.5 || uIsFigure > 0.5)) {
       float ndotv = clamp(abs(dot(geoN, V)), 0.0, 1.0);
@@ -1175,13 +1397,30 @@ const SKY_VERT = /* glsl */`
   void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
 `;
 
+const SCROLL_BACKGROUND = /* glsl */`
+  uniform sampler2D uQianliMap;
+  uniform vec3 uProjEye;
+  uniform vec2 uProjWH;
+  uniform float uProjZRef, uProjYBase;
+  vec3 scrollBackground(vec3 color, vec3 dir, float strength) {
+    float aligned = 1.0 - smoothstep(0.0, 8.0, distance(cameraPosition, uProjEye));
+    float day = 1.0 - smoothstep(0.015, 0.12, length(uPaintGrade - vec3(1.0)));
+    if (uThemeId > 0.5 || aligned * day == 0.0 || dir.z >= -0.1) return color;
+    vec2 ref = uProjEye.xy + dir.xy * ((uProjZRef - uProjEye.z) / dir.z);
+    vec2 uv = (ref - vec2(0.0, uProjYBase)) / uProjWH + vec2(0.5, 0.0);
+    vec2 edge = min(uv, 1.0 - uv);
+    float cover = smoothstep(0.0, 0.025, min(edge.x, edge.y));
+    return mix(color, texture2D(uQianliMap, uv).rgb, cover * aligned * day * strength);
+  }
+`;
 const SKY_FRAG = /* glsl */`
   varying vec3 vDir;
   uniform vec3 uSkyTop; uniform vec3 uSkyMid; uniform vec3 uSkyBot;
   uniform vec3 uFogColor; uniform vec3 uSunDir; uniform vec3 uSunDisc;
   uniform vec3 uPaintGrade; uniform float uTime; uniform float uThemeId;
-  uniform float uMistStrength; uniform float uLanternBoost;
+  uniform float uMistStrength; uniform float uLanternBoost; uniform float uLightning;
   uniform sampler2D uBrushTex;
+  ${SCROLL_BACKGROUND}
 
   float hash21(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -1223,8 +1462,13 @@ const SKY_FRAG = /* glsl */`
       col = mix(col, cloudCol, cloudAmt);
     }
 
-    /* Subtle night stars & moonlit sheen when in night mood */
+    /* Subtle night stars & luminous full moon with silk halo when in night mood */
     float nightW = smoothstep(1.35, 2.35, uLanternBoost);
+    if (nightW > 0.02 && h > 0.04) {
+      float moonDisc = smoothstep(0.9974, 0.9988, sDot);
+      float moonHalo = pow(sDot, 42.0) * 0.48 + pow(sDot, 10.0) * 0.14;
+      col += vec3(0.94, 0.97, 1.00) * (moonDisc * 0.95 + moonHalo) * nightW;
+    }
     if (nightW > 0.02 && h > 0.08) {
       vec2 starUv = vec2(az * 24.0, h * 42.0);
       vec2 cell = floor(starUv);
@@ -1263,6 +1507,7 @@ const SKY_FRAG = /* glsl */`
       nearPeakCol = mix(uFogColor, nearPeakCol, 0.56 * dayVis);
       float nearBaseMist = smoothstep(-0.005, 0.022, h);
       col = mix(col, mix(uFogColor, nearPeakCol, 0.38 + 0.62 * nearBaseMist), maskNear * 0.72);
+      col = mix(uFogColor, col, smoothstep(-0.036, 0.012, h));
     }
 
     /* Authentic woven antique-silk scroll grain (fine vertical warp + subtle horizontal weft) */
@@ -1270,6 +1515,11 @@ const SKY_FRAG = /* glsl */`
     float weft = texture2D(uBrushTex, vec2(az * 0.90, d.y * 3.8)).r;
     float silk = warp * 0.56 + weft * 0.44;
     col *= mix(0.955, 1.045, silk);
+    col = scrollBackground(col, d, 0.82);
+    /* U3: Subtle distant cloud lightning flash in mountain storm */
+    if (uLightning > 0.01 && h > 0.04) {
+      col += vec3(0.55, 0.62, 0.72) * uLightning * smoothstep(0.04, 0.45, h) * 0.42;
+    }
 
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
@@ -1278,20 +1528,21 @@ const SKY_FRAG = /* glsl */`
 `;
 
 const WATER_VERT = /* glsl */`
-  varying vec3 vWorldPos; varying float vViewDist;
+  varying vec3 vWorldPos; varying float vViewDist; varying vec4 vClipPos;
   void main() {
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorldPos = wp.xyz;
     vec4 mvPos = viewMatrix * wp;
     vViewDist = -mvPos.z;
-    gl_Position = projectionMatrix * mvPos;
+    vClipPos = projectionMatrix * mvPos;
+    gl_Position = vClipPos;
   }
 `;
 
 const WATER_FRAG = /* glsl */`
-  varying vec3 vWorldPos; varying float vViewDist;
+  varying vec3 vWorldPos; varying float vViewDist; varying vec4 vClipPos;
   uniform float uTime; uniform float uFlowPhase; uniform vec2 uFlowDir; uniform float uFlowSpeed;
-  uniform vec4 uRipples[12]; uniform vec4 uBoatWake;
+  uniform vec4 uRipples[12]; uniform vec4 uBoatWake; uniform vec4 uBgBoatPos[3]; uniform vec4 uRiverLanterns[8];
   uniform vec3 uWaterDeep; uniform vec3 uWaterShallow;
   uniform vec3 uSkyTop; uniform vec3 uSkyMid; uniform vec3 uSkyBot;
   uniform vec3 uFogColor; uniform vec3 uSunDir; uniform vec3 uSunDisc;
@@ -1299,10 +1550,33 @@ const WATER_FRAG = /* glsl */`
   uniform float uFogDensity; uniform float uMistStrength; uniform float uThemeId;
   uniform float uLanternBoost; uniform float uBlueprint;
   uniform sampler2D uBrushTex;
-  uniform sampler2D uQianliMap;
+  ${SCROLL_BACKGROUND}
   uniform sampler2D uHeightMap;
   uniform vec4 uHeightBounds;
   uniform float uHasHeightMap;
+  uniform sampler2D uPlanarRefl;
+  uniform float uHasPlanarRefl;
+  uniform sampler2D uSunShadowMap;
+  uniform mat4 uSunShadowMatrix;
+  uniform float uHasSunShadow;
+
+  float decodeSunDepthW(vec4 c) { return dot(c, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }
+  float sampleSunShadowW(vec3 wp) {
+    if (uHasSunShadow < 0.5) return 0.0;
+    vec4 sp = uSunShadowMatrix * vec4(wp, 1.0);
+    vec3 sc = sp.xyz / max(sp.w, 0.0001) * 0.5 + 0.5;
+    if (sc.x <= 0.01 || sc.x >= 0.99 || sc.y <= 0.01 || sc.y >= 0.99 || sc.z >= 0.995) return 0.0;
+    float edge = smoothstep(0.01, 0.09, sc.x) * smoothstep(0.99, 0.91, sc.x)
+               * smoothstep(0.01, 0.09, sc.y) * smoothstep(0.99, 0.91, sc.y);
+    float d = sc.z - 0.0022;
+    float tx = 1.0 / 1024.0 * 1.5;
+    float s = 0.0;
+    s += step(decodeSunDepthW(texture2D(uSunShadowMap, sc.xy + vec2(-tx, -tx))), d);
+    s += step(decodeSunDepthW(texture2D(uSunShadowMap, sc.xy + vec2( tx, -tx))), d);
+    s += step(decodeSunDepthW(texture2D(uSunShadowMap, sc.xy + vec2(-tx,  tx))), d);
+    s += step(decodeSunDepthW(texture2D(uSunShadowMap, sc.xy + vec2( tx,  tx))), d);
+    return (s * 0.25) * edge;
+  }
 
   /* Sample realistic multi-directional wave height & analytical gradient for crisp water normals */
   vec3 evalWave(vec2 p, vec2 fDir, vec2 fPerp, float phase) {
@@ -1395,12 +1669,16 @@ const WATER_FRAG = /* glsl */`
         shallowW = smoothstep(-0.92, 0.04, terrH) * inH;
         shoreProx = smoothstep(-0.46, 0.04, terrH) * inH;
         hillAO = hs.g * inH;
-        /* Gentle breathing lapping ripples along every mountain & island shoreline */
-        float lapPhase = shoreProx * 14.0 - uTime * 2.2 + r1 * 4.5;
-        float lapLine = smoothstep(0.62, 0.96, sin(lapPhase) * 0.5 + 0.5) * shoreProx * (1.0 - smoothstep(0.92, 1.0, shoreProx));
-        float edgeKiss = smoothstep(0.64, 0.98, shoreProx) * (0.55 + 0.45 * r2);
-        shoreFoam = clamp((lapLine * 0.52 + edgeKiss * 0.48) * (0.45 + 0.55 * nearDetail), 0.0, 0.85);
-        waveGrad += vec2(r1x, r1z) * shoreProx * 1.4;
+        /* 2B: Breathing ebb-and-flow shoreline lapping micro-foam & wet-edge shimmer along banks & islands */
+        float tideSurge = sin(uTime * 1.45 + p.x * 0.42 + p.y * 0.36) * 0.09;
+        float spMod = clamp(shoreProx + tideSurge * shoreProx, 0.0, 1.0);
+        float lapPhase = spMod * 16.0 - uTime * 2.35 + r1 * 4.8;
+        float lapLine = smoothstep(0.56, 0.95, sin(lapPhase) * 0.5 + 0.5) * spMod * (1.0 - smoothstep(0.90, 1.0, spMod));
+        float edgeKiss = smoothstep(0.58, 0.96, spMod) * (0.58 + 0.42 * r2);
+        float fineLace = smoothstep(0.68, 0.95, r2 * 0.65 + r3 * 0.55) * smoothstep(0.35, 0.88, spMod);
+        shoreFoam = clamp((lapLine * 0.55 + edgeKiss * 0.52 + fineLace * 0.38) * (0.48 + 0.52 * nearDetail), 0.0, 0.92);
+        if (uThemeId < 0.5) shoreFoam *= 0.18 + 0.42 * smoothstep(0.32, 0.76, r2);
+        waveGrad += vec2(r1x, r1z) * shoreProx * 1.6;
       }
     }
 
@@ -1442,6 +1720,24 @@ const WATER_FRAG = /* glsl */`
         intGrad += bRight * (dot(rel, bRight) >= 0.0 ? 1.0 : -1.0) * wakeFoam * 0.48;
       }
     }
+    /* U2: Subtle trailing V-wakes behind the 3 cruising background Song vessels */
+    if (abs(uThemeId - 0.0) < 0.2) {
+      for (int i = 0; i < 3; i++) {
+        vec4 bgb = uBgBoatPos[i];
+        if (bgb.w > 0.1) {
+          vec2 bf = vec2(sin(bgb.z), cos(bgb.z));
+          vec2 br = vec2(-bf.y, bf.x);
+          vec2 rel = p - bgb.xy;
+          float bk = -dot(rel, bf);
+          float sd = abs(dot(rel, br));
+          if (bk > 0.15 && bk < 5.5) {
+            float arm = 0.18 + bk * 0.28;
+            float wEnv = exp(-abs(sd - arm) * 4.2) * exp(-bk * 0.45) * smoothstep(0.15, 0.75, bk);
+            wakeFoam = max(wakeFoam, wEnv * 0.34);
+          }
+        }
+      }
+    }
 
     /* Combined perturbed water surface normal */
     vec3 N = normalize(vec3(waveGrad.x + intGrad.x * 0.72, 1.0, waveGrad.y + intGrad.y * 0.72));
@@ -1473,19 +1769,31 @@ const WATER_FRAG = /* glsl */`
       float creekMask = exp(-pow(p.x / 10.5, 2.0)) * smoothstep(-25.0, -8.0, p.y) * smoothstep(3.0, -8.0, p.y);
       baseCol = mix(uFogColor, baseCol + vec3(0.04, 0.04, 0.02) * strokeThin, creekMask * 0.58);
     } else {
-      /* 《千里江山图》 Liquid Mirrored Azurite-Malachite Mountain Reflections perturbed by real wave normals! */
-      float zShift = max(8.0, -p.y + 8.0);
-      float rawU = (p.x / (52.8 * (20.0 + zShift) / 30.0)) + 0.5;
-      float uEdgeFade = smoothstep(0.01, 0.10, rawU) * smoothstep(0.99, 0.90, rawU);
-      vec2 reflWarp = N.xz * vec2(0.095, 0.19) + intGrad * 0.018;
-      float uRefl = clamp(rawU + reflWarp.x, 0.03, 0.97);
-      float vRefl = clamp(0.45 + (p.y * 0.0085) + reflWarp.y + (r2 - 0.5) * 0.024, 0.14, 0.74);
-      vec3 reflCol = texture2D(uQianliMap, vec2(uRefl, vRefl)).rgb * uPaintGrade * mix(0.56, 1.02, dayVis);
-      /* Deepen mirrored pigments slightly as real water absorbs reflected light */
-      reflCol *= vec3(0.84, 0.92, 0.90);
-      float hillReflBoost = 0.20 + hillAO * 0.24 + fresnel * 0.28;
-      float reflAmt = clamp(hillReflBoost, 0.14, 0.54) * smoothstep(16.0, -14.0, p.y) * uEdgeFade * dayVis;
-      baseCol = mix(baseCol, reflCol, reflAmt);
+      /* 《千里江山图》 Real-Time 3D Planar Mirror Reflection (bridge, mountains, willows, boats & lanterns!) + painting reflection fallback */
+      if (uHasPlanarRefl > 0.5) {
+        vec2 ndc = vClipPos.xy / max(0.001, vClipPos.w);
+        vec2 pUv = vec2(ndc.x * 0.5 + 0.5, 1.0 - (ndc.y * 0.5 + 0.5));
+        vec2 distort = N.xz * vec2(0.036, 0.062) * (0.45 + 0.55 * nearDetail) + intGrad * 0.015;
+        vec2 rUv = clamp(pUv + distort, vec2(0.004), vec2(0.996));
+        vec3 planarCol = texture2D(uPlanarRefl, rUv).rgb;
+        /* P3: Deep serene indigo-jade night water reflection (never brighter than the night sky!) */
+        float nightF = smoothstep(1.1, 2.4, uLanternBoost);
+        planarCol *= mix(vec3(0.76, 0.84, 0.82), vec3(0.38, 0.46, 0.58), nightF);
+        float planarAmt = clamp(0.16 + fresnel * mix(0.54, 0.26, nightF) + hillAO * 0.10, 0.12, mix(0.66, 0.34, nightF));
+        baseCol = mix(baseCol, planarCol, planarAmt);
+      } else {
+        float zShift = max(8.0, -p.y + 8.0);
+        float rawU = (p.x / (52.8 * (20.0 + zShift) / 30.0)) + 0.5;
+        float uEdgeFade = smoothstep(0.01, 0.10, rawU) * smoothstep(0.99, 0.90, rawU);
+        vec2 reflWarp = N.xz * vec2(0.095, 0.19) + intGrad * 0.018;
+        float uRefl = clamp(rawU + reflWarp.x, 0.03, 0.97);
+        float vRefl = clamp(0.45 + (p.y * 0.0085) + reflWarp.y + (r2 - 0.5) * 0.024, 0.14, 0.74);
+        vec3 reflCol = texture2D(uQianliMap, vec2(uRefl, vRefl)).rgb * uPaintGrade * mix(0.56, 1.02, dayVis);
+        reflCol *= vec3(0.84, 0.92, 0.90);
+        float hillReflBoost = 0.20 + hillAO * 0.24 + fresnel * 0.28;
+        float reflAmt = clamp(hillReflBoost, 0.14, 0.54) * smoothstep(16.0, -14.0, p.y) * uEdgeFade * dayVis;
+        baseCol = mix(baseCol, reflCol, reflAmt);
+      }
 
       /* Delicate Song brushwork water-crest highlights, sunlit shallow caustics & ink wave troughs */
       float caustic = smoothstep(0.56, 0.90, r1 * r2 * 2.15) * shoreProx * nearDetail * dayVis;
@@ -1504,16 +1812,33 @@ const WATER_FRAG = /* glsl */`
     vec3 foamCol = mix(uWaterShallow, vec3(0.95, 0.92, 0.84), 0.65) * uPaintGrade;
     baseCol = mix(baseCol, foamCol, clamp(wakeFoam * 0.68 + flowStreak * 0.34 + shoreFoam * 0.42, 0.0, 0.72));
 
-    /* Bridge, waterside pavilion & moored/live boat soft contact shadows */
+    /* Bridge, waterside pavilion, kiosks & all moored/cruising boat soft contact shadows */
     float contactDark = 0.0;
     if (abs(uThemeId - 0.0) < 0.2) {
-      vec2 db = (p - vec2(-5.5, -15.0)) / vec2(5.1, 1.25);
-      vec2 dp = (p - vec2(-26.8, -10.8)) / vec2(1.4, 1.15);
-      vec2 d1 = (p - vec2(-2.5, -10.5)) / vec2(1.15, 0.48);
-      vec2 d2 = (p - vec2(-1.4, -9.6)) / vec2(1.0, 0.44);
-      vec2 d3 = (p - vec2(-12.8, -9.2)) / vec2(1.05, 0.45);
-      contactDark = max(max(exp(-dot(db, db) * 1.45), exp(-dot(dp, dp) * 1.65)),
-                        max(max(exp(-dot(d1, d1) * 1.8), exp(-dot(d2, d2) * 1.8)), exp(-dot(d3, d3) * 1.8))) * 0.34;
+      vec2 db  = (p - vec2(-5.50, -15.00)) / vec2(5.10, 1.25);
+      vec2 dp  = (p - vec2(-27.15, -10.65)) / vec2(1.65, 1.20);
+      vec2 d2  = (p - vec2(-1.40, -9.60)) / vec2(1.00, 0.44);
+      vec2 d3  = (p - vec2(-12.80, -9.20)) / vec2(1.05, 0.45);
+      vec2 d4  = (p - vec2(4.20, -8.80)) / vec2(1.00, 0.44);
+      vec2 d5  = (p - vec2(-11.50, -31.50)) / vec2(1.18, 0.50);
+      vec2 d6  = (p - vec2(-3.50, -39.50)) / vec2(1.15, 0.48);
+      vec2 dk0 = (p - vec2(5.64, -14.85)) / vec2(0.85, 0.72);
+      vec2 dk1 = (p - vec2(-8.75, -43.85)) / vec2(0.92, 0.78);
+      float cd = max(exp(-dot(db, db) * 1.45), exp(-dot(dp, dp) * 1.60));
+      cd = max(cd, max(exp(-dot(d2, d2) * 1.8), exp(-dot(d3, d3) * 1.8)));
+      cd = max(cd, max(exp(-dot(d4, d4) * 1.8), exp(-dot(d5, d5) * 1.7)));
+      cd = max(cd, max(exp(-dot(d6, d6) * 1.7), max(exp(-dot(dk0, dk0) * 1.6) * 0.7, exp(-dot(dk1, dk1) * 1.6) * 0.7)));
+      for (int i = 0; i < 3; i++) {
+        vec4 bgb = uBgBoatPos[i];
+        if (bgb.w > 0.1) {
+          vec2 bf = vec2(sin(bgb.z), cos(bgb.z));
+          vec2 br = vec2(-bf.y, bf.x);
+          vec2 rel = p - bgb.xy;
+          vec2 dBg = vec2(dot(rel, br) / 0.45, dot(rel, bf) / 1.05);
+          cd = max(cd, exp(-dot(dBg, dBg) * 1.75));
+        }
+      }
+      contactDark = cd * 0.34;
     } else if (abs(uThemeId - 1.0) < 0.2) {
       vec2 dc = (p - vec2(6.6, -12.4)) / vec2(2.4, 1.3);
       vec2 df = (p - vec2(-9.8, -9.8)) / vec2(1.0, 0.40);
@@ -1528,39 +1853,69 @@ const WATER_FRAG = /* glsl */`
       vec2 dBarge = vec2(dot(relB, bRight) / 0.42, dot(relB, bFwd) / 1.05);
       contactDark = max(contactDark, exp(-dot(dBarge, dBarge) * 1.75) * 0.34);
     }
-    baseCol *= (1.0 - contactDark);
+    /* G1: Real-time directional sun shadow projected onto river surface (bridge, pavilion, barge & willows shift with sun!) */
+    float watSunSh = sampleSunShadowW(vWorldPos) * smoothstep(0.14, 0.38, L.y) * (1.0 - smoothstep(1.1, 2.2, uLanternBoost));
+    baseCol *= (1.0 - clamp(contactDark + watSunSh * 0.22, 0.0, 0.48));
 
-    /* Dual-lobe solar/lunar water specular ("浮光跃金": soft broad sheen + crisp sparkling wave glints!) */
+    /* Dual-lobe solar/lunar water specular ("浮光跃金" & crisp restrained moonlit silver ribbon) */
     vec3 H = normalize(L + V);
-    float specBroad = pow(max(dot(N, H), 0.0), 26.0) * 0.22;
+    float nightMoonW = smoothstep(1.35, 2.35, uLanternBoost);
+    float specBroad = pow(max(dot(N, H), 0.0), 30.0) * mix(0.22, 0.06, nightMoonW);
     float specGlint = pow(max(dot(N, H), 0.0), 170.0) * (0.75 + 0.55 * wave1 + abs(intRipple) * 0.85) * (0.35 + 0.65 * nearDetail);
     float specScale = abs(uThemeId - 1.0) < 0.2 ? 0.26 : abs(uThemeId - 2.0) < 0.2 ? 0.22 : 0.62;
-    baseCol += uSunDisc * (specBroad + specGlint) * specScale;
+    float moonPath = pow(max(dot(N, H), 0.0), 82.0) * (0.55 + 0.45 * sin(p.y * 4.5 + uFlowPhase * 2.2 + r1 * 5.0)) * nightMoonW * 0.24;
+    baseCol += uSunDisc * ((specBroad + specGlint) * specScale + moonPath);
 
-    /* Warm shimmering lantern reflection columns at dusk & moonlit night (bridge, pavilion & tour boat!) */
+    /* Warm shimmering lantern reflection columns at dusk & moonlit night (focused columns, zero washout!) */
     if (uLanternBoost > 0.38) {
       float waveShimmer = 0.45 + 0.55 * pow(clamp(0.5 + N.z * 3.8 + N.x * 2.2, 0.0, 1.0), 1.6);
-      float boost = clamp(uLanternBoost, 0.0, 2.7);
-      vec2 glowCenter = abs(uThemeId - 0.0) < 0.2 ? vec2(-5.5, -15.0) :
-                        abs(uThemeId - 1.0) < 0.2 ? vec2(6.6, -12.4) : vec2(-1.4, -9.8);
-      vec2 dL = (p - glowCenter) / vec2(3.8, 3.2);
-      float lanGlow = exp(-dot(dL, dL) * 0.78) * waveShimmer * boost * 0.20;
+      float boost = clamp(uLanternBoost, 0.0, 2.5);
+      float lanGlow = 0.0;
       if (abs(uThemeId - 0.0) < 0.2) {
-        vec2 dP = (p - vec2(-26.8, -10.8)) / vec2(1.9, 2.0);
-        vec2 dV = (p - vec2(-12.6, -14.2)) / vec2(2.4, 2.2);
-        lanGlow += (exp(-dot(dP, dP) * 0.95) * 0.16 + exp(-dot(dV, dV) * 1.1) * 0.11) * waveShimmer * boost;
+        vec2 dBc = (p - vec2(-5.50, -15.00)) / vec2(1.15, 2.55);
+        vec2 dBw = (p - vec2(-8.35, -14.92)) / vec2(0.88, 2.10);
+        vec2 dBe = (p - vec2(-2.65, -15.08)) / vec2(0.88, 2.10);
+        vec2 dP  = (p - vec2(-27.15, -10.65)) / vec2(1.35, 1.95);
+        vec2 dV  = (p - vec2(-13.15, -13.95)) / vec2(1.65, 1.75);
+        lanGlow = (
+          exp(-dot(dBc, dBc) * 1.15) * 0.14 +
+          exp(-dot(dBw, dBw) * 1.25) * 0.09 +
+          exp(-dot(dBe, dBe) * 1.25) * 0.09 +
+          exp(-dot(dP,  dP)  * 1.15) * 0.10 +
+          exp(-dot(dV,  dV)  * 1.25) * 0.07
+        ) * waveShimmer * boost;
+      } else {
+        vec2 glowCenter = abs(uThemeId - 1.0) < 0.2 ? vec2(6.6, -12.4) : vec2(-1.4, -9.8);
+        vec2 dL = (p - glowCenter) / vec2(3.2, 2.6);
+        lanGlow = exp(-dot(dL, dL) * 0.90) * waveShimmer * boost * 0.14;
       }
       if (length(uBoatWake.xy) > 0.1) {
-        vec2 dB = (p - uBoatWake.xy) / vec2(1.3, 1.9);
-        lanGlow += exp(-dot(dB, dB) * 1.25) * waveShimmer * boost * 0.18;
+        vec2 dB = (p - uBoatWake.xy) / vec2(0.95, 1.45);
+        lanGlow += exp(-dot(dB, dB) * 1.45) * waveShimmer * boost * 0.12;
       }
       baseCol += vec3(1.0, 0.68, 0.28) * lanGlow;
+    }
+    /* U2: Live floating Song lotus river lantern reflections on water (visible in all moods, luminous at dusk/night) */
+    if (abs(uThemeId - 0.0) < 0.2) {
+      float rlShimmer = 0.60 + 0.40 * pow(clamp(0.5 + N.z * 3.5 + N.x * 2.0, 0.0, 1.0), 1.4);
+      float rlGain = mix(0.28, 0.68, smoothstep(0.3, 1.8, uLanternBoost));
+      float rlSum = 0.0;
+      for (int i = 0; i < 8; i++) {
+        vec4 rl = uRiverLanterns[i];
+        if (rl.w > 0.05) {
+          vec2 dR = (p - rl.xy) / vec2(0.42, 0.68);
+          rlSum += exp(-dot(dR, dR) * 1.65) * rl.z;
+        }
+      }
+      baseCol += vec3(1.0, 0.72, 0.32) * rlSum * rlShimmer * rlGain;
     }
 
     float fogF = clamp(1.0 - exp(-vViewDist * uFogDensity * (0.68 + 0.56 * uMistStrength)), 0.0, 0.92);
     if (abs(uThemeId - 2.0) < 0.2) fogF = clamp(fogF + smoothstep(26.0, 62.0, vViewDist) * 0.85, 0.0, 1.0);
+    if (uThemeId < 0.5) fogF = mix(fogF, 1.0, smoothstep(105.0, 170.0, length(vWorldPos.xz - cameraPosition.xz)));
     vec3 col = mix(baseCol, uFogColor, fogF);
 
+    col = scrollBackground(col, -V, 0.72);
     /* Clean Song Xuan-paper tone for water in Baimiao Deconstruction mode! */
     if (uBlueprint > 0.01) {
       vec3 bpWat = mix(vec3(0.90, 0.86, 0.78), vec3(0.76, 0.80, 0.77), strokeThin * 3.5);
@@ -1574,6 +1929,7 @@ const WATER_FRAG = /* glsl */`
 `;
 
 const WATERFALL_FRAG = /* glsl */`
+  uniform float uFallOpacity;
   varying vec2 vUv;
   uniform float uFlowPhase; uniform vec3 uSunColor; uniform vec3 uPaintGrade; uniform sampler2D uBrushTex;
   void main() {
@@ -1586,6 +1942,7 @@ const WATERFALL_FRAG = /* glsl */`
     float splashMist = smoothstep(0.32, 0.0, vUv.y) * (0.45 + 0.55 * s1);
     vec3 col = mix(vec3(0.66, 0.72, 0.68), vec3(0.96, 0.94, 0.88), clamp(foam + splashMist * 0.55, 0.0, 1.0)) * uPaintGrade * (0.82 + 0.22 * uSunColor);
     float a = edgeX * (edgeY * (0.20 + 0.50 * foam) + splashMist * 0.32);
+    a *= uFallOpacity;
     if (a < 0.02) discard;
     gl_FragColor = vec4(col, clamp(a, 0.0, 0.88));
     #include <tonemapping_fragment>
@@ -1595,24 +1952,32 @@ const WATERFALL_FRAG = /* glsl */`
 
 const PARTICLE_VERT = /* glsl */`
   attribute float aSeed;
-  uniform float uTime; uniform float uMode; uniform vec3 uCamPos;
-  varying float vAlpha; varying float vSeed;
+  uniform float uTime; uniform float uMode; uniform float uWind; uniform vec3 uCamPos;
+  varying float vAlpha; varying float vSeed; varying float vSlant;
   void main() {
     vSeed = aSeed;
+    float wFac = clamp(uWind, 0.4, 2.6);
+    vSlant = clamp(0.18 + 0.16 * wFac, 0.16, 0.56);
     vec3 p = position;
-    float fallSpeed = uMode > 3.5 ? 0.95 : uMode > 2.5 ? 1.35 : uMode > 1.5 ? 11.0 : 0.25;
-    float drift = uMode > 3.5 ? 1.6 : uMode > 2.5 ? 0.9 : uMode > 1.5 ? 0.35 : 0.6;
+    float fallSpeed = uMode > 3.5 ? 0.95 : uMode > 2.5 ? 1.35 : uMode > 1.5 ? 13.5 : 0.25;
+    float drift = uMode > 3.5 ? 1.6 : uMode > 2.5 ? 0.9 : uMode > 1.5 ? (1.8 * wFac) : 0.6;
     vec3 box = vec3(48.0, 28.0, 48.0);
     p.y -= uTime * fallSpeed * (0.75 + 0.5 * fract(aSeed * 13.7));
-    p.x += sin(uTime * 0.85 + aSeed * 19.0) * drift;
-    p.z += cos(uTime * 0.72 + aSeed * 23.0) * drift;
+    if (uMode > 1.5 && uMode < 2.5) {
+      p.x += uTime * drift * 0.85;
+      p.z += uTime * drift * 0.48;
+    } else {
+      p.x += sin(uTime * 0.85 + aSeed * 19.0) * drift;
+      p.z += cos(uTime * 0.72 + aSeed * 23.0) * drift;
+    }
     vec3 rel = mod(p - uCamPos + box * 0.5, box) - box * 0.5;
     vec3 wp = uCamPos + rel;
     wp.y = max(0.25, wp.y);
     vec4 mvPos = viewMatrix * vec4(wp, 1.0);
     float dist = max(1.0, -mvPos.z);
-    float baseSize = uMode > 3.5 ? 15.0 : uMode > 2.5 ? 12.0 : uMode > 1.5 ? 8.5 : 10.0;
-    gl_PointSize = clamp(baseSize * (16.0 / dist), 2.0, 22.0);
+    /* U3: Elongated wind-slanted rain streaks (larger sprite canvas for crisp thin rain threads) */
+    float baseSize = uMode > 3.5 ? 15.0 : uMode > 2.5 ? 12.0 : uMode > 1.5 ? 18.5 : 10.0;
+    gl_PointSize = clamp(baseSize * (16.0 / dist), 3.0, 34.0);
     vAlpha = smoothstep(28.0, 4.0, dist) * smoothstep(0.6, 2.2, dist);
     gl_Position = projectionMatrix * mvPos;
   }
@@ -1620,7 +1985,7 @@ const PARTICLE_VERT = /* glsl */`
 
 const PARTICLE_FRAG = /* glsl */`
   uniform float uMode; uniform float uOpacity;
-  varying float vAlpha; varying float vSeed;
+  varying float vAlpha; varying float vSeed; varying float vSlant;
   void main() {
     vec2 c = gl_PointCoord - 0.5;
     float mask = 0.0; vec3 col = vec3(0.95);
@@ -1630,8 +1995,10 @@ const PARTICLE_FRAG = /* glsl */`
     } else if (uMode > 2.5) {
       mask = smoothstep(0.5, 0.10, length(c)); col = vec3(0.96, 0.97, 0.98);
     } else if (uMode > 1.5) {
-      mask = smoothstep(0.11, 0.02, abs(c.x + c.y * 0.25)) * smoothstep(0.5, 0.1, abs(c.y));
-      col = vec3(0.84, 0.88, 0.89);
+      float thread = smoothstep(0.052, 0.010, abs(c.x + c.y * vSlant));
+      float taper = smoothstep(0.50, 0.14, abs(c.y));
+      mask = thread * taper * 0.88;
+      col = vec3(0.84, 0.89, 0.90);
     } else {
       mask = smoothstep(0.5, 0.05, length(c)) * 0.45; col = vec3(0.95, 0.92, 0.84);
     }
@@ -1648,12 +2015,12 @@ function createCraneFleet(gltfLoader, shared, brushTex, count = 14) {
   const fallbackMat = new THREE.MeshBasicMaterial({ color: 0xe6dec8, side: THREE.DoubleSide });
 
   const flightPaths = [
-    /* Graceful low-gliding showcase cranes passing visibly over 江上长桥 & 烟波卧岛! */
-    { cx: -6.0, cy: 6.0, cz: -17.0, rx: 11.5, rz: 6.5, speed: 0.16, scale: 0.65, phase: 0.3 },
-    { cx: -3.2, cy: 6.8, cz: -20.5, rx: 12.5, rz: 7.0, speed: 0.15, scale: 0.58, phase: 1.1 },
-    { cx:  4.5, cy: 6.4, cz: -15.5, rx: 10.0, rz: 5.8, speed: 0.17, scale: 0.60, phase: 2.4 },
-    { cx: -8.5, cy: 8.2, cz: -30.5, rx: 14.0, rz: 8.0, speed: 0.14, scale: 0.66, phase: 3.7 },
-    { cx:  8.0, cy: 9.4, cz: -28.0, rx: 15.0, rz: 7.5, speed: 0.13, scale: 0.62, phase: 4.5 },
+    /* Graceful low-gliding showcase cranes passing visibly over 江上长桥 & 烟波卧岛 (zero hill clipping!) */
+    { cx: -4.5, cy: 7.4, cz: -18.5, rx: 10.2, rz: 6.2, speed: 0.16, scale: 0.65, phase: 0.3 },
+    { cx: -3.2, cy: 7.8, cz: -20.5, rx: 11.8, rz: 6.8, speed: 0.15, scale: 0.58, phase: 1.1 },
+    { cx:  3.8, cy: 7.4, cz: -16.5, rx:  9.8, rz: 5.6, speed: 0.17, scale: 0.60, phase: 2.4 },
+    { cx: -8.5, cy: 8.8, cz: -30.5, rx: 14.0, rz: 8.0, speed: 0.14, scale: 0.66, phase: 3.7 },
+    { cx:  8.0, cy: 10.2, cz: -28.0, rx: 14.5, rz: 7.5, speed: 0.13, scale: 0.62, phase: 4.5 },
     /* Mid-to-high soaring Northern Song crane flock circling 石青峰顶 & Left Twin Peaks */
     { cx: 22.0, cy: 13.5, cz: -38.0, rx: 16.0, rz: 9.0, speed: 0.12, scale: 0.70, phase: 0.8 },
     { cx: 26.5, cy: 14.8, cz: -42.0, rx: 14.5, rz: 8.5, speed: 0.11, scale: 0.65, phase: 1.9 },
@@ -1682,6 +2049,7 @@ function createCraneFleet(gltfLoader, shared, brushTex, count = 14) {
   for (let i = 0; i < Math.min(count, flightPaths.length); i++) {
     const fp = flightPaths[i];
     const fb = makeFallbackBird();
+    fb.bird.rotation.order = 'YXZ';
     fb.bird.scale.setScalar(fp.scale);
     fb.bird.traverse((m) => {
       if (m.isMesh) {
@@ -1694,7 +2062,7 @@ function createCraneFleet(gltfLoader, shared, brushTex, count = 14) {
     group.add(fb.bird);
     birds.push({
       mesh: fb.bird, leftWing: fb.leftWing, rightWing: fb.rightWing,
-      isDetailed: false, swoop: 0, ...fp
+      isDetailed: false, swoop: 0, prevYaw: fp.phase, bank: 0, pitch: 0, wingPh: fp.phase * 3.1, ...fp
     });
   }
 
@@ -1733,7 +2101,10 @@ function createCraneFleet(gltfLoader, shared, brushTex, count = 14) {
               uNormalMap: { value: nrmTex || brushTex },
               uAlphaCutout: { value: 0.0 },
               uIsFoliage: { value: 0.0 },
-              uIsLantern: { value: 0.0 }
+              uIsLantern: { value: 0.0 },
+              uIsWindow: { value: 0.0 },
+              uRoughness: { value: 0.84 },
+              uIsFigure: { value: 0.0 }
             },
             side: THREE.DoubleSide
           });
@@ -1756,6 +2127,7 @@ function createCraneFleet(gltfLoader, shared, brushTex, count = 14) {
         const b = birds[i];
         group.remove(b.mesh);
         const holder = new THREE.Group();
+        holder.rotation.order = 'YXZ';
         const inst = template.clone(true);
         inst.rotation.y = Math.PI;
         inst.scale.setScalar(scaleNorm);
@@ -1764,11 +2136,20 @@ function createCraneFleet(gltfLoader, shared, brushTex, count = 14) {
         holder.scale.setScalar(b.scale);
         group.add(holder);
 
+        /* B3: Strictly match shoulder pivot nodes Crane_Wing_L / Crane_Wing_R (never overwrite with child geometry!) */
         let wL = null, wR = null;
         inst.traverse((o) => {
-          if (/wing_l|left_wing/i.test(o.name || '')) wL = o;
-          if (/wing_r|right_wing/i.test(o.name || '')) wR = o;
+          const nm = o.name || '';
+          if (!wL && /^Crane_Wing_L$/i.test(nm)) wL = o;
+          if (!wR && /^Crane_Wing_R$/i.test(nm)) wR = o;
         });
+        if (!wL || !wR) {
+          inst.traverse((o) => {
+            const nm = o.name || '';
+            if (!wL && /wing_l|left_wing/i.test(nm)) wL = o;
+            if (!wR && /wing_r|right_wing/i.test(nm)) wR = o;
+          });
+        }
         b.mesh = holder;
         b.leftWing = wL;
         b.rightWing = wR;
@@ -1794,7 +2175,8 @@ function createTourBarge(shared, brushTex, themeId = 0) {
       uEmissive: { value: new THREE.Color(isLantern ? 0xffb856 : 0x000000) },
       uHasMap: { value: 0.0 }, uMap: { value: brushTex },
       uHasNormalMap: { value: 0.0 }, uNormalMap: { value: brushTex },
-      uAlphaCutout: { value: 0.0 }, uIsFoliage: { value: 0.0 }, uIsLantern: { value: isLantern ? 1.0 : 0.0 }
+      uAlphaCutout: { value: 0.0 }, uIsFoliage: { value: 0.0 }, uIsLantern: { value: isLantern ? 1.0 : 0.0 },
+      uIsWindow: { value: 0.0 }, uRoughness: { value: 0.82 }, uIsFigure: { value: 0.0 }
     },
     side: THREE.DoubleSide
   });
@@ -1978,12 +2360,35 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
   const softParticleTex = createSoftParticleTexture();
   const gltfLoader = new GLTFLoader();
 
+  /* 2A: Real-Time Near-Shore Directional Sun Shadow Map (custom RGBA depth packer -> 4-tap PCF in terrain & hero shaders) */
+  const sunShadowRT = new THREE.WebGLRenderTarget(1024, 1024, {
+    minFilter: THREE.NearestFilter,
+    magFilter: THREE.NearestFilter,
+    depthBuffer: true,
+    stencilBuffer: false
+  });
+  sunShadowRT.texture.generateMipmaps = false;
+  const sunShadowCam = new THREE.OrthographicCamera(-24, 24, 18, -18, 2.0, 88.0);
+  const sunShadowCenter = new THREE.Vector3(-6.5, 0.5, -15.5);
+  const sunShadowMat = new THREE.ShaderMaterial({
+    vertexShader: `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */`
+      void main() {
+        float d = clamp(gl_FragCoord.z, 0.0, 1.0);
+        vec4 enc = fract(vec4(1.0, 255.0, 65025.0, 16581375.0) * d);
+        enc -= enc.yzww * vec4(1.0/255.0, 1.0/255.0, 1.0/255.0, 0.0);
+        gl_FragColor = enc;
+      }
+    `,
+    side: THREE.DoubleSide
+  });
   const shared = {
     uTime: { value: 0 },
     uFlowPhase: { value: 0 },
     uWind: { value: 1.0 },
     uGustPos: { value: new THREE.Vector3(0, 0, -20) },
     uGustAmt: { value: 0.0 },
+    uFigureAnim: { value: new THREE.Vector4(0, 0, 0, 0) },
     uSunDir: { value: new THREE.Vector3(0.46, 0.62, 0.64).normalize() },
     uSunColor: { value: new THREE.Color(0xfff6e0) },
     uAmbientColor: { value: new THREE.Color(0xc2b695) },
@@ -1996,11 +2401,203 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     uInkOutline: { value: 0.30 },
     uSnow: { value: 0.0 },
     uWet: { value: 0.0 },
+    uSeasonAutumn: { value: 0.0 },
     uLanternBoost: { value: 0.12 },
     uBlueprint: { value: 0.0 },
     uThemeId: { value: 0.0 },
+    uClipBelowWater: { value: 0.0 },
+    uSunShadowMap: { value: sunShadowRT.texture },
+    uSunShadowMatrix: { value: new THREE.Matrix4() },
+    uHasSunShadow: { value: 0.0 },
     uBrushTex: { value: brushTex }
   };
+
+  /* Real-time Planar Water Reflection RenderTarget (F1) + Quality Preset Manager (I2) */
+  const reflectCamera = new THREE.PerspectiveCamera(44, 16 / 9, 0.12, 560);
+  let qualityMode = 'high'; /* 'high' | 'standard' | 'eco' */
+  let planarReflEnabled = true;
+  let reflectRT = new THREE.WebGLRenderTarget(512, 512, {
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    depthBuffer: true,
+    stencilBuffer: false
+  });
+  reflectRT.texture.colorSpace = THREE.LinearSRGBColorSpace;
+  function rebuildReflectRT(size) {
+    if (reflectRT) reflectRT.dispose();
+    reflectRT = new THREE.WebGLRenderTarget(size, size, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      depthBuffer: true,
+      stencilBuffer: false
+    });
+    reflectRT.texture.colorSpace = THREE.LinearSRGBColorSpace;
+    waterUniforms.uPlanarRefl.value = reflectRT.texture;
+  }
+
+  /* N1: Self-contained 3-pass WebGL Selective Bloom + Antique-Silk Vignette (zero external deps, auto-off in Eco mode) */
+  let bloomEnabled = true;
+  const makePostRT = (w, h) => {
+    const rt = new THREE.WebGLRenderTarget(Math.max(4, w), Math.max(4, h), {
+      minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, stencilBuffer: false
+    });
+    rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
+    return rt;
+  };
+  let sceneRT = makePostRT(640, 380);
+  let bloomRT_A = makePostRT(160, 96);
+  let bloomRT_B = makePostRT(160, 96);
+  const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const fsScene = new THREE.Scene();
+  const fsGeo = new THREE.PlaneGeometry(2, 2);
+  const FS_VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+  const bloomExtractMat = new THREE.ShaderMaterial({
+    vertexShader: FS_VERT,
+    fragmentShader: /* glsl */`
+      varying vec2 vUv;
+      uniform sampler2D tSrc;
+      uniform vec2 uTexel;
+      uniform float uThreshold;
+      vec3 pickBright(vec2 uv) {
+        vec3 c = texture2D(tSrc, clamp(uv, vec2(0.002), vec2(0.998))).rgb;
+        float lm = dot(c, vec3(0.299, 0.587, 0.114));
+        float w = smoothstep(uThreshold, uThreshold + 0.24, lm);
+        return c * w;
+      }
+      void main() {
+        vec3 sum = pickBright(vUv) * 0.227027;
+        sum += (pickBright(vUv + vec2(uTexel.x * 1.4, 0.0)) + pickBright(vUv - vec2(uTexel.x * 1.4, 0.0))) * 0.1945946;
+        sum += (pickBright(vUv + vec2(uTexel.x * 3.2, 0.0)) + pickBright(vUv - vec2(uTexel.x * 3.2, 0.0))) * 0.1216216;
+        sum += (pickBright(vUv + vec2(uTexel.x * 5.2, 0.0)) + pickBright(vUv - vec2(uTexel.x * 5.2, 0.0))) * 0.054054;
+        gl_FragColor = vec4(sum, 1.0);
+      }
+    `,
+    uniforms: { tSrc: { value: sceneRT.texture }, uTexel: { value: new THREE.Vector2(1 / 320, 1 / 190) }, uThreshold: { value: 0.78 } },
+    depthTest: false, depthWrite: false
+  });
+  const bloomBlurVMat = new THREE.ShaderMaterial({
+    vertexShader: FS_VERT,
+    fragmentShader: /* glsl */`
+      varying vec2 vUv;
+      uniform sampler2D tSrc;
+      uniform vec2 uTexel;
+      void main() {
+        vec3 sum = texture2D(tSrc, vUv).rgb * 0.227027;
+        sum += (texture2D(tSrc, clamp(vUv + vec2(0.0, uTexel.y * 1.4), vec2(0.002), vec2(0.998))).rgb +
+                texture2D(tSrc, clamp(vUv - vec2(0.0, uTexel.y * 1.4), vec2(0.002), vec2(0.998))).rgb) * 0.1945946;
+        sum += (texture2D(tSrc, clamp(vUv + vec2(0.0, uTexel.y * 3.2), vec2(0.002), vec2(0.998))).rgb +
+                texture2D(tSrc, clamp(vUv - vec2(0.0, uTexel.y * 3.2), vec2(0.002), vec2(0.998))).rgb) * 0.1216216;
+        sum += (texture2D(tSrc, clamp(vUv + vec2(0.0, uTexel.y * 5.2), vec2(0.002), vec2(0.998))).rgb +
+                texture2D(tSrc, clamp(vUv - vec2(0.0, uTexel.y * 5.2), vec2(0.002), vec2(0.998))).rgb) * 0.054054;
+        gl_FragColor = vec4(sum, 1.0);
+      }
+    `,
+    uniforms: { tSrc: { value: bloomRT_A.texture }, uTexel: { value: new THREE.Vector2(1 / 320, 1 / 190) } },
+    depthTest: false, depthWrite: false
+  });
+  /* G4 + I2: Live 3D Song Color Grading & Optional Photo Shallow-Focus Post Pass */
+  let liveFilterMode = 0; /* 0=orig, 1=ink, 2=gold, 3=moon */
+  let liveDofAmt = 0.0;
+  const bloomCompMat = new THREE.ShaderMaterial({
+    vertexShader: FS_VERT,
+    fragmentShader: /* glsl */`
+      varying vec2 vUv;
+      uniform sampler2D tBase;
+      uniform sampler2D tBloom;
+      uniform vec2 uTexel;
+      uniform float uStrength;
+      uniform float uFilterMode;
+      uniform float uDofAmt;
+      void main() {
+        vec3 base = texture2D(tBase, vUv).rgb;
+        if (uDofAmt > 0.01) {
+          float rad = smoothstep(0.18, 0.62, length(vUv - 0.5));
+          float r = uDofAmt * rad * 3.8;
+          if (r > 0.05) {
+            vec3 acc = base * 0.28;
+            acc += texture2D(tBase, clamp(vUv + vec2( uTexel.x * r,  uTexel.y * r), vec2(0.002), vec2(0.998))).rgb * 0.18;
+            acc += texture2D(tBase, clamp(vUv + vec2(-uTexel.x * r,  uTexel.y * r), vec2(0.002), vec2(0.998))).rgb * 0.18;
+            acc += texture2D(tBase, clamp(vUv + vec2( uTexel.x * r, -uTexel.y * r), vec2(0.002), vec2(0.998))).rgb * 0.18;
+            acc += texture2D(tBase, clamp(vUv + vec2(-uTexel.x * r, -uTexel.y * r), vec2(0.002), vec2(0.998))).rgb * 0.18;
+            base = acc;
+          }
+        }
+        vec3 glow = texture2D(tBloom, vUv).rgb;
+        vec3 col = 1.0 - (1.0 - clamp(base, 0.0, 1.0)) * (1.0 - clamp(glow * uStrength, 0.0, 0.85));
+        /* G4: Live Song-painting color-grading presets */
+        if (uFilterMode > 0.5 && uFilterMode < 1.5) {
+          float lm = dot(col, vec3(0.299, 0.587, 0.114));
+          vec3 inkT = vec3(lm * 1.06, lm * 1.02, lm * 0.90);
+          col = mix(col, inkT, 0.62);
+        } else if (uFilterMode >= 1.5 && uFilterMode < 2.5) {
+          float lm = dot(col, vec3(0.299, 0.587, 0.114));
+          col = mix(vec3(lm), col, 1.24) * vec3(1.06, 1.02, 0.92);
+        } else if (uFilterMode >= 2.5) {
+          float lm = dot(col, vec3(0.299, 0.587, 0.114));
+          col = mix(vec3(lm), col, 0.88) * vec3(0.84, 0.95, 1.12);
+        }
+        /* Gentle antique-silk corner vignette + linear-to-sRGB output encoding */
+        vec2 d = (vUv - 0.5) * vec2(1.15, 1.05);
+        float vig = 1.0 - smoothstep(0.44, 0.96, dot(d, d)) * 0.14;
+        gl_FragColor = vec4(col * vig, 1.0);
+        #include <colorspace_fragment>
+      }
+    `,
+    uniforms: {
+      tBase: { value: sceneRT.texture },
+      tBloom: { value: bloomRT_B.texture },
+      uTexel: { value: new THREE.Vector2(1 / 640, 1 / 380) },
+      uStrength: { value: 0.34 },
+      uFilterMode: { value: 0.0 },
+      uDofAmt: { value: 0.0 }
+    },
+    depthTest: false, depthWrite: false
+  });
+  const fsQuad = new THREE.Mesh(fsGeo, bloomCompMat);
+  fsScene.add(fsQuad);
+  function resizePostRTs(w, h) {
+    const dpr = renderer.getPixelRatio();
+    const rw = Math.max(8, Math.floor(w * dpr));
+    const rh = Math.max(8, Math.floor(h * dpr));
+    const bw = Math.max(8, Math.floor(rw * 0.25));
+    const bh = Math.max(8, Math.floor(rh * 0.25));
+    sceneRT.setSize(rw, rh);
+    bloomRT_A.setSize(bw, bh);
+    bloomRT_B.setSize(bw, bh);
+    bloomExtractMat.uniforms.uTexel.value.set(1 / bw, 1 / bh);
+    bloomBlurVMat.uniforms.uTexel.value.set(1 / bw, 1 / bh);
+    bloomCompMat.uniforms.uTexel.value.set(1 / rw, 1 / rh);
+  }
+  function renderSceneToScreen() {
+    const needFilterOrDof = liveFilterMode > 0 || liveDofAmt > 0.01;
+    const runBloom = bloomEnabled && qualityMode !== 'eco' && blueprintAmt < 0.85;
+    const usePost = (runBloom || needFilterOrDof) && blueprintAmt < 0.85;
+    if (!usePost) {
+      renderer.setRenderTarget(null);
+      renderer.render(scene, camera);
+      return;
+    }
+    const nightW = clamp((curMoodColors.lantern - 0.35) / 1.85, 0.0, 1.0);
+    /* P3: Selective high threshold so only lanterns, moon & glints bloom — never washing out night water */
+    bloomExtractMat.uniforms.uThreshold.value = lerp(0.80, 0.60, nightW);
+    bloomCompMat.uniforms.uStrength.value = runBloom ? lerp(0.18, 0.36, nightW) : 0.0;
+    bloomCompMat.uniforms.uFilterMode.value = liveFilterMode;
+    bloomCompMat.uniforms.uDofAmt.value = liveDofAmt;
+    renderer.setRenderTarget(sceneRT);
+    renderer.clear();
+    renderer.render(scene, camera);
+    if (runBloom) {
+      fsQuad.material = bloomExtractMat;
+      renderer.setRenderTarget(bloomRT_A);
+      renderer.render(fsScene, fsCam);
+      fsQuad.material = bloomBlurVMat;
+      renderer.setRenderTarget(bloomRT_B);
+      renderer.render(fsScene, fsCam);
+    }
+    fsQuad.material = bloomCompMat;
+    renderer.setRenderTarget(null);
+    renderer.render(fsScene, fsCam);
+  }
 
   const skyUniforms = {
     uSkyTop: { value: new THREE.Color(0x6b623f) },
@@ -2014,6 +2611,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     uThemeId: shared.uThemeId,
     uMistStrength: shared.uMistStrength,
     uLanternBoost: shared.uLanternBoost,
+    uLightning: { value: 0.0 },
     uBrushTex: shared.uBrushTex
   };
   const skyMesh = new THREE.Mesh(
@@ -2072,6 +2670,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     return tex;
   }
 
+  const bgBoatUniformArr = [
+    new THREE.Vector4(0, 0, 0, 0),
+    new THREE.Vector4(0, 0, 0, 0),
+    new THREE.Vector4(0, 0, 0, 0)
+  ];
+  const riverLanternUniformArr = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0));
   const waterUniforms = {
     uTime: shared.uTime,
     uFlowPhase: shared.uFlowPhase,
@@ -2079,6 +2683,8 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     uFlowSpeed: { value: 1.0 },
     uRipples: { value: rippleArray },
     uBoatWake: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uBgBoatPos: { value: bgBoatUniformArr },
+    uRiverLanterns: { value: riverLanternUniformArr },
     uWaterDeep: { value: new THREE.Color(0x3b5b52) },
     uWaterShallow: { value: new THREE.Color(0x768b66) },
     uSkyTop: skyUniforms.uSkyTop,
@@ -2097,7 +2703,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     uQianliMap: { value: brushTex },
     uHeightMap: { value: defaultHeightTex },
     uHeightBounds: { value: new THREE.Vector4(-98, 98, -104, -7) },
-    uHasHeightMap: { value: 0.0 }
+    uHasHeightMap: { value: 0.0 },
+    uPlanarRefl: { value: reflectRT.texture },
+    uHasPlanarRefl: { value: 1.0 },
+    uSunShadowMap: shared.uSunShadowMap,
+    uSunShadowMatrix: shared.uSunShadowMatrix,
+    uHasSunShadow: shared.uHasSunShadow
   };
   const waterMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(540, 540, 1, 1),
@@ -2144,7 +2755,9 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       if (isLeaf) {
         const spd = 0.5 + Math.random() * 1.1;
         burstVel[idx].set(Math.cos(ang) * spd, 0.35 + Math.random() * 0.7, Math.sin(ang) * spd);
-        const palette = currentTheme === 0 ? [0.24, 0.48, 0.34] : currentTheme === 1 ? [0.46, 0.42, 0.28] : [0.58, 0.44, 0.26];
+        const isAut = currentTheme === 0 && shared.uSeasonAutumn.value > 0.35;
+        const palette = isAut ? (Math.random() < 0.5 ? [0.76, 0.28, 0.16] : [0.80, 0.50, 0.18])
+          : currentTheme === 0 ? [0.24, 0.48, 0.34] : currentTheme === 1 ? [0.46, 0.42, 0.28] : [0.58, 0.44, 0.26];
         const shade = 0.85 + Math.random() * 0.3;
         burstCol[idx * 3] = palette[0] * shade;
         burstCol[idx * 3 + 1] = palette[1] * shade;
@@ -2206,7 +2819,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
   const pGeo = new THREE.BufferGeometry();
   pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
   pGeo.setAttribute('aSeed', new THREE.BufferAttribute(pSeed, 1));
-  const particleUniforms = { uTime: shared.uTime, uMode: { value: 0 }, uOpacity: { value: 0 }, uCamPos: { value: new THREE.Vector3() } };
+  const particleUniforms = { uTime: shared.uTime, uMode: { value: 0 }, uWind: shared.uWind, uOpacity: { value: 0 }, uCamPos: { value: new THREE.Vector3() } };
   const weatherPoints = new THREE.Points(
     pGeo,
     new THREE.ShaderMaterial({ vertexShader: PARTICLE_VERT, fragmentShader: PARTICLE_FRAG, uniforms: particleUniforms, transparent: true, depthWrite: false })
@@ -2227,9 +2840,17 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     const canvasTex = texLoader.load(`${cfg.hybridDir}/canvas_full.webp`);
     canvasTex.colorSpace = THREE.SRGBColorSpace;
     canvasTex.anisotropy = maxAniso;
-    if (cfg.id === 0) waterUniforms.uQianliMap.value = canvasTex;
+    if (cfg.id === 0) {
+      const { eRef, zRef, wRef, hRef, yBase } = cfg.proj;
+      const projection = {
+        uQianliMap: { value: canvasTex }, uProjEye: { value: new THREE.Vector3(...eRef) },
+        uProjWH: { value: new THREE.Vector2(wRef, hRef) }, uProjZRef: { value: zRef }, uProjYBase: { value: yBase }
+      };
+      Object.assign(waterUniforms, projection);
+      Object.assign(skyUniforms, projection);
+    }
 
-    const reliefNrmTex = texLoader.load(`${cfg.hybridDir}/relief_normal.png`);
+    const reliefNrmTex = texLoader.load(`${cfg.hybridDir}/${cfg.id === 0 ? 'relief_normal.webp' : 'relief_normal.png'}`);
     reliefNrmTex.colorSpace = THREE.NoColorSpace;
     reliefNrmTex.anisotropy = maxAniso;
 
@@ -2238,7 +2859,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     rockCunfaTex.wrapS = rockCunfaTex.wrapT = THREE.RepeatWrapping;
     rockCunfaTex.anisotropy = maxAniso;
 
-    const rockCunfaNrm = texLoader.load(`${cfg.hybridDir}/rock_cunfa_normal.png`);
+    const rockCunfaNrm = texLoader.load(`${cfg.hybridDir}/${cfg.id === 0 ? 'rock_cunfa_normal.webp' : 'rock_cunfa_normal.png'}`);
     rockCunfaNrm.colorSpace = THREE.NoColorSpace;
     rockCunfaNrm.wrapS = rockCunfaNrm.wrapT = THREE.RepeatWrapping;
     rockCunfaNrm.anisotropy = maxAniso;
@@ -2294,17 +2915,70 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     const heroGroup = new THREE.Group();
     root.add(heroGroup);
 
+    let wfMist = null;
     if (cfg.waterfallPos) {
       const wfMat = new THREE.ShaderMaterial({
         vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
         fragmentShader: WATERFALL_FRAG,
-        uniforms: { uFlowPhase: shared.uFlowPhase, uSunColor: shared.uSunColor, uPaintGrade: shared.uPaintGrade, uBrushTex: shared.uBrushTex },
+        uniforms: { uFallOpacity: { value: 1 }, uFlowPhase: shared.uFlowPhase, uSunColor: shared.uSunColor, uPaintGrade: shared.uPaintGrade, uBrushTex: shared.uBrushTex },
         transparent: true, depthWrite: false, side: THREE.DoubleSide
       });
-      const wfMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 4.4), wfMat);
-      wfMesh.position.set(...cfg.waterfallPos);
-      wfMesh.rotation.y = -0.14;
-      root.add(wfMesh);
+      if (cfg.id === 0) {
+        const makeCurtain = (w, h, arcZ, bendY) => {
+          const g = new THREE.PlaneGeometry(w, h, 8, 12);
+          const p = g.attributes.position;
+          for (let i = 0; i < p.count; i++) {
+            const x = p.getX(i), y = p.getY(i);
+            const nx = x / (w * 0.5), ny = (y + h * 0.5) / h;
+            const zCurve = (1.0 - nx * nx) * arcZ + (1.0 - ny) * (1.0 - ny) * bendY;
+            p.setZ(i, zCurve);
+          }
+          g.computeVertexNormals();
+          return new THREE.Mesh(g, wfMat);
+        };
+        const wfMain = makeCurtain(1.18, 4.5, 0.24, 0.42);
+        wfMain.position.set(...cfg.waterfallPos);
+        wfMain.rotation.y = -0.14;
+        root.add(wfMain);
+        const wfBack = makeCurtain(0.86, 4.2, 0.14, 0.24);
+        wfBack.position.set(cfg.waterfallPos[0] + 0.18, cfg.waterfallPos[1] - 0.08, cfg.waterfallPos[2] - 0.16);
+        wfBack.rotation.y = 0.06;
+        root.add(wfBack);
+        if (cfg.id === 0) {
+          /* E2: Subtle rocky-ledge foam shimmer sitting cleanly on top of the real gorge trough (y=+1.58 at -28.8,-21.2) */
+          const ledgeFoam = new THREE.Mesh(
+            new THREE.RingGeometry(0.28, 1.25, 22),
+            new THREE.MeshBasicMaterial({ map: softParticleTex, color: 0xefeade, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide })
+          );
+          ledgeFoam.rotation.x = -Math.PI / 2;
+          ledgeFoam.position.set(-28.80, 1.62, -21.20);
+          root.add(ledgeFoam);
+        }
+
+        const MCOUNT = 34;
+        const mPos = new Float32Array(MCOUNT * 3);
+        const mSeed = new Float32Array(MCOUNT);
+        for (let i = 0; i < MCOUNT; i++) {
+          mSeed[i] = Math.random();
+          mPos[i * 3] = cfg.waterfallPos[0] + (Math.random() - 0.5) * 1.4;
+          mPos[i * 3 + 1] = cfg.waterfallPos[1] - 2.0 + Math.random() * 1.3;
+          mPos[i * 3 + 2] = cfg.waterfallPos[2] + 0.55 + (Math.random() - 0.5) * 0.9;
+        }
+        const mGeo = new THREE.BufferGeometry();
+        mGeo.setAttribute('position', new THREE.BufferAttribute(mPos, 3));
+        const mMat = new THREE.PointsMaterial({
+          map: softParticleTex, color: 0xede8d8, size: 1.05, transparent: true, opacity: 0.34, depthWrite: false
+        });
+        const mPts = new THREE.Points(mGeo, mMat);
+        mPts.frustumCulled = false;
+        root.add(mPts);
+        wfMist = { opacity: wfMat.uniforms.uFallOpacity, geo: mGeo, pos: mPos, seeds: mSeed, mat: mMat, origin: [cfg.waterfallPos[0], cfg.waterfallPos[1] - 2.0, cfg.waterfallPos[2] + 0.55] };
+      } else {
+        const wfMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 4.4), wfMat);
+        wfMesh.position.set(...cfg.waterfallPos);
+        wfMesh.rotation.y = -0.14;
+        root.add(wfMesh);
+      }
     }
 
     const DRIFT_N = 84;
@@ -2406,7 +3080,8 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         oarPhase: 0,
         wakeTimer: 0,
         speedWorld: 0,
-        lastStopIdx: -1
+        lastStopIdx: -1,
+        loopCount: 0
       };
       boats.push({
         obj: barge.holder,
@@ -2451,6 +3126,150 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       fireflies = { geo: fGeo, mat: fMat, pos: fPos, base: fBase, seeds: fSeed };
     }
 
+    /* Delicate chimney smoke rising from LeftVillage & ValleyManor + sunlit willow catkins around bridge & cove */
+    let villageSmoke = null;
+    let willowCatkins = null;
+    let mooringRope = null;
+    let koiSchool = null;
+    let riverGulls = null;
+    if (cfg.id === 0) {
+      /* G1: Dynamic catenary hemp mooring rope linking Shore_MooringPost (-11.40, -17.20) to moored barge bow */
+      const ropeCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-11.40, 0.36, -17.20),
+        new THREE.Vector3(-10.42, 0.14, -17.70),
+        new THREE.Vector3(-9.36, 0.24, -18.10)
+      ]);
+      const ropeMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(ropeCurve, 14, 0.014, 6, false),
+        new THREE.MeshBasicMaterial({ color: 0x8e744b })
+      );
+      root.add(ropeMesh);
+      mooringRope = ropeMesh;
+
+      /* G3: Shallow-water swimming Koi fish near willow cove & west bridge span (scatter on water clicks!) */
+      const koiGroup = new THREE.Group();
+      const koiList = [];
+      const koiBodyGeo = new THREE.ConeGeometry(0.028, 0.14, 6);
+      koiBodyGeo.rotateX(Math.PI * 0.5);
+      const koiTailGeo = new THREE.PlaneGeometry(0.06, 0.036);
+      koiTailGeo.rotateY(Math.PI * 0.5);
+      const koiColors = [0xc9492c, 0xd88832, 0xe8ddc2, 0xb83e2a, 0xd4a448];
+      for (let i = 0; i < 12; i++) {
+        const isCove = i < 7;
+        const cx = isCove ? -10.05 : -7.65;
+        const cz = isCove ? -18.05 : -14.05;
+        const fish = new THREE.Group();
+        const kMat = new THREE.MeshBasicMaterial({
+          color: koiColors[i % koiColors.length], transparent: true, opacity: 0.72, side: THREE.DoubleSide
+        });
+        const body = new THREE.Mesh(koiBodyGeo, kMat);
+        const tail = new THREE.Mesh(koiTailGeo, kMat);
+        tail.position.z = -0.085;
+        fish.add(body, tail);
+        koiGroup.add(fish);
+        koiList.push({
+          mesh: fish, tail, finL: null, finR: null, cx, cz,
+          rx: 0.55 + (i % 4) * 0.28, rz: 0.45 + ((i + 1) % 3) * 0.25,
+          x: cx + Math.cos(i * 1.15) * (0.45 + (i % 4) * 0.22),
+          z: cz + Math.sin(i * 1.15) * (0.38 + ((i + 1) % 3) * 0.20),
+          yaw: i * 1.15 + Math.PI * 0.5,
+          pitch: 0,
+          speed: 0.24 + (i % 4) * 0.05,
+          turnRate: 0,
+          swimPhase: i * 1.7,
+          burstTimer: 0.8 + (i % 5) * 0.65,
+          burstDur: 0,
+          wanderYaw: i * 1.15 + Math.PI * 0.5,
+          targetCrumb: -1,
+          reactDelay: 0,
+          nibbleTimer: 0,
+          scurryTimer: 0,
+          yOff: 0.012 - (i % 3) * 0.004
+        });
+      }
+      root.add(koiGroup);
+      koiSchool = { group: koiGroup, fish: koiList };
+
+      /* G3: Low-skimming River Gulls gliding gracefully above the inner bay & bridge arches */
+      const gullGroup = new THREE.Group();
+      const gullList = [];
+      const gullMat = new THREE.MeshBasicMaterial({ color: 0xefe9d8, side: THREE.DoubleSide });
+      const tipMat = new THREE.MeshBasicMaterial({ color: 0x222a28, side: THREE.DoubleSide });
+      const wLGeo = new THREE.BufferGeometry();
+      wLGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0.06, -0.34, 0.03, -0.02, 0, 0, -0.09]), 3));
+      const wRGeo = new THREE.BufferGeometry();
+      wRGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0.06, 0.34, 0.03, -0.02, 0, 0, -0.09]), 3));
+      const bGeo = new THREE.BufferGeometry();
+      bGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0.16, -0.04, 0, -0.14, 0.04, 0, -0.14]), 3));
+      const gullPaths = [
+        { cx: -8.5, cy: 2.00, cz: -22.0, rx: 6.2, rz: 3.8, spd: 0.42, ph: 0.4 },
+        { cx: -6.2, cy: 2.50, cz: -24.5, rx: 7.8, rz: 4.4, spd: 0.36, ph: 1.9 },
+        { cx: -13.5, cy: 2.20, cz: -29.5, rx: 7.2, rz: 4.0, spd: 0.38, ph: 3.1 },
+        { cx: -4.2, cy: 1.85, cz: -8.4,  rx: 5.2, rz: 2.1, spd: 0.44, ph: 4.5 },
+        { cx: -15.5, cy: 2.70, cz: -34.0, rx: 7.6, rz: 4.8, spd: 0.34, ph: 5.2 },
+        { cx: -5.4, cy: 2.35, cz: -20.5, rx: 5.4, rz: 3.0, spd: 0.40, ph: 2.6 }
+      ];
+      for (const gp of gullPaths) {
+        const g = new THREE.Group();
+        g.rotation.order = 'YXZ';
+        const wl = new THREE.Mesh(wLGeo, gullMat);
+        const wr = new THREE.Mesh(wRGeo, gullMat);
+        const bd = new THREE.Mesh(bGeo, tipMat);
+        g.add(wl, wr, bd);
+        gullGroup.add(g);
+        gullList.push({ mesh: g, wl, wr, prevYaw: gp.ph, bank: 0, pitch: 0, wingPh: gp.ph * 2.0, ...gp });
+      }
+      root.add(gullGroup);
+      riverGulls = { group: gullGroup, birds: gullList };
+
+      const chimneys = [
+        [-13.05, 1.95, -13.90],
+        [10.75, 2.55, -20.05]
+      ];
+      const SCOUNT = 32;
+      const sPos = new Float32Array(SCOUNT * 3);
+      const sPhase = new Float32Array(SCOUNT);
+      const sHome = new Uint8Array(SCOUNT);
+      for (let i = 0; i < SCOUNT; i++) {
+        sHome[i] = i % chimneys.length;
+        sPhase[i] = Math.random();
+        const ch = chimneys[sHome[i]];
+        sPos[i * 3] = ch[0]; sPos[i * 3 + 1] = ch[1]; sPos[i * 3 + 2] = ch[2];
+      }
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+      const sMat = new THREE.PointsMaterial({
+        map: softParticleTex, color: 0xe6e0cf, size: 0.72, transparent: true, opacity: 0.22, depthWrite: false
+      });
+      const sPts = new THREE.Points(sGeo, sMat);
+      sPts.frustumCulled = false;
+      root.add(sPts);
+      villageSmoke = { geo: sGeo, pos: sPos, phase: sPhase, home: sHome, chimneys, mat: sMat };
+
+      const CCOUNT = 38;
+      const cPos = new Float32Array(CCOUNT * 3);
+      const cBase = new Float32Array(CCOUNT * 3);
+      const cSeed = new Float32Array(CCOUNT);
+      for (let i = 0; i < CCOUNT; i++) {
+        const bx = -13.8 + Math.random() * 18.5;
+        const by = 0.55 + Math.random() * 2.8;
+        const bz = -19.0 + Math.random() * 7.5;
+        cBase[i * 3] = cPos[i * 3] = bx;
+        cBase[i * 3 + 1] = cPos[i * 3 + 1] = by;
+        cBase[i * 3 + 2] = cPos[i * 3 + 2] = bz;
+        cSeed[i] = Math.random() * Math.PI * 2;
+      }
+      const cGeo = new THREE.BufferGeometry();
+      cGeo.setAttribute('position', new THREE.BufferAttribute(cPos, 3));
+      const cMat = new THREE.PointsMaterial({
+        map: softParticleTex, color: 0xf7f1dc, size: 0.11, transparent: true, opacity: 0.42, depthWrite: false
+      });
+      const cPts = new THREE.Points(cGeo, cMat);
+      cPts.frustumCulled = false;
+      root.add(cPts);
+      willowCatkins = { geo: cGeo, pos: cPos, base: cBase, seeds: cSeed, mat: cMat };
+    }
+
     const cloudGroup = new THREE.Group();
     const clouds = [];
     for (const cb of cfg.cloudBands) {
@@ -2492,8 +3311,142 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       side: THREE.DoubleSide
     });
 
+    /* Q1: Volumetric Dawn/Dusk Sunbeams + Q2: River Lanterns + R2: Koi Bait + 3B: Perching Song White Egrets */
+    let sunbeams = null;
+    let riverLanterns = null;
+    let koiBait = null;
+    let egrets = null;
+    if (cfg.id === 0) {
+      const sbGroup = new THREE.Group();
+      const sbMat = new THREE.ShaderMaterial({
+        vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: /* glsl */`
+          varying vec2 vUv;
+          uniform float uTime; uniform float uStrength; uniform vec3 uColor; uniform sampler2D uBrushTex;
+          void main() {
+            float xFade = pow(sin(clamp(vUv.x, 0.0, 1.0) * 3.14159), 1.8);
+            float yFade = smoothstep(0.0, 0.32, vUv.y) * smoothstep(1.0, 0.18, vUv.y);
+            float streak = 0.55 + 0.45 * texture2D(uBrushTex, vec2(vUv.x * 2.4 + uTime * 0.012, vUv.y * 0.5)).r;
+            float a = xFade * yFade * streak * uStrength;
+            if (a < 0.004) discard;
+            gl_FragColor = vec4(uColor, a);
+          }
+        `,
+        uniforms: {
+          uTime: shared.uTime,
+          uStrength: { value: 0.0 },
+          uColor: { value: new THREE.Color(0xffdca0) },
+          uBrushTex: shared.uBrushTex
+        },
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+      });
+      const beamSpecs = [
+        { pos: [17.5, 8.8, -34.0], w: 6.5, h: 16.5, rotZ: -0.36, rotY: -0.22 },
+        { pos: [6.5, 6.8, -26.5], w: 5.2, h: 13.5, rotZ: -0.34, rotY: -0.14 },
+        { pos: [-20.5, 6.6, -24.0], w: 5.4, h: 13.0, rotZ: -0.32, rotY: 0.18 },
+        { pos: [28.0, 10.6, -45.0], w: 7.5, h: 18.0, rotZ: -0.38, rotY: -0.28 }
+      ];
+      beamSpecs.forEach((bs) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(bs.w, bs.h), sbMat);
+        m.position.set(...bs.pos);
+        m.rotation.set(0, bs.rotY, bs.rotZ);
+        sbGroup.add(m);
+      });
+      root.add(sbGroup);
+      sunbeams = { group: sbGroup, mat: sbMat };
+
+      /* Q2: Floating Song Lotus River Lanterns container */
+      const rlGroup = new THREE.Group();
+      root.add(rlGroup);
+      riverLanterns = { group: rlGroup, list: [] };
+
+      /* R2: Koi Bait floating golden crumbs cluster (individual consumable crumbs for organic koi feeding!) */
+      const bGeo = new THREE.BufferGeometry();
+      const bPos = new Float32Array(18 * 3);
+      bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+      const bPts = new THREE.Points(
+        bGeo,
+        new THREE.PointsMaterial({ map: softParticleTex, color: 0xf4cf76, size: 0.085, transparent: true, opacity: 0.92, depthWrite: false })
+      );
+      bPts.visible = false;
+      bPts.frustumCulled = false;
+      root.add(bPts);
+      koiBait = {
+        active: false, x: 0, z: 0, timer: 0, seq: 0, pts: bPts, geo: bGeo, pos: bPos,
+        crumbs: Array.from({ length: 18 }, () => ({ x: 0, z: 0, alive: false, phase: Math.random() * 6.28 }))
+      };
+
+      /* 3B + B1: 3 Sculpted Song White Egrets standing squarely on verified -0.03m shallow shoreline beds! */
+      const egGroup = new THREE.Group();
+      const egList = [];
+      const egBodyMat = new THREE.MeshBasicMaterial({ color: 0xf4f0e4 });
+      const egWingMat = new THREE.MeshBasicMaterial({ color: 0xebe6d6, side: THREE.DoubleSide });
+      const egLegMat = new THREE.MeshBasicMaterial({ color: 0x262e2a });
+      const egBeakMat = new THREE.MeshBasicMaterial({ color: 0xd9a246 });
+      const egWingGeoL = new THREE.BufferGeometry();
+      egWingGeoL.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+        0, 0, 0.07, -0.34, 0.02, 0.01, -0.26, -0.02, -0.10,
+        0, 0, 0.07, -0.26, -0.02, -0.10, 0, 0, -0.09
+      ]), 3));
+      const egWingGeoR = new THREE.BufferGeometry();
+      egWingGeoR.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+        0, 0, 0.07, 0.26, -0.02, -0.10, 0.34, 0.02, 0.01,
+        0, 0, 0.07, 0, 0, -0.09, 0.26, -0.02, -0.10
+      ]), 3));
+      const egSpots = [
+        { x: -10.65, z: -16.60, baseY: -0.029, yaw: 1.25, ph: 0.4, flyYaw: 2.35, flyRv: 5.2, flyRu: 3.6 },
+        { x: -9.84,  z: -13.76, baseY: -0.032, yaw: 0.72, ph: 2.1, flyYaw: 0.45, flyRv: 5.0, flyRu: 3.4 },
+        { x: -25.18, z: -10.44, baseY: -0.034, yaw: 1.08, ph: 3.8, flyYaw: 0.65, flyRv: 5.0, flyRu: 3.4 }
+      ];
+      for (const sp of egSpots) {
+        const bird = new THREE.Group();
+        bird.rotation.order = 'YXZ';
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), egBodyMat);
+        body.scale.set(0.75, 0.85, 1.55);
+        body.position.set(0, 0.30, 0);
+        const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.007, 0.28, 5), egLegMat);
+        legL.position.set(-0.026, 0.14, 0.0);
+        const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.007, 0.28, 5), egLegMat);
+        legR.position.set(0.026, 0.14, -0.02);
+        const neckPivot = new THREE.Group();
+        neckPivot.position.set(0, 0.34, 0.09);
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.026, 0.20, 7), egBodyMat);
+        neck.position.set(0, 0.09, 0.03);
+        neck.rotation.x = 0.26;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 6), egBodyMat);
+        head.scale.set(0.85, 0.85, 1.25);
+        head.position.set(0, 0.19, 0.06);
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.095, 5), egBeakMat);
+        beak.rotation.x = Math.PI * 0.5;
+        beak.position.set(0, 0.185, 0.13);
+        neckPivot.add(neck, head, beak);
+        const wl = new THREE.Mesh(egWingGeoL, egWingMat);
+        wl.position.set(-0.04, 0.32, 0.02);
+        wl.rotation.z = 1.18;
+        const wr = new THREE.Mesh(egWingGeoR, egWingMat);
+        wr.position.set(0.04, 0.32, 0.02);
+        wr.rotation.z = -1.18;
+        bird.add(body, legL, legR, neckPivot, wl, wr);
+        bird.position.set(sp.x, sp.baseY, sp.z);
+        bird.rotation.y = sp.yaw;
+        egGroup.add(bird);
+        egList.push({
+          mesh: bird, neck: neckPivot, wl, wr, legL, legR,
+          homeX: sp.x, homeZ: sp.z, baseY: sp.baseY, homeYaw: sp.yaw, ph: sp.ph,
+          flyYaw: sp.flyYaw, flyRv: sp.flyRv, flyRu: sp.flyRu,
+          state: 'idle', idleMode: 'still', idleTimer: 2.2 + sp.ph, idleHeadYaw: 0,
+          flyT: 0, flyDur: 12.5, flyRad: 4.8 + sp.ph * 0.6, prevYaw: sp.yaw, wingPh: sp.ph,
+          curY: sp.baseY, bank: 0, pitch: 0
+        });
+      }
+      root.add(egGroup);
+      egrets = { group: egGroup, birds: egList, willowLeafTimer: 2.4, upgraded: false };
+    }
+
     return {
-      cfg, root, terrainGroup, terrainMeshes: [], heroGroup, cloudGroup, clouds, glowGroup, glowSprites, figures, fireflies,
+      cfg, root, terrainGroup, terrainMeshes: [], heroGroup, cloudGroup, clouds, glowGroup, glowSprites, figures,
+      fireflies, wfMist, villageSmoke, willowCatkins, mooringRope, koiSchool, riverGulls, groundShadows: [],
+      sunbeams, riverLanterns, riverLanternTpl: null, koiBait, egrets, walkColliders: [], foliageShadowMeshes: [],
       blueprintGroup, wireGroup, terrainMat, surroundMat, rockCunfaTex, rockCunfaNrm, terrainMeta: null, heightTex: null, groundedHolders: [],
       boats, tourBoat, pickMeshes, walkArchMeshes: [],
       drifters: { geo: driftGeo, pos: driftPos, seeds: driftSeeds, zone: rz },
@@ -2503,10 +3456,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
 
   function stylizeHeroSubtree(subtree, slot, kind, meta = {}) {
     const wireMat = new THREE.MeshBasicMaterial({ color: 0x263834, wireframe: true, transparent: true, opacity: 0.28 });
-    const interactKind = kind === 'boat' ? 'boat'
+    const interactKind = meta.interactKind || (kind === 'boat' ? 'boat'
       : kind === 'figure' ? 'figure'
       : kind === 'pier' ? 'pier'
-      : (kind === 'tree' || kind === 'pine') ? 'tree' : 'arch';
+      : kind === 'wildlife' ? 'wildlife'
+      : kind === 'decor' ? 'decor'
+      : (kind === 'tree' || kind === 'pine') ? 'tree' : 'arch');
     const interactLabel = meta.label || (
       interactKind === 'boat' ? '江上行舟'
       : interactKind === 'figure' ? '画中高士'
@@ -2543,10 +3498,14 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
           /needle|foliage|leaf|canopy/i.test(mn)
         );
         if (isAlphaCutout) anyAlphaCutout = true;
-        const isWillowFoliage = isAlphaCutout && (/willow/i.test(name) || /willow/i.test(mn));
-        const isFoliage = isAlphaCutout || ((kind === 'pine' || kind === 'tree') && /needle|foliage|branch|twig|cards/i.test(name));
+        const isWillowFoliage = /willow|reed/i.test(name) || /willow|reed/i.test(mn);
+        const isFoliage = !/koi|gull/i.test(name) && (isAlphaCutout || ((kind === 'pine' || kind === 'tree') && /needle|foliage|branch|twig|cards/i.test(name)));
         const foliageMode = isWillowFoliage ? 2.0 : isFoliage ? 1.0 : 0.0;
         const isFigureMesh = kind === 'figure' || Boolean(obj.userData?.isFigure) || /Boatman|Scholar/i.test(name);
+        const isWindowMat = !isMatLantern && !isAlphaCutout && (
+          /暖绢赭墙|Fine_Lattice/i.test(mn) ||
+          (/Arch_(LeftVillage|ValleyManor|MeadowHamlet|MountainCompound)/i.test(name) && /plaster|lattice/i.test(mn))
+        );
         const matRoughness = (oldMat && Number.isFinite(oldMat.roughness)) ? oldMat.roughness : 0.80;
 
         return new THREE.ShaderMaterial({
@@ -2564,6 +3523,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
             uAlphaCutout: { value: isAlphaCutout ? 1.0 : 0.0 },
             uIsFoliage: { value: foliageMode },
             uIsLantern: { value: isMatLantern ? 1.0 : 0.0 },
+            uIsWindow: { value: isWindowMat ? 1.0 : 0.0 },
             uRoughness: { value: matRoughness },
             uIsFigure: { value: isFigureMesh ? 1.0 : 0.0 }
           },
@@ -2581,13 +3541,17 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       obj.userData.interactLabel = interactLabel;
       if (meta.boatIndex !== undefined) obj.userData.boatIndex = meta.boatIndex;
       if (meta.figureIndex !== undefined) obj.userData.figureIndex = meta.figureIndex;
+      if (meta.egretIndex !== undefined) obj.userData.egretIndex = meta.egretIndex;
       if (meta.isTourBoat) obj.userData.isTourBoat = true;
-      slot.pickMeshes.push(obj);
+      if (!meta.skipPick) slot.pickMeshes.push(obj);
+      if (anyAlphaCutout && slot.cfg.id === 0 && (kind === 'tree' || kind === 'pine')) {
+        slot.foliageShadowMeshes?.push(obj);
+      }
       if ((kind === 'arch' || kind === 'pier') && !anyAlphaCutout && !isLantern) {
         slot.walkArchMeshes.push(obj);
       }
 
-      if (isLantern && !meta.attachLanternTo) {
+      if (isLantern && !meta.skipGlow && !meta.attachLanternTo) {
         obj.geometry.computeBoundingBox();
         const c = new THREE.Vector3();
         obj.geometry.boundingBox.getCenter(c);
@@ -2704,7 +3668,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     if (slot.cfg.id !== 0 || slot.terrainGraded || !slot.terrainMeshes.length) return;
     const sites = [];
     for (const gh of slot.groundedHolders) {
-      if (gh.kind === 'arch' && gh.ground === 'terrain' && gh.hx > 0.05 && gh.hz > 0.05) {
+      if (gh.kind === 'arch' && gh.ground === 'terrain' && !gh.noTerrace && gh.hx > 0.05 && gh.hz > 0.05) {
         const hCtr = sampleRealTerrainH(slot, gh.x, gh.z, 0);
         const hTarget = Math.max(0.28, hCtr - 0.06);
         sites.push({
@@ -2724,7 +3688,29 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         });
       }
     }
-    if (!sites.length) return;
+    if (slot.cfg.tourBoat?.disembarkPos) {
+      const dp = slot.cfg.tourBoat.disembarkPos;
+      const hDis = sampleRealTerrainH(slot, dp[0], dp[2], 0);
+      // Grade the bank beneath the stones in both the mesh and the walking height map.
+      const steps = slot.cfg.heroPlacements.find(rule => rule.match.test('Shore_StoneStep'));
+      if (steps) {
+        for (const { pos } of [steps, ...steps.clones]) {
+          sites.push({ x: pos[0], z: pos[2], inX: 0.32, inZ: 0.24, pad: 0.86,
+            targetY: Math.max(0.18, hDis) + Math.max(0, pos[2] - dp[2] - 0.72) * 0.15 });
+        }
+      }
+      sites.push({
+        x: dp[0], z: dp[2], rotY: 0,
+        inX: 0.72, inZ: 0.72,
+        pad: 0.95, targetY: Math.max(0.18, hDis), gh: null, isShore: true
+      });
+    }
+    // Staggered rock shelves behind the willow, shared by the mesh and walking map.
+    sites.push(
+      { x: -13.38, z: -18.31, inX: 0.33, inZ: 0.28, pad: 0.85, targetY: 1.06 },
+      { x: -14.47, z: -17.44, inX: 0.46, inZ: 0.35, pad: 1.12, targetY: 2.69 },
+      { x: -14.47, z: -19.18, inX: 0.31, inZ: 0.24, pad: 0.92, targetY: 2.32 }
+    );
     slot.terrainGraded = true;
 
     const tmpV = new THREE.Vector3();
@@ -2793,6 +3779,66 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     for (const st of sites) {
       if (st.gh) st.gh.gradedY = st.targetY;
     }
+    /* Sync graded mountain terraces back into terrainMeta.heights & live water shoreline uHeightMap */
+    const m = slot.terrainMeta;
+    if (m && m.heights && m.gridW && m.gridH) {
+      const w = m.gridW, h = m.gridH;
+      let metaChanged = false;
+      for (let gz = 0; gz < h; gz++) {
+        const vz = lerp(m.zMin, m.zMax, gz / Math.max(1, h - 1));
+        for (let gx = 0; gx < w; gx++) {
+          const idx = gz * w + gx;
+          const vy = m.heights[idx];
+          if (vy < 0.04) continue;
+          const vx = lerp(m.xMin, m.xMax, gx / Math.max(1, w - 1));
+          let inCount = 0, inYSum = 0;
+          let outW = 0, outYSum = 0, maxOutW = 0;
+          for (const st of sites) {
+            const dx = vx - st.x, dz = vz - st.z;
+            const maxR = Math.max(st.inX, st.inZ) + st.pad;
+            if (Math.abs(dx) > maxR || Math.abs(dz) > maxR) continue;
+            const c = Math.cos(-(st.rotY || 0)), s = Math.sin(-(st.rotY || 0));
+            const lx = dx * c + dz * s;
+            const lz = -dx * s + dz * c;
+            const ox = Math.max(0, Math.abs(lx) - st.inX);
+            const oz = Math.max(0, Math.abs(lz) - st.inZ);
+            const dOut = Math.hypot(ox, oz);
+            if (dOut >= st.pad) continue;
+            if (dOut <= 1e-4) {
+              inCount++;
+              inYSum += st.targetY;
+            } else {
+              const u = dOut / st.pad;
+              const wt = 1.0 - (u * u * (3.0 - 2.0 * u));
+              const wp = wt * wt * wt;
+              outW += wp;
+              outYSum += wp * st.targetY;
+              if (wt > maxOutW) maxOutW = wt;
+            }
+          }
+          if (inCount > 0) {
+            m.heights[idx] = inYSum / inCount;
+            metaChanged = true;
+          } else if (maxOutW > 0.0001 && outW > 0) {
+            m.heights[idx] = lerp(vy, outYSum / outW, clamp(maxOutW, 0, 1));
+            metaChanged = true;
+          }
+        }
+      }
+      if (metaChanged) {
+        const nextTex = buildTerrainHeightTexture(m);
+        if (nextTex) {
+          if (slot.heightTex && slot.heightTex !== defaultHeightTex) slot.heightTex.dispose();
+          slot.heightTex = nextTex;
+          if (slot.cfg.id === currentTheme) {
+            waterUniforms.uHeightMap.value = nextTex;
+            waterUniforms.uHeightBounds.value.set(m.xMin, m.xMax, m.zMin, m.zMax);
+            waterUniforms.uHasHeightMap.value = 1.0;
+          }
+        }
+        slot.terrainCanvas = null;
+      }
+    }
   }
 
   function snapGroundedProps(slot) {
@@ -2826,6 +3872,22 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         gh.holder.updateMatrixWorld(true);
         for (const sp of gh.lanternSprites) sp.position.y += dy;
       }
+      if (gh.shadowDisc) {
+        const shH = sampleRealTerrainH(slot, gh.x, gh.z, 0);
+        gh.shadowDisc.position.y = Math.max(0.03, shH + 0.045);
+        /* K3: Tilt ground contact shadow disc to conform smoothly to local hillside normal */
+        const eps = 0.38;
+        const hL = sampleRealTerrainH(slot, gh.x - eps, gh.z, 0);
+        const hR = sampleRealTerrainH(slot, gh.x + eps, gh.z, 0);
+        const hD = sampleRealTerrainH(slot, gh.x, gh.z - eps, 0);
+        const hU = sampleRealTerrainH(slot, gh.x, gh.z + eps, 0);
+        const surfN = new THREE.Vector3(hL - hR, 2.0 * eps, hD - hU).normalize();
+        gh.shadowDisc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), surfN);
+      }
+      if (gh.kind === 'figure') {
+        const fgMatch = slot.figures?.find((f) => f.obj === gh.holder);
+        if (fgMatch) fgMatch.baseY = gh.holder.position.y;
+      }
     }
   }
 
@@ -2840,6 +3902,56 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         });
       }
       if (!targetObj) continue;
+
+      if (slot.cfg.id === 0 && targetObj.name === 'Prop_SongWillow') {
+        const leaves = targetObj.children.find(o => /Gongbi/.test(o.name)).geometry;
+        const { position, uv } = leaves.attributes;
+        for (let i = 0; i < position.count; i++) {
+          const x = position.getX(i), z = position.getZ(i);
+          const tip = uv.getY(i) ** 2;
+          const bend = Math.sin(3.4 * x + 2.2 * z);
+          position.setXYZ(i, x + tip * (0.24 * x + 0.17 * bend),
+            position.getY(i) + tip * (0.22 + 0.32 * Math.sin(5 * z - 3 * x)), z + tip * (0.21 * z - 0.14 * bend));
+        }
+        leaves.computeVertexNormals();
+        leaves.computeBoundingBox();
+        leaves.computeBoundingSphere();
+      }
+      if (slot.cfg.id === 0 && targetObj.name === 'Hero_SongBridge') {
+        // Preserve headroom below the eaves and the deck used for walking.
+        for (const part of targetObj.children) {
+          const geo = part.geometry;
+          const pos = geo.attributes.position;
+          if (geo.boundingBox.max.y <= 3.51) continue;
+          for (let i = 0; i < pos.count; i++) {
+            const y = pos.getY(i);
+            if (y > 3.51) pos.setY(i, 3.51 + (y - 3.51) * 0.49);
+          }
+          geo.computeVertexNormals();
+          geo.computeBoundingBox();
+          geo.computeBoundingSphere();
+        }
+        // Curved timber braces under the two longitudinal beams, one mesh per side.
+        const shapes = [];
+        for (const x of [-2.75, -1.02, 1.02, 2.75]) {
+          for (const dir of [-1, 1]) {
+            const brace = new THREE.Shape();
+            brace.moveTo(x, 3.39);
+            brace.lineTo(x + dir * 0.52, 3.39);
+            brace.lineTo(x + dir * 0.52, 3.30);
+            brace.quadraticCurveTo(x + dir * 0.18, 3.30, x + dir * 0.12, 3.02);
+            brace.lineTo(x, 3.02);
+            shapes.push(brace);
+          }
+        }
+        const brackets = new THREE.ExtrudeGeometry(shapes, { depth: 0.11, bevelEnabled: false, curveSegments: 6 });
+        const cedar = targetObj.children.find(o => /timber/i.test(o.name)).material;
+        for (const z of [-0.935, 0.935]) {
+          const trim = new THREE.Mesh(brackets, cedar);
+          trim.position.z = z - 0.055;
+          targetObj.add(trim);
+        }
+      }
 
       /* Clone BEFORE stylizing so clones preserve packed GLTF color/normal/alpha textures! */
       const extraClones = Array.isArray(rule.clones)
@@ -2898,12 +4010,37 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         if (itemGround === 'terrain') {
           const hx = !localBox.isEmpty() ? (localSize.x * 0.5 * cfgItem.scale) : 0;
           const hz = !localBox.isEmpty() ? (localSize.z * 0.5 * cfgItem.scale) : 0;
+          /* F2: Soft painterly ground contact AO shadow under trees & hillside buildings (grounds meshes on slopes!) */
+          let shadowDisc = null;
+          if (slot.cfg.id === 0 && (rule.kind === 'tree' || rule.kind === 'arch') && !/StoneStep|MossyRock/i.test(inst.name || '')) {
+            const rad = rule.kind === 'tree'
+              ? clamp(Math.max(hx, hz) * 1.45, 0.55, 1.85)
+              : clamp(Math.max(hx, hz) * 1.22, 0.75, 2.80);
+            const sMat = new THREE.MeshBasicMaterial({
+              map: softParticleTex, color: 0x14221d, transparent: true,
+              opacity: rule.kind === 'tree' ? 0.34 : 0.30, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+            });
+            shadowDisc = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2.0, rad * 2.0), sMat);
+            shadowDisc.rotation.x = -Math.PI / 2;
+            shadowDisc.position.set(px, py + 0.03, pz);
+            slot.heroGroup.add(shadowDisc);
+            slot.groundShadows?.push(shadowDisc);
+          }
           slot.groundedHolders.push({
             holder, kind: rule.kind, ground: itemGround, x: px, z: pz,
             scale: cfgItem.scale, rotY: cfgItem.rotY || 0, hx, hz,
-            sink: itemSink, terracePad: cfgItem.terracePad ?? rule.terracePad,
-            lanternSprites: addedLanterns, plinthMesh: null
+            sink: itemSink, noTerrace: Boolean(cfgItem.noTerrace || rule.noTerrace),
+            terracePad: cfgItem.terracePad ?? rule.terracePad,
+            lanternSprites: addedLanterns, shadowDisc, plinthMesh: null
           });
+          /* R1: Register solid horizontal walk colliders for hillside buildings & large tree trunks (excluding steps/rocks/bridges) */
+          if (slot.cfg.id === 0 && !cfgItem.noTerrace && !rule.noTerrace && !/StoneStep|MossyRock|MooringPost/i.test(inst.name || '')) {
+            if (rule.kind === 'arch') {
+              slot.walkColliders.push({ x: px, z: pz, r: clamp(Math.min(hx, hz) * 0.72, 0.45, 1.85) });
+            } else if (rule.kind === 'tree' && /SongWillow|SongPine|SongGrove/i.test(inst.name || '')) {
+              slot.walkColliders.push({ x: px, z: pz, r: 0.28 });
+            }
+          }
         }
 
         if (rule.kind === 'figure') {
@@ -2937,6 +4074,8 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
             bowAxisOffset,
             deckY,
             halfLen,
+            cruise: cfgItem.cruise || rule.cruise || null,
+            rippleTimer: 1.2 + Math.random() * 1.5,
             phase: slot.boats.length * 1.8 + holder.position.x * 0.25
           });
         }
@@ -2944,6 +4083,118 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
 
       placeInstance(targetObj, rule);
       for (const ec of extraClones) placeInstance(ec.obj, ec.cfgItem);
+    }
+
+    /* Upgrade Koi, River Gulls, White Egrets (B1) & River Lantern template (E1) to sculpted Blender 3D Song models! */
+    if (slot.cfg.id === 0) {
+      let koiTpl = null, gullTpl = null, egretTpl = null, lanternTpl = null;
+      gltfScene.traverse((o) => {
+        if (!koiTpl && /^Prop_Koi_Song$/i.test(o.name || '')) koiTpl = o;
+        if (!gullTpl && /^Prop_Gull_Song$/i.test(o.name || '')) gullTpl = o;
+        if (!egretTpl && /^Prop_Egret_Song$/i.test(o.name || '')) egretTpl = o;
+        if (!lanternTpl && /^Prop_RiverLantern_Song$/i.test(o.name || '')) lanternTpl = o;
+      });
+      if (lanternTpl && !slot.riverLanternTpl) {
+        slot.riverLanternTpl = lanternTpl.clone(true);
+        /* Pre-stylize once with shared ShaderMaterials (zero orphan glow sprites at origin, zero pick/walk leak!) */
+        stylizeHeroSubtree(slot.riverLanternTpl, slot, 'decor', { skipWire: true, skipPick: true, skipGlow: true, label: '莲花河灯' });
+      }
+      if (koiTpl && slot.koiSchool && !slot.koiSchool.upgraded) {
+        slot.koiSchool.upgraded = true;
+        const koiTints = [
+          new THREE.Color(0xffffff), new THREE.Color(0xffdfa8),
+          new THREE.Color(0xffeae2), new THREE.Color(0xf6c68a), new THREE.Color(0xfff4e0)
+        ];
+        slot.koiSchool.fish.forEach((kf, idx) => {
+          slot.koiSchool.group.remove(kf.mesh);
+          const holder = new THREE.Group();
+          const inst = koiTpl.clone(true);
+          stylizeHeroSubtree(inst, slot, 'wildlife', { skipWire: true, interactKind: 'koi', label: '碧波游鲤' });
+          const tint = koiTints[idx % koiTints.length];
+          inst.traverse((m) => {
+            if (m.isMesh && m.material?.uniforms?.uBaseColor) {
+              m.material.uniforms.uBaseColor.value.multiply(tint);
+            }
+          });
+          /* Subtle dark watercolor shadow disc under each koi for water-depth illusion */
+          const kShd = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.14, 0.30),
+            new THREE.MeshBasicMaterial({ map: softParticleTex, color: 0x10221c, transparent: true, opacity: 0.32, depthWrite: false })
+          );
+          kShd.rotation.x = -Math.PI / 2;
+          kShd.position.y = -0.025;
+          holder.add(inst, kShd);
+          const sc = 0.88 + (idx % 4) * 0.14;
+          holder.scale.setScalar(sc);
+          let tailNode = null, finL = null, finR = null;
+          inst.traverse((o) => {
+            if (/^Koi_Tail$/i.test(o.name || '')) tailNode = o;
+            if (/^Koi_Fin_L$/i.test(o.name || '')) finL = o;
+            if (/^Koi_Fin_R$/i.test(o.name || '')) finR = o;
+          });
+          slot.koiSchool.group.add(holder);
+          kf.mesh = holder;
+          kf.tail = tailNode || kf.tail;
+          kf.finL = finL;
+          kf.finR = finR;
+          kf.yOff = 0.012 - (idx % 3) * 0.004;
+        });
+      }
+      if (gullTpl && slot.riverGulls && !slot.riverGulls.upgraded) {
+        slot.riverGulls.upgraded = true;
+        slot.riverGulls.birds.forEach((gl, idx) => {
+          slot.riverGulls.group.remove(gl.mesh);
+          const holder = new THREE.Group();
+          holder.rotation.order = 'YXZ';
+          const inst = gullTpl.clone(true);
+          stylizeHeroSubtree(inst, slot, 'wildlife', { skipWire: true, interactKind: 'gull', label: '掠水江鸥' });
+          holder.add(inst);
+          holder.scale.setScalar(0.82 + (idx % 3) * 0.12);
+          let wL = null, wR = null;
+          inst.traverse((o) => {
+            if (/^Gull_Wing_L$/i.test(o.name || '')) wL = o;
+            if (/^Gull_Wing_R$/i.test(o.name || '')) wR = o;
+          });
+          slot.riverGulls.group.add(holder);
+          gl.mesh = holder;
+          gl.wl = wL || gl.wl;
+          gl.wr = wR || gl.wr;
+        });
+      }
+      if (egretTpl && slot.egrets && !slot.egrets.upgraded) {
+        slot.egrets.upgraded = true;
+        slot.egrets.birds.forEach((eg, idx) => {
+          slot.egrets.group.remove(eg.mesh);
+          const holder = new THREE.Group();
+          holder.rotation.order = 'YXZ';
+          const inst = egretTpl.clone(true);
+          stylizeHeroSubtree(inst, slot, 'wildlife', { skipWire: true, interactKind: 'egret', egretIndex: idx, label: '涉水白鹭' });
+          holder.add(inst);
+          holder.scale.setScalar(slot.cfg.id === 0 ? 0.54 : 1.06);
+          let neck = null, folded = null, wL = null, wR = null, legL = null, legR = null;
+          inst.traverse((o) => {
+            const nm = o.name || '';
+            if (!neck && /^Egret_Neck$/i.test(nm)) neck = o;
+            if (!folded && /^Egret_Folded$/i.test(nm)) folded = o;
+            if (!wL && /^Egret_Wing_L$/i.test(nm)) wL = o;
+            if (!wR && /^Egret_Wing_R$/i.test(nm)) wR = o;
+            if (!legL && /^Egret_Leg_L$/i.test(nm)) legL = o;
+            if (!legR && /^Egret_Leg_R$/i.test(nm)) legR = o;
+          });
+          if (wL) wL.visible = false;
+          if (wR) wR.visible = false;
+          if (folded) folded.visible = true;
+          slot.egrets.group.add(holder);
+          eg.mesh = holder;
+          eg.neck = neck || eg.neck;
+          eg.folded = folded;
+          eg.wl = wL || eg.wl;
+          eg.wr = wR || eg.wr;
+          eg.legL = legL || eg.legL;
+          eg.legR = legR || eg.legR;
+          eg.isSculpted = true;
+        });
+      }
     }
   }
 
@@ -3055,23 +4306,27 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
 
   function buildGongbiFigureMesh(tex, aspect, height = 1.00, flipX = false, withStonePad = false, rockMap = null, rockNrm = null) {
     const w = height * aspect;
-    const geo = new THREE.PlaneGeometry(w, height, 10, 12);
+    const geo = new THREE.PlaneGeometry(w, height, 10, 14);
     const pos = geo.attributes.position;
     const uv = geo.attributes.uv;
+    const footSink = height * 0.022; /* Grounds BOTH front & trailing 3/4-stance boots firmly onto deck/stone */
     for (let i = 0; i < pos.count; i++) {
       const px = pos.getX(i), py = pos.getY(i);
       const nx = w > 0.001 ? (px / (w * 0.5)) : 0;
-      /* Gentle cylindrical relief curvature gives natural rounded lighting instead of flat sticker look */
-      const bulge = (1.0 - nx * nx) * height * 0.085;
-      pos.setXYZ(i, px, py + height * 0.5, bulge);
+      const ny = clamp((py + height * 0.5) / Math.max(0.001, height), 0, 1);
+      /* Taper cylindrical relief smoothly to 0 at boot soles so feet sit dead-flat on z=0 inside contact shadow! */
+      const bulge = (1.0 - nx * nx) * height * 0.072 * smoothstep(ny / 0.26);
+      pos.setXYZ(i, px, py + height * 0.5 - footSink, bulge);
       if (flipX) uv.setX(i, 1.0 - uv.getX(i));
     }
     geo.computeVertexNormals();
+    const figAnimUniform = { value: new THREE.Vector4(0, 0, 0, 0) };
     const mat = new THREE.ShaderMaterial({
       vertexShader: HERO_VERT,
       fragmentShader: HERO_FRAG,
       uniforms: {
         ...shared,
+        uFigureAnim: figAnimUniform,
         uBaseColor: { value: new THREE.Color(0xffffff) },
         uEmissive: { value: new THREE.Color(0x000000) },
         uHasMap: { value: 1.0 },
@@ -3081,6 +4336,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         uAlphaCutout: { value: 1.0 },
         uIsFoliage: { value: 3.0 },
         uIsLantern: { value: 0.0 },
+        uIsWindow: { value: 0.0 },
         uRoughness: { value: 0.85 },
         uIsFigure: { value: 1.0 }
       },
@@ -3088,12 +4344,16 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       depthWrite: true,
       side: THREE.DoubleSide
     });
+    /* Static ground-locked root (stone pad + double contact shadow + greet ring NEVER rotate, tilt, or lift!) */
     const group = new THREE.Group();
+    const cardPivot = new THREE.Group();
+    cardPivot.name = 'GongbiFigure_Pivot';
     const card = new THREE.Mesh(geo, mat);
     card.name = 'GongbiFigure_Card';
-    group.add(card);
+    cardPivot.add(card);
+    group.add(cardPivot);
 
-    /* Natural low weathered Song shoreline stepping-stone ledge (blends into warm ochre-moss riverbank, zero tall block!) */
+    /* Natural low weathered Song shoreline stepping-stone ledge (stays rock-steady in world space!) */
     if (withStonePad) {
       const isLedge = withStonePad === 'ledge';
       const isWaterRock = withStonePad === 'water';
@@ -3119,7 +4379,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
           uHasMap: { value: rockMap ? 1.0 : 0.0 }, uMap: { value: rockMap || brushTex },
           uHasNormalMap: { value: rockNrm ? 1.0 : 0.0 }, uNormalMap: { value: rockNrm || brushTex },
           uAlphaCutout: { value: 0.0 }, uIsFoliage: { value: 0.0 },
-          uIsLantern: { value: 0.0 }, uRoughness: { value: 0.90 }, uIsFigure: { value: 0.0 }
+          uIsLantern: { value: 0.0 }, uIsWindow: { value: 0.0 }, uRoughness: { value: 0.90 }, uIsFigure: { value: 0.0 }
         },
         side: THREE.DoubleSide
       });
@@ -3128,29 +4388,51 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       group.add(padMesh);
     }
 
-    /* Soft ink contact shadow disc tightly hugging boot soles */
-    const shdMat = new THREE.MeshBasicMaterial({
-      map: softParticleTex, color: 0x16221e, transparent: true, opacity: 0.45, depthWrite: false
+    /* Dual-layer soft ink contact shadow tightly grounding both boots onto the deck/stone */
+    const shdMatOuter = new THREE.MeshBasicMaterial({
+      map: softParticleTex, color: 0x16221e, transparent: true, opacity: 0.36, depthWrite: false
     });
-    const shd = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.76, w * 0.46), shdMat);
-    shd.rotation.x = -Math.PI / 2;
-    shd.position.y = 0.004;
-    group.add(shd);
+    const shdOuter = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.92, w * 0.56), shdMatOuter);
+    shdOuter.rotation.x = -Math.PI / 2;
+    shdOuter.position.y = 0.004;
+    const shdMatCore = new THREE.MeshBasicMaterial({
+      map: softParticleTex, color: 0x101a17, transparent: true, opacity: 0.52, depthWrite: false
+    });
+    const shdCore = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.56, w * 0.30), shdMatCore);
+    shdCore.rotation.x = -Math.PI / 2;
+    shdCore.position.y = 0.006;
+    group.add(shdOuter, shdCore);
 
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0xd9b36c, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false
     });
-    const greetRing = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.19, 32), ringMat);
+    const greetRing = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.20, 32), ringMat);
     greetRing.rotation.x = -Math.PI / 2;
-    greetRing.position.y = 0.015;
+    greetRing.position.y = 0.012;
     group.add(greetRing);
-    return { group, card, mat, greetRing, ringMat };
+    return { group, cardPivot, card, mat, figAnimUniform, greetRing, ringMat };
   }
 
   function triggerFigureGreet(slot, fIdx) {
     const fg = Number.isInteger(fIdx) ? slot.figures[fIdx] : null;
     if (!fg) return;
     fg.greetTimer = fg.greetDur || 2.4;
+    /* H2: Gently turn walking viewer toward the speaking scholar (shortest-angle wrapped in stepCamera!) */
+    if (mode === 'walk') {
+      const dx = fg.obj.position.x - walk.x;
+      const dz = fg.obj.position.z - walk.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 0.25 && dist < 4.8) {
+        const targetYaw = Math.atan2(dx, dz);
+        let dY = targetYaw - walk.curYaw;
+        while (dY > Math.PI) dY -= Math.PI * 2;
+        while (dY < -Math.PI) dY += Math.PI * 2;
+        walk.yaw = walk.curYaw + dY;
+        const targetY = fg.obj.position.y + (fg.baseScale || 0.60) * 0.72;
+        walk.pitch = clamp(Math.atan2(targetY - (walk.y + WALK_EYE_H), dist), -0.32, 0.28);
+        figFocusTimer = 2.6;
+      }
+    }
     callbacks.onEnvInteract?.('figure', {
       figureIndex: fIdx,
       label: fg.label || '画中高士',
@@ -3166,7 +4448,11 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         if (!manifest || typeof manifest !== 'object') return;
         const resolveUrl = (k) => manifest[k] ? `${slot.cfg.hybridDir}/figures/${manifest[k]}` : null;
 
-        /* 1. Spawn configured 2.5D Song Gongbi scholar cutouts directly (zero hidden GLB bloat, millimeter deck/ground lock!) */
+        /* 1. Spawn configured 2.5D Song Gongbi scholar cutouts directly (with R3 serene bridge stroll on 2 scholars!) */
+        const STROLL_CFG = {
+          '桥上携杖高士': { xMin: -8.35, xMax: -7.05, z: -14.94, speed: 0.14 },
+          '桥东展卷雅士': { xMin: -3.95, xMax: -2.65, z: -15.10, speed: 0.13 }
+        };
         const figConfigs = slot.cfg.gongbiFigures || [];
         figConfigs.forEach((fc) => {
           const holder = new THREE.Group();
@@ -3198,6 +4484,8 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
             isSprite: false,
             baseRotY: 0,
             baseY: py,
+            baseScale: fc.scale || 0.60,
+            stroll: STROLL_CFG[fc.label] ? { ...STROLL_CFG[fc.label], dir: 1, pause: 1.5 + fIdx * 0.8 } : null,
             phase: fIdx * 1.9 + px * 0.35,
             greetTimer: 0,
             greetDur: 2.4,
@@ -3208,7 +4496,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
           const url = fg.spriteKey ? resolveUrl(fg.spriteKey) : null;
           if (!url) return;
           loadGongbiFigureSprite(url).then(({ tex, aspect }) => {
-            const { group, card, mat, greetRing, ringMat } = buildGongbiFigureMesh(
+            const { group, cardPivot, card, mat, figAnimUniform, greetRing, ringMat } = buildGongbiFigureMesh(
               tex, aspect, 1.00, fg.flipX, fg.stonePad, slot.rockCunfaTex, slot.rockCunfaNrm
             );
             card.userData.interactKind = 'figure';
@@ -3217,6 +4505,8 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
             card.userData.isFigure = true;
             slot.pickMeshes.push(card);
             fg.obj.add(group);
+            fg.cardPivot = cardPivot;
+            fg.figAnim = figAnimUniform;
             fg.isSprite = true;
             fg.cardMat = mat;
             fg.greetRing = greetRing;
@@ -3233,7 +4523,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
             if (slot.tourBoat.oarPivot) {
               slot.tourBoat.oarPivot.traverse((o) => { if (o.isMesh) o.visible = false; });
             }
-            const { group, card } = buildGongbiFigureMesh(tex, aspect, 0.66, false, false);
+            const { group, card } = buildGongbiFigureMesh(tex, aspect, 1.04, false, false);
             group.position.set(0, 0.015, -0.14);
             card.userData.interactKind = 'boat';
             card.userData.boatIndex = 0;
@@ -3242,6 +4532,14 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
             slot.pickMeshes.push(card);
             bmPivot.add(group);
             slot.tourBoat.boatmanSprite = group;
+            /* E3: Also mount proportional Song Gongbi boatmen onto background cruising/moored vessels! */
+            slot.boats.forEach((b) => {
+              if (b.isTourBoat || b.bgBoatman || !b.obj) return;
+              const bgBm = buildGongbiFigureMesh(tex, aspect, 0.34, false, false);
+              bgBm.group.position.set(0, Math.max(0.14, (b.deckY || 0.24) * 0.72), -Math.min(0.45, (b.halfLen || 0.9) * 0.42));
+              b.obj.add(bgBm.group);
+              b.bgBoatman = bgBm.group;
+            });
           }).catch(() => {});
         }
       })
@@ -3250,7 +4548,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
 
   function ensureThemeLoaded(themeId) {
     const slot = themeSlots[themeId];
-    if (!slot || slot.loaded || slot.loading) return;
+    if (!slot) return;
+    if (slot.loaded) {
+      callbacks.onLoadProgress?.({ theme: themeId, done: 1, total: 1, ratio: 1, ready: true });
+      return;
+    }
+    if (slot.loading) return;
     slot.loading = true;
     const allUrls = [
       slot.cfg.terrainModel,
@@ -3258,9 +4561,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       ...(slot.tourBoat?.modelUrl ? [slot.tourBoat.modelUrl] : []),
       ...(slot.cfg.heroModels || [])
     ];
-    let remaining = allUrls.length + 1;
+    const total = allUrls.length + 1;
+    let remaining = total;
+    callbacks.onLoadProgress?.({ theme: themeId, done: 0, total, ratio: 0.06, ready: false });
     const finishOne = () => {
       remaining--;
+      const done = total - remaining;
       if (remaining <= 0) {
         gradeTerrainTerraces(slot);
         snapGroundedProps(slot);
@@ -3268,11 +4574,14 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         slot.loaded = true;
         slot.loading = false;
         slot.terrainCanvas = null;
+        callbacks.onLoadProgress?.({ theme: themeId, done: total, total, ratio: 1, ready: true });
+      } else {
+        callbacks.onLoadProgress?.({ theme: themeId, done, total, ratio: done / total, ready: false });
       }
     };
 
     /* 0. Load terrain_meta.json height grid for exact millimeter prop grounding & real-time water shoreline depth! */
-    fetch(`${slot.cfg.hybridDir}/terrain_meta.json`)
+    fetch(`${slot.cfg.hybridDir}/${slot.cfg.terrainMetaFile ?? 'terrain_meta.json'}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((meta) => {
         if (meta) {
@@ -3384,6 +4693,29 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
   }
 
   /* ================= STATE & CAMERA CONTROLLER ================= */
+  let cinemaTimer = 0;
+  let cinemaLastShot = -1;
+  let comfortMode = false;
+  let manualTimeOfDay = null;
+  let thunderTimer = 14.0;
+  let lightningAmt = 0.0;
+  let fpsCount = 0;
+  let fpsAccum = 0;
+  let curFps = 60;
+  const CINEMA_SHOTS = [
+    { e0: [-15.5, 5.2, 6.5],   e1: [-3.5, 4.4, 3.2],   t0: [-5.5, 1.4, -15.0], t1: [-5.5, 1.6, -15.0], fov: 42,
+      title: '长桥卧波 · 宋代界画', sub: '十字重檐桥亭横跨碧波，两侧敞露木栈可游可望。', voiceKey: 'boat_stop_1' },
+    { e0: [-9.2, 1.45, -15.6], e1: [-10.8, 1.25, -16.8], t0: [-10.6, 0.25, -17.6], t1: [-10.2, 0.25, -18.2], fov: 44,
+      title: '柳汀锦鲤 · 水村清韵', sub: '垂柳拂水，锦鲤穿行荷底，静候一叶画舫解缆。', voiceKey: 'fig_cove_1' },
+    { e0: [-19.5, 4.8, -11.5], e1: [-23.2, 4.2, -16.2], t0: [-28.8, 3.4, -23.2], t1: [-28.8, 3.6, -23.2], fov: 44,
+      title: '西峡飞瀑 · 云气断山', sub: '悬崖双峰垂白练，幽谷松风起寒烟。', voiceKey: 'boat_stop_4' },
+    { e0: [-13.5, 3.6, -34.0], e1: [-5.2, 3.2, -31.0], t0: [-7.5, 1.8, -46.8], t1: [-7.5, 2.2, -46.8], fov: 45,
+      title: '烟波卧岛 · 平远冲融', sub: '四面浩渺江水顺绢留白，孤岛松亭舒展平远气度。', voiceKey: 'boat_stop_3' },
+    { e0: [5.5, 3.6, -13.5],   e1: [8.4, 4.2, -15.8],  t0: [10.65, 2.4, -20.0], t1: [11.2, 2.8, -20.0], fov: 44,
+      title: '深谷山庄 · 人间烟火', sub: '青峰环抱黛瓦庄院，藏于深远山坳的可居桃源。', voiceKey: 'boat_stop_2' },
+    { e0: [6.0, 9.8, 6.0],     e1: [14.0, 11.2, -4.0], t0: [30.0, 9.2, -46.0], t1: [34.5, 10.6, -48.5], fov: 42,
+      title: '青绿主峰 · 高远清明', sub: '三矾九染敷就石青石绿，千载之下犹见大宋青绿风骨。', voiceKey: 'sy_gaoyuan' }
+  ];
   let currentTheme = 0;
   let active = false;
   let rafId = 0;
@@ -3397,6 +4729,49 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
 
   let atmo = { mood: 'day', weather: 'clear', mist: 1.0 };
   const envState = { flowSpeed: 1.0, windStrength: 1.0, lanternOverride: null };
+  let dayCycleOn = false;
+  let dayCycleT = 0.25; /* 0.0=dawn, 0.25=day, 0.50=dusk, 0.75=night */
+  let dayCycleLastMood = 'day';
+  let lookSens = 1.0;
+  let figFocusTimer = 0;
+
+  const QIANLI_TREASURES = [
+    {
+      id: 'tr_bridge', name: '十字重檐桥亭', tag: '宋代界画木构',
+      u: 0.405, v: 0.79, patch: 0.24, xyz: [-5.50, 1.55, -15.00],
+      eye: [-8.2, 2.2, -10.8], target: [-5.50, 1.15, -15.00],
+      technique: '敞露木栈 · 十字歇山重檐 · 斗拱飞檐',
+      text: '王希孟以极细界笔勾出跨江木构长桥：两侧无棚栈道架木桩涉水，唯中央架起十字重檐桥亭。拉近原画可见梁柱、栏杆与桥面行人的毫厘笔法。'
+    },
+    {
+      id: 'tr_mineral', name: '三矾九染青绿壁', tag: '矿彩重青绿',
+      u: 0.785, v: 0.23, patch: 0.26, xyz: [31.5, 9.8, -46.5],
+      eye: [16.5, 7.6, -28.0], target: [31.5, 9.5, -46.5],
+      technique: '赭石打底 · 石绿敷腰 · 石青罩巅 · 小斧劈皴',
+      text: '先以淡墨披麻与小斧劈皴立出山骨，再施胶矾固色，逐层薄染赭石、石绿与头青。历经九百余年，石青石绿矿彩依然晶莹厚重。'
+    },
+    {
+      id: 'tr_manor', name: '深谷黛瓦山庄', tag: '可居人间尺度',
+      u: 0.654, v: 0.655, patch: 0.22, xyz: [10.65, 2.75, -20.00],
+      eye: [6.8, 3.6, -14.8], target: [10.65, 2.35, -20.00],
+      technique: '院落轴线 · 竹篱敞廊 · 山亭呼应',
+      text: '藏于东岸青峰环抱的山坳之中，门屋、二层主楼、东厢敞廊与侧坡小亭错落有致。以极小的人居建筑尺度，反衬出背后群峰的雄阔崇高。'
+    },
+    {
+      id: 'tr_waterfall', name: '西峡双峰飞瀑', tag: '云气断山之法',
+      u: 0.142, v: 0.50, patch: 0.28, xyz: [-28.8, 3.9, -23.2],
+      eye: [-22.8, 3.8, -14.5], target: [-28.8, 3.6, -23.2],
+      technique: '留绢写瀑 · 悬崖叠嶂 · 山腰烟岚',
+      text: '在浓重石青石绿岩壁之间顺绢留出一道灵动白练，配以横贯山腰的淡墨云带，令左右峰峦顿生虚实相生、万仞幽深的空间层次。'
+    },
+    {
+      id: 'tr_island', name: '烟波卧岛亭舍', tag: '平远留白气度',
+      u: 0.436, v: 0.43, patch: 0.26, xyz: [-7.52, 2.35, -46.79],
+      eye: [-11.5, 3.4, -36.0], target: [-7.52, 2.1, -46.79],
+      technique: '阔水留白 · 苍松茅舍 · 岸亭远眺',
+      text: '四面浩渺江水不着一墨，唯以古绢暖色托出青绿孤岛。岛上松荫茅舍与临水小亭相映，构成全卷从近桥向远山过渡的关键“平远”枢纽。'
+    }
+  ];
   let rainRippleTimer = 0;
   let waterfallRippleTimer = 0;
   let lastHoverCheck = 0;
@@ -3407,7 +4782,11 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
   /* ================= DEDICATED TOUR BOAT CRUISE CONTROLLER (专属画舫定线巡游) ================= */
   const boatCtrl = {
     running: true,
+    freeHelm: false,
+    helmVel: 0,
+    helmTurn: 0,
     speedMul: 1.0,
+    camMode: 'first',
     lookYaw: 0,
     lookPitch: 0.06,
     curLookYaw: 0,
@@ -3429,16 +4808,17 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     const tb = slot.tourBoat;
     if (!tb || !tb.curve) return;
     const tNow = shared.uTime.value;
+    const baseY = slot.cfg.id === 0 ? 0.005 : -0.02;
 
     /* Moored calmly alongside the shore ferry pier awaiting boarding! */
     if (!isBoarded && tb.moored) {
       const p = tb.dockPos || tb.curve.getPointAt(0);
       tb.heading = tb.dockHeading;
       tb.speedWorld = lerp(tb.speedWorld, 0, Math.min(1, dt * 5.0));
-      const heave = Math.sin(tNow * (1.28 + 0.16 * envState.flowSpeed)) * (0.016 + 0.008 * envState.windStrength);
-      const roll = Math.sin(tNow * 0.96) * (0.015 + 0.008 * envState.windStrength);
-      const pitch = Math.cos(tNow * 1.08) * 0.010;
-      tb.obj.position.set(p.x, -0.02 + heave, p.z);
+      const heave = Math.sin(tNow * (1.28 + 0.16 * envState.flowSpeed)) * (0.011 + 0.005 * clamp(envState.windStrength, 0.4, 1.8));
+      const roll = Math.sin(tNow * 0.96) * (0.012 + 0.006 * clamp(envState.windStrength, 0.4, 1.8));
+      const pitch = Math.cos(tNow * 1.08) * 0.008;
+      tb.obj.position.set(p.x, baseY + heave, p.z);
       tb.obj.rotation.set(pitch, tb.heading, roll);
 
       if (tb.oarPivot) {
@@ -3459,6 +4839,75 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       return;
     }
 
+    /* H1: Free-Helm manual sailing inside the open inner lake (with smooth shore & bridge collision buffer!) */
+    if (isBoarded && boatCtrl.freeHelm) {
+      let thr = 0, steer = 0;
+      if (keys.has('KeyW') || keys.has('ArrowUp')) thr += 1;
+      if (keys.has('KeyS') || keys.has('ArrowDown')) thr -= 0.55;
+      if (keys.has('KeyA') || keys.has('ArrowLeft')) steer += 1;
+      if (keys.has('KeyD') || keys.has('ArrowRight')) steer -= 1;
+      const targetSpd = thr * (2.65 * (0.75 + 0.25 * envState.flowSpeed));
+      boatCtrl.helmVel = lerp(boatCtrl.helmVel, targetSpd, Math.min(1, dt * (thr ? 2.4 : 1.8)));
+      boatCtrl.helmTurn = lerp(boatCtrl.helmTurn, steer * 0.92, Math.min(1, dt * 4.5));
+      tb.heading += boatCtrl.helmTurn * dt * (0.55 + 0.45 * Math.min(1, Math.abs(boatCtrl.helmVel) / 1.5));
+
+      const fwdX = Math.sin(tb.heading), fwdZ = Math.cos(tb.heading);
+      const curX = tb.obj.position.x, curZ = tb.obj.position.z;
+      const nx = clamp(curX + fwdX * boatCtrl.helmVel * dt, -30.5, 16.0);
+      const nz = clamp(curZ + fwdZ * boatCtrl.helmVel * dt, -43.5, -17.6);
+      const canFloat = (tx, tz) => {
+        if (slot.cfg.id === 0 && tz > -17.55) return false; /* Stay cleanly north of SongBridge! */
+        const hC = sampleRealTerrainH(slot, tx, tz, 0.65);
+        if (hC >= -0.26) return false;
+        /* L1: Soft clearance buffer against all background moored & cruising boats */
+        for (const b of slot.boats) {
+          if (b.isTourBoat || !b.obj) continue;
+          if (Math.hypot(tx - b.obj.position.x, tz - b.obj.position.z) < 1.55) return false;
+        }
+        return true;
+      };
+      let fx = curX, fz = curZ;
+      if (canFloat(nx, nz)) { fx = nx; fz = nz; }
+      else if (canFloat(nx, curZ)) { fx = nx; boatCtrl.helmVel *= 0.6; }
+      else if (canFloat(curX, nz)) { fz = nz; boatCtrl.helmVel *= 0.6; }
+      else { boatCtrl.helmVel *= -0.25; }
+
+      tb.speedWorld = Math.abs(boatCtrl.helmVel);
+      const heave = Math.sin(tNow * (1.42 + 0.22 * envState.flowSpeed)) * (0.015 + 0.007 * clamp(envState.windStrength, 0.4, 1.8));
+      const roll = Math.sin(tNow * 1.05) * (0.015 + 0.008 * envState.windStrength) - clamp(boatCtrl.helmTurn * 0.08, -0.07, 0.07);
+      const pitch = Math.cos(tNow * 1.18) * 0.010 - clamp(tb.speedWorld * 0.008, 0, 0.028);
+      tb.obj.position.set(fx, baseY + heave, fz);
+      tb.obj.rotation.set(pitch, tb.heading, roll);
+
+      if (tb.speedWorld > 0.25) {
+        const prevStroke = Math.floor(tb.oarPhase / Math.PI);
+        tb.oarPhase += dt * (2.4 + tb.speedWorld * 0.72);
+        if (tb.oarPivot) {
+          tb.oarPivot.rotation.y = Math.sin(tb.oarPhase) * 0.28;
+          tb.oarPivot.rotation.x = Math.cos(tb.oarPhase) * 0.10;
+        }
+        if (tb.boatman) {
+          tb.boatman.rotation.y = Math.sin(tb.oarPhase) * 0.18;
+          tb.boatman.rotation.x = Math.cos(tb.oarPhase) * 0.08;
+        }
+        if (Math.floor(tb.oarPhase / Math.PI) !== prevStroke) {
+          const rX = -fwdZ, rZ = fwdX;
+          const ox = fx + rX * 0.32 - fwdX * (1.25 * tb.scale);
+          const oz = fz + rZ * 0.32 - fwdZ * (1.25 * tb.scale);
+          spawnRipple(ox, oz, 0.72);
+          emitBurst(new THREE.Vector3(ox, 0.04, oz), 'splash', 6);
+          callbacks.onBoatEvent?.('stroke', {});
+        }
+      }
+      waterUniforms.uBoatWake.value.set(fx, fz, tb.heading, tb.speedWorld * 1.15);
+      tb.wakeTimer -= dt;
+      if (tb.speedWorld > 0.35 && tb.wakeTimer <= 0) {
+        tb.wakeTimer = clamp(0.60 / Math.max(0.5, tb.speedWorld), 0.24, 0.65);
+        spawnRipple(fx - fwdX * (1.5 * tb.scale), fz - fwdZ * (1.5 * tb.scale), clamp(tb.speedWorld * 0.28, 0.28, 0.72));
+      }
+      return;
+    }
+
     const { idx: stopIdx, stop } = getTourStopForT(tb, tb.t);
     const stopSlow = stop?.slow ?? 1.0;
     const cruising = isBoarded ? boatCtrl.running : true;
@@ -3473,8 +4922,10 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     const glideFactor = cruising
       ? (0.18 + 0.82 * smoothstep(tb.launchEase))
       : (0.88 * smoothstep(tb.launchEase));
+    const prevT = tb.t;
     if (glideFactor > 0.002) {
       tb.t = (tb.t + dt * tb.baseSpeed * effMul * stopSlow * flowFactor * glideFactor) % 1.0;
+      if (tb.t < prevT - 0.5) tb.loopCount = (tb.loopCount || 0) + 1;
     }
     const p = tb.curve.getPointAt(tb.t);
     const tan = tb.curve.getTangentAt(tb.t);
@@ -3487,11 +4938,10 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     const moved = Math.hypot(p.x - prevPos.x, p.z - prevPos.z);
     tb.speedWorld = dt > 0.0005 ? lerp(tb.speedWorld, moved / dt, Math.min(1, dt * 6.0)) : 0;
 
-    const heave = Math.sin(tNow * (1.42 + 0.22 * envState.flowSpeed)) * (0.022 + 0.010 * envState.windStrength);
-    const roll = Math.sin(tNow * 1.05) * (0.020 + 0.012 * envState.windStrength) - clamp(dH * 0.45, -0.075, 0.075);
-    const pitch = Math.cos(tNow * 1.18) * 0.014 - clamp(tb.speedWorld * 0.008, 0, 0.03);
-
-    tb.obj.position.set(p.x, -0.02 + heave, p.z);
+    const heave = Math.sin(tNow * (1.42 + 0.22 * envState.flowSpeed)) * (0.016 + 0.007 * clamp(envState.windStrength, 0.4, 1.8));
+    const roll = Math.sin(tNow * 1.05) * (0.016 + 0.009 * clamp(envState.windStrength, 0.4, 1.8)) - clamp(dH * 0.45, -0.075, 0.075);
+    const pitch = Math.cos(tNow * 1.18) * 0.011 - clamp(tb.speedWorld * 0.008, 0, 0.026);
+    tb.obj.position.set(p.x, baseY + heave, p.z);
     tb.obj.rotation.set(pitch, tb.heading, roll);
 
     /* Rhythmic automated sculling oar & boatman sway */
@@ -3534,12 +4984,23 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     if (isBoarded) {
       if (stopIdx !== tb.lastStopIdx && stop) {
         tb.lastStopIdx = stopIdx;
-        callbacks.onBoatEvent?.('stop', { boatName: tb.name, stopName: stop.name, poem: stop.poem, note: stop.note });
+        const isRepeatLoop0 = stopIdx === 0 && (tb.loopCount || 0) > 0;
+        callbacks.onBoatEvent?.('stop', {
+          boatName: tb.name,
+          stopIdx,
+          stopCount: tb.stops.length,
+          stopName: isRepeatLoop0 ? '再游清波' : stop.name,
+          poem: isRepeatLoop0 ? '画舫过柳汀\n清波续壮游' : stop.poem,
+          note: isRepeatLoop0
+            ? '画舫过桥北柳汀而不泊，顺清波开启新一轮内江环游；若欲登岸漫步长桥，按 E 即可归泊。'
+            : stop.note,
+          silentVoice: isRepeatLoop0
+        });
       }
       boatCtrl.progressEmitAccum += dt;
       if (boatCtrl.progressEmitAccum > 0.12) {
         boatCtrl.progressEmitAccum = 0;
-        callbacks.onBoatEvent?.('progress', { progress: tb.t });
+        callbacks.onBoatEvent?.('progress', { progress: tb.t, stopIdx, stopCount: tb.stops.length });
       }
     }
   }
@@ -3556,6 +5017,9 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     boatCtrl.returnToWalk = (mode === 'walk');
     walk.pointerLocked = false;
     boatCtrl.running = true;
+    boatCtrl.freeHelm = false;
+    boatCtrl.helmVel = 0;
+    boatCtrl.helmTurn = 0;
     boatCtrl.speedMul = 1.0;
     boatCtrl.lookYaw = 0;
     boatCtrl.lookPitch = 0.07;
@@ -3566,6 +5030,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       tb.moored = false;
       tb.t = 0.0;
       tb.launchEase = 0.0;
+      tb.loopCount = 0;
     }
 
     mode = 'boat';
@@ -3685,6 +5150,32 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       callbacks.onEnvInteract?.('crane', { label: '凌空仙鹤' });
       return true;
     }
+    if (kind === 'koi') {
+      spawnRipple(h.point.x, h.point.z, 0.95);
+      emitBurst(h.point, 'splash', 10);
+      callbacks.onEnvInteract?.('water', { label: '惊鲤生漪', point: [h.point.x, h.point.y, h.point.z] });
+      return true;
+    }
+    if (kind === 'egret') {
+      const ei = h.object.userData.egretIndex ?? 0;
+      const eg = slot.egrets?.birds?.[ei];
+      if (eg && eg.state === 'idle') {
+        eg.state = 'fly';
+        eg.flyT = 0;
+        eg.prevYaw = eg.homeYaw;
+        eg.curY = eg.baseY ?? -0.03;
+        eg.prevY = eg.curY;
+        eg.bank = 0;
+        eg.pitch = -0.22;
+        spawnRipple(eg.homeX, eg.homeZ, 0.55);
+      }
+      callbacks.onEnvInteract?.('egret_flush', { label: '涉水白鹭', point: [h.point.x, h.point.y, h.point.z] });
+      return true;
+    }
+    if (kind === 'gull') {
+      callbacks.onEnvInteract?.('gull', { label: '掠水江鸥', point: [h.point.x, h.point.y, h.point.z] });
+      return true;
+    }
     return false;
   }
   let curMoodColors = {
@@ -3725,6 +5216,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    resizePostRTs(w, h);
   }
   window.addEventListener('resize', resize);
 
@@ -3742,6 +5234,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
   function applyThemeImmediate(themeId) {
     currentTheme = clamp(themeId | 0, 0, THEME_CONFIGS.length - 1);
     themeSlots.forEach((slot, idx) => { slot.root.visible = idx === currentTheme; });
+    craneFleet.birds.forEach((b) => { b.curY = undefined; b.prevY = undefined; });
     const cfg = THEME_CONFIGS[currentTheme];
     shared.uThemeId.value = currentTheme;
     shared.uInkColor.value.copy(cfg.inkColor);
@@ -3762,12 +5255,10 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       waterUniforms.uHasHeightMap.value = 0.0;
     }
     waterUniforms.uBoatWake.value.w = 0;
+    for (let i = 0; i < bgBoatUniformArr.length; i++) bgBoatUniformArr[i].set(0, 0, 0, 0);
     hoverPrompt = null;
     envState.lanternOverride = null;
     ensureThemeLoaded(currentTheme);
-    setTimeout(() => {
-      THEME_CONFIGS.forEach((_, idx) => { if (idx !== currentTheme) ensureThemeLoaded(idx); });
-    }, 900);
   }
 
   function snapAtmosphereImmediate() {
@@ -3786,8 +5277,27 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     curMoodColors.mist = atmo.mist ?? 1.0;
   }
 
-  function worldToUV(x, z) {
-    const b = THEME_CONFIGS[currentTheme].uvBounds;
+  function worldToUV(x, z, y = null) {
+    const cfg = THEME_CONFIGS[currentTheme];
+    if (currentTheme === 0 && cfg.proj) {
+      const pr = cfg.proj;
+      const eRef = pr.eRef;
+      let px = x, py = Number.isFinite(y) ? y : 2.2, pz = z;
+      /* When viewing from in front of the scroll (z > 6), smoothly anchor marker toward focus target */
+      if (pz > 6.0 && Number.isFinite(y)) {
+        const blend = smoothstep((pz - 6.0) / 12.0);
+        px = lerp(px, camTarget.x, blend);
+        py = lerp(py, camTarget.y, blend);
+        pz = lerp(pz, camTarget.z, blend);
+      }
+      const sRef = (eRef[2] - pr.zRef) / Math.max(2.5, eRef[2] - pz);
+      const pRefX = eRef[0] + (px - eRef[0]) * sRef;
+      const pRefY = eRef[1] + (py - eRef[1]) * sRef;
+      const u = pRefX / pr.wRef + 0.5;
+      const vGl = (pRefY - pr.yBase) / pr.hRef;
+      return [clamp(u, 0.03, 0.97), clamp(1.0 - vGl, 0.05, 0.95)];
+    }
+    const b = cfg.uvBounds;
     return [clamp((x - b.minX) / (b.maxX - b.minX), 0.03, 0.97), clamp((z - b.minZ) / (b.maxZ - b.minZ), 0.05, 0.95)];
   }
 
@@ -3797,18 +5307,75 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     const c = document.createElement('canvas');
     c.width = 320; c.height = 260;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = themeId === 1 ? '#e4decb' : themeId === 2 ? '#c5baa0' : '#d8cfa9';
-    ctx.fillRect(0, 0, 320, 260);
-    ctx.fillStyle = themeId === 1 ? 'rgba(245,240,228,0.68)' : 'rgba(110,145,130,0.34)';
-    ctx.beginPath(); ctx.ellipse(158, 175, 130, 62, -0.1, 0, Math.PI * 2); ctx.fill();
-    const sites = (typeof FIELD_GUIDES !== 'undefined' && FIELD_GUIDES[themeId]?.sites) || [];
-    const xy = (x, z) => [((x + 41) / 82) * 320, ((z + 46) / 76) * 260];
-    for (const s of sites) {
-      const [px, py] = xy(s.xyz[0], s.xyz[2]);
-      const rings = Math.max(2, Math.min(5, Math.round((s.relative || 2) * 0.4)));
-      for (let r = rings; r >= 1; r--) {
-        ctx.strokeStyle = themeId === 0 ? 'rgba(38,94,83,0.36)' : 'rgba(62,56,46,0.34)';
-        ctx.lineWidth = 1.1; ctx.beginPath(); ctx.ellipse(px, py, r * 10, r * 7, 0.25, 0, Math.PI * 2); ctx.stroke();
+    const xy = (x, z) => [((x + 41) / 82) * 320, ((z + 60) / 84) * 260];
+
+    if (themeId === 0 && slot.terrainMeta && slot.terrainMeta.heights) {
+      const img = ctx.createImageData(320, 260);
+      const d = img.data;
+      for (let py = 0; py < 260; py++) {
+        const wz = (py / 260) * 84 - 60;
+        for (let px = 0; px < 320; px++) {
+          const wx = (px / 320) * 82 - 41;
+          const h = sampleTerrainH(slot, wx, wz);
+          const idx = (py * 320 + px) * 4;
+          let r, g, b;
+          if (h <= 0.04) {
+            const shallow = clamp((h + 0.85) / 0.89, 0, 1);
+            r = lerp(170, 198, shallow);
+            g = lerp(186, 200, shallow);
+            b = lerp(164, 166, shallow);
+          } else {
+            const tM = clamp(h / 11.5, 0, 1);
+            if (tM < 0.30) {
+              const k = tM / 0.30;
+              r = lerp(196, 118, k); g = lerp(180, 152, k); b = lerp(130, 114, k);
+            } else if (tM < 0.68) {
+              const k = (tM - 0.30) / 0.38;
+              r = lerp(118, 54, k); g = lerp(152, 112, k); b = lerp(114, 112, k);
+            } else {
+              const k = (tM - 0.68) / 0.32;
+              r = lerp(54, 42, k); g = lerp(112, 82, k); b = lerp(112, 128, k);
+            }
+            const contour = Math.abs(((h * 0.72) % 1 + 1) % 1 - 0.5);
+            if (contour < 0.055) { r *= 0.82; g *= 0.84; b *= 0.82; }
+          }
+          d[idx] = r | 0; d[idx + 1] = g | 0; d[idx + 2] = b | 0; d[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      /* Draw bridge & tour boat inner-bay route subtly on terrain map */
+      ctx.save();
+      ctx.strokeStyle = 'rgba(138, 62, 42, 0.75)';
+      ctx.lineWidth = 2.4;
+      const [bx0, by0] = xy(-10.5, -15.0), [bx1, by1] = xy(-0.5, -15.0);
+      ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(bx1, by1); ctx.stroke();
+      const tbPts = THEME_CONFIGS[0].tourBoat?.points;
+      if (tbPts && tbPts.length > 2) {
+        ctx.strokeStyle = 'rgba(246, 238, 212, 0.78)';
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        tbPts.forEach(([tx, tz], i) => {
+          const [ux, uy] = xy(tx, tz);
+          if (i === 0) ctx.moveTo(ux, uy); else ctx.lineTo(ux, uy);
+        });
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      ctx.fillStyle = themeId === 1 ? '#e4decb' : themeId === 2 ? '#c5baa0' : '#d8cfa9';
+      ctx.fillRect(0, 0, 320, 260);
+      ctx.fillStyle = themeId === 1 ? 'rgba(245,240,228,0.68)' : 'rgba(110,145,130,0.34)';
+      ctx.beginPath(); ctx.ellipse(158, 175, 130, 62, -0.1, 0, Math.PI * 2); ctx.fill();
+      const sites = (typeof FIELD_GUIDES !== 'undefined' && FIELD_GUIDES[themeId]?.sites) || [];
+      for (const s of sites) {
+        const [px, py] = xy(s.xyz[0], s.xyz[2]);
+        const rings = Math.max(2, Math.min(5, Math.round((s.relative || 2) * 0.4)));
+        for (let r = rings; r >= 1; r--) {
+          ctx.strokeStyle = themeId === 0 ? 'rgba(38,94,83,0.36)' : 'rgba(62,56,46,0.34)';
+          ctx.lineWidth = 1.1; ctx.beginPath(); ctx.ellipse(px, py, r * 10, r * 7, 0.25, 0, Math.PI * 2); ctx.stroke();
+        }
       }
     }
     const rt = THEME_CONFIGS[themeId].route;
@@ -3831,8 +5398,9 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
 
   /* ================= ORGANIC FIRST-PERSON WALKING & JUMPING ENGINE (身临其境 · 自然漫步) ================= */
   const walkRay = new THREE.Raycaster();
+  const walkRayOrigin = new THREE.Vector3();
   const walkDown = new THREE.Vector3(0, -1, 0);
-  const WALK_EYE_H = 0.56;      /* Matches Northern Song scholar height inside the covered gallery bridge! */
+  const WALK_EYE_H = 0.60;      /* Eye-level Northern Song scholar height inside the covered gallery bridge! */
   const WALK_GRAVITY = -14.8;
   const WALK_JUMP_V1 = 5.4;     /* Grounded, weighty natural leap */
   const WALK_JUMP_V2 = 6.0;     /* Poetic Chinese double-jump (轻功跃峰) */
@@ -3854,8 +5422,47 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     breathPhase: 0,
     stepFired: false,
     surface: 'bridge',
-    pointerLocked: false
+    pointerLocked: false,
+    cachedFloor: null,
+    seated: false,
+    seatName: '',
+    seatBlend: 0
   };
+  const QIANLI_SEATS = [
+    { name: '重檐桥亭北栏', x: -5.50, y: 0.72, z: -15.88, yaw: 3.14, pitch: -0.02, radius: 1.35 },
+    { name: '西岸临水小榭', x: -26.85, y: 0.27, z: -10.55, yaw: 1.25, pitch: -0.02, radius: 1.45 }
+  ];
+  function snapTourBoatToNearestCurveT(slot) {
+    const tb = slot?.tourBoat;
+    if (!tb || !tb.curve) return;
+    const bx = tb.obj.position.x, bz = tb.obj.position.z;
+    let bestT = tb.t, bestD = Infinity;
+    for (let i = 0; i < 96; i++) {
+      const ti = i / 96;
+      const pt = tb.curve.getPointAt(ti);
+      const d = Math.hypot(pt.x - bx, pt.z - bz);
+      if (d < bestD) { bestD = d; bestT = ti; }
+    }
+    tb.t = bestT;
+    tb.lastStopIdx = getTourStopForT(tb, tb.t).idx;
+    if (active) startCamBlend(0.65);
+  }
+  function enterSeatSpot(spotIdx) {
+    const st = currentTheme === 0 ? QIANLI_SEATS[spotIdx] : null;
+    if (!st || mode !== 'walk') return false;
+    walk.seated = true;
+    walk.seatName = st.name;
+    walk.x = st.x; walk.z = st.z; walk.y = st.y;
+    walk.vx = walk.vy = walk.vz = 0;
+    let dSY = st.yaw - walk.curYaw;
+    while (dSY > Math.PI) dSY -= Math.PI * 2;
+    while (dSY < -Math.PI) dSY += Math.PI * 2;
+    walk.yaw = walk.curYaw + dSY;
+    walk.pitch = st.pitch;
+    walk.grounded = true;
+    if (active) startCamBlend(0.55);
+    return true;
+  }
 
   function sampleWalkFloor(slot, x, z, curFeetY, useExactMesh = false) {
     let floorY = 0.08; /* Shallow river wading floor so you never sink into void! */
@@ -3886,15 +5493,20 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
           return { y: Math.max(floorY, deckY), surface: 'bridge' };
         }
       }
-      const px = x + 26.2, pz = z + 11.6;
-      if (Math.abs(px) <= 1.00 && Math.abs(pz) <= 0.70 && curFeetY <= 0.88) {
-        return { y: Math.max(floorY, 0.18), surface: 'bridge' };
+      /* Far-left riverside stilt pavilion aligned to exact WaterPavilion placement (-27.15, -10.65, scale=0.33, rotY=0.14) */
+      const pdx = x + 27.15, pdz = z + 10.65;
+      const pcR = Math.cos(-0.14), psR = Math.sin(-0.14);
+      const plx = pdx * pcR - pdz * psR;
+      const plz = pdx * psR + pdz * pcR;
+      if (Math.abs(plx) <= 1.42 && Math.abs(plz) <= 0.92 && curFeetY <= 1.05) {
+        return { y: Math.max(floorY, 0.268), surface: 'bridge' };
       }
     }
     /* Downward raycast against ALL walkable architectural decks, stone bridges & courtyard stone terraces! */
     if (slot.walkArchMeshes && slot.walkArchMeshes.length > 0) {
       const castTop = Math.max(curFeetY + 0.85, floorY + 0.85, 2.2);
-      walkRay.set(new THREE.Vector3(x, castTop, z), walkDown);
+      walkRayOrigin.set(x, castTop, z);
+      walkRay.set(walkRayOrigin, walkDown);
       walkRay.far = castTop + 2.0;
       const hits = walkRay.intersectObjects(slot.walkArchMeshes, false);
       for (const h of hits) {
@@ -3973,7 +5585,11 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     walk.landVel = 0;
     walk.pitchDip = 0;
     walk.stepFired = false;
+    walk.seated = false;
+    walk.seatName = '';
+    walk.seatBlend = 0;
     walk.surface = fl.surface;
+    walk.cachedFloor = { theme: currentTheme, x: walk.x, z: walk.z, y: fl.y, surface: fl.surface };
 
     mode = 'walk';
     activeSite = -1;
@@ -4013,6 +5629,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     canvas.setPointerCapture(e.pointerId); canvas.focus({ preventScroll: true });
     fly = null;
     if (mode === 'guide') { guideRunning = false; mode = 'free'; }
+    if (mode === 'cinema') { mode = 'free'; cinemaLastShot = -1; }
   });
 
   canvas.addEventListener('pointermove', (e) => {
@@ -4049,6 +5666,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
           hoverPrompt = { kind: 'arch', label: (h.object.userData.interactLabel || '亭桥') + ' · 映波灯火' };
         } else if (k === 'crane') {
           hoverPrompt = { kind: 'crane', label: '凌空仙鹤 · 闻声振翼' };
+        } else if (k === 'egret') {
+          hoverPrompt = { kind: 'egret', label: '涉水白鹭 · 轻惊振翅' };
+        } else if (k === 'koi') {
+          hoverPrompt = { kind: 'koi', label: '碧波游鲤 · 点水戏鱼' };
+        } else if (k === 'gull') {
+          hoverPrompt = { kind: 'gull', label: '掠水江鸥 · 闻声清鸣' };
         } else {
           hoverPrompt = null;
         }
@@ -4064,26 +5687,25 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     }
 
     if (mode === 'walk') {
-      const sens = locked ? 0.0024 : 0.0044;
+      const sens = (locked ? 0.0024 : 0.0044) * lookSens;
       walk.yaw -= dx * sens;
       walk.pitch = clamp(walk.pitch - dy * sens * 0.88, -1.15, 1.22);
     } else if (mode === 'boat') {
-      boatCtrl.lookYaw -= dx * 0.0046;
-      boatCtrl.lookPitch = clamp(boatCtrl.lookPitch - dy * 0.0038, -0.55, 1.05);
+      boatCtrl.lookYaw -= dx * 0.0046 * lookSens;
+      boatCtrl.lookPitch = clamp(boatCtrl.lookPitch - dy * 0.0038 * lookSens, -0.55, 1.05);
     } else if (mode === 'site') {
-      orbitYaw -= dx * 0.0065;
-      orbitPitch = clamp(orbitPitch + dy * 0.005, -0.25, 1.12);
-      camEye.set(
-        orbitCenter.x + Math.sin(orbitYaw) * Math.cos(orbitPitch) * orbitDist,
-        Math.max(0.7, orbitCenter.y + Math.sin(orbitPitch) * orbitDist),
-        orbitCenter.z + Math.cos(orbitYaw) * Math.cos(orbitPitch) * orbitDist
-      );
+      orbitYaw -= dx * 0.0065 * lookSens;
+      orbitPitch = clamp(orbitPitch + dy * 0.005 * lookSens, -0.25, 1.12);
+      const ox = orbitCenter.x + Math.sin(orbitYaw) * Math.cos(orbitPitch) * orbitDist;
+      const oz = orbitCenter.z + Math.cos(orbitYaw) * Math.cos(orbitPitch) * orbitDist;
+      const minSiteY = Math.max(0.75, sampleTerrainH(themeSlots[currentTheme], ox, oz) + 0.90);
+      camEye.set(ox, Math.max(minSiteY, orbitCenter.y + Math.sin(orbitPitch) * orbitDist), oz);
       camTarget.copy(orbitCenter);
     } else {
       const look = camTarget.clone().sub(camEye);
       const len = Math.max(1.0, look.length());
-      let yaw = Math.atan2(look.x, look.z) - dx * 0.0044;
-      let pitch = clamp(Math.asin(clamp(look.y / len, -0.99, 0.99)) - dy * 0.0038, -0.95, 1.05);
+      let yaw = Math.atan2(look.x, look.z) - dx * 0.0044 * lookSens;
+      let pitch = clamp(Math.asin(clamp(look.y / len, -0.99, 0.99)) - dy * 0.0038 * lookSens, -0.95, 1.05);
       camTarget.set(camEye.x + Math.sin(yaw) * Math.cos(pitch) * len, camEye.y + Math.sin(pitch) * len, camEye.z + Math.cos(yaw) * Math.cos(pitch) * len);
     }
   });
@@ -4100,22 +5722,26 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
   canvas.addEventListener('wheel', (e) => {
     if (!active) return;
     e.preventDefault(); fly = null;
+    if (mode === 'cinema') { mode = 'free'; cinemaLastShot = -1; }
     if (mode === 'walk' || mode === 'boat') {
       camFov = clamp(camFov + (e.deltaY > 0 ? 2.5 : -2.5), 38, 68);
     } else if (mode === 'site') {
       orbitDist = clamp(orbitDist * (e.deltaY > 0 ? 1.09 : 0.91), 2.8, 38.0);
-      camEye.set(
-        orbitCenter.x + Math.sin(orbitYaw) * Math.cos(orbitPitch) * orbitDist,
-        Math.max(0.7, orbitCenter.y + Math.sin(orbitPitch) * orbitDist),
-        orbitCenter.z + Math.cos(orbitYaw) * Math.cos(orbitPitch) * orbitDist
-      );
+      const ox = orbitCenter.x + Math.sin(orbitYaw) * Math.cos(orbitPitch) * orbitDist;
+      const oz = orbitCenter.z + Math.cos(orbitYaw) * Math.cos(orbitPitch) * orbitDist;
+      const minSiteY = Math.max(0.75, sampleTerrainH(themeSlots[currentTheme], ox, oz) + 0.90);
+      camEye.set(ox, Math.max(minSiteY, orbitCenter.y + Math.sin(orbitPitch) * orbitDist), oz);
     } else {
       const dir = camTarget.clone().sub(camEye).normalize();
       const step = e.deltaY > 0 ? -2.0 : 2.0;
+      const slot = themeSlots[currentTheme];
+      const prevY = camEye.y;
       camEye.addScaledVector(dir, step);
-      camEye.y = clamp(camEye.y, 0.75, 42.0);
+      const minFloorY = Math.max(0.75, sampleTerrainH(slot, camEye.x, camEye.z) + 0.85);
+      camEye.y = clamp(camEye.y, minFloorY, 42.0);
       camEye.z = clamp(camEye.z, -82.0, 44.0);
       camTarget.addScaledVector(dir, step);
+      camTarget.y += (camEye.y - (prevY + dir.y * step));
     }
   }, { passive: false });
 
@@ -4128,11 +5754,19 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     const hits = raycaster.intersectObjects([waterMesh, ...slot.pickMeshes], false);
     if (hits.length > 0) {
       const pt = hits[0].point;
+      if (mode === 'cinema') { mode = 'free'; cinemaLastShot = -1; }
       if (mode === 'boat') {
         spawnRipple(pt.x, pt.z, 1.35);
         emitBurst(pt, 'splash', 16);
       } else if (mode === 'walk') {
-        enterWalkMode([clamp(pt.x, -76, 76), Math.max(0.08, pt.y), clamp(pt.z, -88, 36)]);
+        const destX = clamp(pt.x, -76, 76), destZ = clamp(pt.z, -88, 36);
+        const flCheck = sampleWalkFloor(slot, destX, destZ, Math.max(0.2, pt.y), true);
+        if (flCheck.surface === 'water' && sampleRealTerrainH(slot, destX, destZ) < -0.35) {
+          spawnRipple(pt.x, pt.z, 1.15);
+          emitBurst(pt, 'splash', 14);
+        } else {
+          enterWalkMode([destX, Math.max(0.08, flCheck.y), destZ]);
+        }
       } else {
         const back = camEye.clone().sub(pt).setY(0).normalize();
         const destEye = [clamp(pt.x + back.x * 7.2, -62, 62), clamp(pt.y + 2.4, 1.2, 36), clamp(pt.z + back.z * 7.2, -78, 36)];
@@ -4153,6 +5787,42 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       e.preventDefault();
       if (!e.repeat) boatCtrl.running = !boatCtrl.running;
     }
+    if (mode === 'boat' && !e.repeat && /^Digit[1-6]$/.test(e.code)) {
+      const slot = themeSlots[currentTheme];
+      const tb = slot?.tourBoat;
+      const idx = Number(e.code.slice(5)) - 1;
+      if (tb?.stops?.[idx]) {
+        e.preventDefault();
+        boatCtrl.freeHelm = false;
+        boatCtrl.helmVel = 0;
+        boatCtrl.helmTurn = 0;
+        tb.t = clamp(tb.stops[idx].t + 0.002, 0, 0.999);
+        tb.lastStopIdx = -1;
+        boatCtrl.running = true;
+      }
+    }
+    if (mode === 'boat' && !e.repeat && e.code === 'KeyR') {
+      e.preventDefault();
+      boatCtrl.lookYaw = 0;
+      boatCtrl.lookPitch = boatCtrl.camMode === 'chase' ? 0.14 : 0.06;
+    }
+    if (mode === 'boat' && !e.repeat && e.code === 'KeyC') {
+      e.preventDefault();
+      boatCtrl.camMode = boatCtrl.camMode === 'first' ? 'chase' : 'first';
+      boatCtrl.lookYaw = 0;
+      boatCtrl.lookPitch = boatCtrl.camMode === 'chase' ? 0.14 : 0.06;
+      if (active) startCamBlend(0.48);
+    }
+    if (mode === 'boat' && !e.repeat && e.code === 'KeyM') {
+      e.preventDefault();
+      boatCtrl.freeHelm = !boatCtrl.freeHelm;
+      boatCtrl.helmVel = 0;
+      boatCtrl.helmTurn = 0;
+      if (!boatCtrl.freeHelm) {
+        snapTourBoatToNearestCurveT(themeSlots[currentTheme]);
+        boatCtrl.running = true;
+      }
+    }
     if (e.code === 'KeyF' && mode === 'walk' && !e.repeat) {
       if (document.pointerLockElement === canvas) {
         try { document.exitPointerLock(); } catch {}
@@ -4163,6 +5833,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     if (e.code === 'KeyE' && !e.repeat && !document.querySelector('dialog[open]')) {
       const slot = themeSlots[currentTheme];
       const tb = slot?.tourBoat;
+      if (mode === 'walk' && walk.seated) {
+        e.preventDefault();
+        walk.seated = false;
+        walk.seatName = '';
+        return;
+      }
       if (mode === 'boat') {
         e.preventDefault();
         exitBoatMode(true);
@@ -4176,6 +5852,11 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       if (activePromptAction?.kind === 'figure') {
         e.preventDefault();
         triggerFigureGreet(slot, activePromptAction.figureIndex);
+        return;
+      }
+      if (activePromptAction?.kind === 'sit') {
+        e.preventDefault();
+        enterSeatSpot(activePromptAction.seatIndex);
         return;
       }
       if (tb) {
@@ -4192,28 +5873,75 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
   window.addEventListener('keyup', (e) => { keys.delete(e.code); });
 
   /* ================= RENDER LOOP ================= */
+  const _atmoColA = new THREE.Color();
+  const _atmoColB = new THREE.Color();
+  const _atmoVec = new THREE.Vector3();
+  const _whiteCol = new THREE.Color(0xffffff);
+  const _clearColTmp = new THREE.Color();
   function stepAtmosphere(dt) {
     const cfg = THEME_CONFIGS[currentTheme];
-    const m = cfg.moods[atmo.mood] || cfg.moods.day;
-    const wt = cfg.waterTint[atmo.mood] || cfg.waterTint.day;
     const k = Math.min(1, dt * 3.5);
+    /* F4 + V2: Zero-GC continuous four-phase / 12-shichen solar-lunar cycle */
+    if (dayCycleOn || manualTimeOfDay !== null) {
+      if (dayCycleOn) dayCycleT = (dayCycleT + dt / 72.0) % 1.0;
+      else dayCycleT = manualTimeOfDay;
+      const order = ['dawn', 'day', 'dusk', 'night'];
+      const f = dayCycleT * 4.0;
+      const i0 = Math.floor(f) % 4, i1 = (i0 + 1) % 4;
+      const u = smoothstep(f - Math.floor(f));
+      const m0 = cfg.moods[order[i0]], m1 = cfg.moods[order[i1]];
+      const w0 = cfg.waterTint[order[i0]], w1 = cfg.waterTint[order[i1]];
+      const mixInto = (dst, a, b) => dst.setHex(a).lerp(_atmoColB.setHex(b), u);
+      mixInto(curMoodColors.skyTop, m0.skyTop, m1.skyTop);
+      mixInto(curMoodColors.skyMid, m0.skyMid, m1.skyMid);
+      mixInto(curMoodColors.skyBot, m0.skyBot, m1.skyBot);
+      mixInto(curMoodColors.fog, m0.fog, m1.fog);
+      mixInto(curMoodColors.sunCol, m0.sunCol, m1.sunCol);
+      mixInto(curMoodColors.ambCol, m0.ambCol, m1.ambCol);
+      mixInto(curMoodColors.sunDisc, m0.sunDisc, m1.sunDisc);
+      curMoodColors.sunDir.set(
+        lerp(m0.sunDir[0], m1.sunDir[0], u),
+        lerp(m0.sunDir[1], m1.sunDir[1], u),
+        lerp(m0.sunDir[2], m1.sunDir[2], u)
+      ).normalize();
+      curMoodColors.paintGrade.set(
+        lerp(m0.paintGrade[0], m1.paintGrade[0], u),
+        lerp(m0.paintGrade[1], m1.paintGrade[1], u),
+        lerp(m0.paintGrade[2], m1.paintGrade[2], u)
+      );
+      mixInto(curMoodColors.waterDeep, w0[0], w1[0]);
+      mixInto(curMoodColors.waterShallow, w0[1], w1[1]);
+      curMoodColors.exposure = lerp(m0.exposure, m1.exposure, u);
+      const cycLantern = lerp(m0.lantern, m1.lantern, u);
+      const lanternTarget = envState.lanternOverride === true ? Math.max(cycLantern, 2.35)
+        : envState.lanternOverride === false ? 0.08 : cycLantern;
+      curMoodColors.lantern = lerp(curMoodColors.lantern, lanternTarget, k);
+      const nearestMood = order[Math.round(f) % 4];
+      if (nearestMood !== dayCycleLastMood) {
+        dayCycleLastMood = nearestMood;
+        atmo.mood = nearestMood;
+        callbacks.onDayCycleMood?.(nearestMood, dayCycleT);
+      }
+    } else {
+      const m = cfg.moods[atmo.mood] || cfg.moods.day;
+      const wt = cfg.waterTint[atmo.mood] || cfg.waterTint.day;
+      curMoodColors.skyTop.lerp(_atmoColA.setHex(m.skyTop), k);
+      curMoodColors.skyMid.lerp(_atmoColA.setHex(m.skyMid), k);
+      curMoodColors.skyBot.lerp(_atmoColA.setHex(m.skyBot), k);
+      curMoodColors.fog.lerp(_atmoColA.setHex(m.fog), k);
+      curMoodColors.sunCol.lerp(_atmoColA.setHex(m.sunCol), k);
+      curMoodColors.ambCol.lerp(_atmoColA.setHex(m.ambCol), k);
+      curMoodColors.sunDisc.lerp(_atmoColA.setHex(m.sunDisc), k);
+      curMoodColors.sunDir.lerp(_atmoVec.set(m.sunDir[0], m.sunDir[1], m.sunDir[2]).normalize(), k).normalize();
+      curMoodColors.paintGrade.lerp(_atmoVec.set(m.paintGrade[0], m.paintGrade[1], m.paintGrade[2]), k);
+      curMoodColors.waterDeep.lerp(_atmoColA.setHex(wt[0]), k);
+      curMoodColors.waterShallow.lerp(_atmoColA.setHex(wt[1]), k);
 
-    curMoodColors.skyTop.lerp(new THREE.Color(m.skyTop), k);
-    curMoodColors.skyMid.lerp(new THREE.Color(m.skyMid), k);
-    curMoodColors.skyBot.lerp(new THREE.Color(m.skyBot), k);
-    curMoodColors.fog.lerp(new THREE.Color(m.fog), k);
-    curMoodColors.sunCol.lerp(new THREE.Color(m.sunCol), k);
-    curMoodColors.ambCol.lerp(new THREE.Color(m.ambCol), k);
-    curMoodColors.sunDisc.lerp(new THREE.Color(m.sunDisc), k);
-    curMoodColors.sunDir.lerp(new THREE.Vector3(...m.sunDir).normalize(), k).normalize();
-    curMoodColors.paintGrade.lerp(new THREE.Vector3(...m.paintGrade), k);
-    curMoodColors.waterDeep.lerp(new THREE.Color(wt[0]), k);
-    curMoodColors.waterShallow.lerp(new THREE.Color(wt[1]), k);
-
-    curMoodColors.exposure = lerp(curMoodColors.exposure, m.exposure, k);
-    const lanternTarget = envState.lanternOverride === true ? Math.max(m.lantern, 2.35)
-      : envState.lanternOverride === false ? 0.08 : m.lantern;
-    curMoodColors.lantern = lerp(curMoodColors.lantern, lanternTarget, k);
+      curMoodColors.exposure = lerp(curMoodColors.exposure, m.exposure, k);
+      const lanternTarget = envState.lanternOverride === true ? Math.max(m.lantern, 2.35)
+        : envState.lanternOverride === false ? 0.08 : m.lantern;
+      curMoodColors.lantern = lerp(curMoodColors.lantern, lanternTarget, k);
+    }
     curMoodColors.snow = lerp(curMoodColors.snow, atmo.weather === 'snow' ? 1.0 : 0.0, k * 0.85);
     curMoodColors.wet = lerp(curMoodColors.wet, atmo.weather === 'rain' ? 1.0 : 0.0, k);
     curMoodColors.mist = lerp(curMoodColors.mist, atmo.mist ?? 1.0, k);
@@ -4231,6 +5959,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     shared.uLanternBoost.value = curMoodColors.lantern;
     shared.uSnow.value = curMoodColors.snow;
     shared.uWet.value = curMoodColors.wet;
+    shared.uSeasonAutumn.value = lerp(shared.uSeasonAutumn.value, atmo.season === 'autumn' ? 1.0 : 0.0, k * 0.9);
     shared.uMistStrength.value = curMoodColors.mist;
 
     const flowEff = (cfg.waterFlow?.speed || 1.0) * envState.flowSpeed;
@@ -4257,10 +5986,21 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     if (atmo.weather === 'rain') {
       rainRippleTimer -= dt;
       if (rainRippleTimer <= 0) {
-        rainRippleTimer = 0.24 + Math.random() * 0.22;
+        rainRippleTimer = (0.24 + Math.random() * 0.22) / clamp(0.65 + 0.45 * envState.windStrength, 0.5, 2.0);
         spawnRipple(camEye.x + (Math.random() - 0.5) * 26, camEye.z + (Math.random() - 0.5) * 26, 0.36);
       }
+      /* U3: Restrained distant mountain thunder & gentle cloud shimmer during rain */
+      thunderTimer -= dt;
+      if (thunderTimer <= 0) {
+        thunderTimer = 18.0 + Math.random() * 16.0;
+        lightningAmt = 0.85;
+        callbacks.onWeatherEvent?.('thunder');
+      }
+    } else {
+      thunderTimer = Math.max(thunderTimer, 10.0);
     }
+    lightningAmt = Math.max(0, lightningAmt - dt * 2.8);
+    skyUniforms.uLightning.value = lightningAmt;
     if (cfg.waterfallPos) {
       waterfallRippleTimer -= dt;
       if (waterfallRippleTimer <= 0) {
@@ -4270,7 +6010,9 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     }
   }
 
+  let comparing = false;
   function stepCamera(dt) {
+    if (comparing) return;
     if (fly) {
       fly.t += dt / fly.dur;
       const s = smoothstep(fly.t);
@@ -4278,6 +6020,21 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       camTarget.lerpVectors(fly.t0, fly.t1, s);
       camFov = lerp(fly.f0, fly.f1, s);
       if (fly.t >= 1) fly = null;
+    } else if (mode === 'cinema') {
+      /* S1 + X2: Slow cinematic multi-shot exhibition showcase with synchronized subtitles & recitation */
+      cinemaTimer += dt;
+      const shotDur = 9.5;
+      const totalShots = CINEMA_SHOTS.length;
+      const sIdx = Math.floor(cinemaTimer / shotDur) % totalShots;
+      const u = smoothstep((cinemaTimer % shotDur) / shotDur);
+      const sh = CINEMA_SHOTS[sIdx];
+      if (sIdx !== cinemaLastShot) {
+        cinemaLastShot = sIdx;
+        callbacks.onCinemaShot?.(sIdx, sh);
+      }
+      camEye.set(lerp(sh.e0[0], sh.e1[0], u), lerp(sh.e0[1], sh.e1[1], u), lerp(sh.e0[2], sh.e1[2], u));
+      camTarget.set(lerp(sh.t0[0], sh.t1[0], u), lerp(sh.t0[1], sh.t1[1], u), lerp(sh.t0[2], sh.t1[2], u));
+      camFov = lerp(camFov, sh.fov || 44, Math.min(1, dt * 3.0));
     } else if (mode === 'guide' && guideRunning) {
       guideProgress = (guideProgress + dt * 0.024) % 1.0;
       const sample = sampleGuideSpline(guideProgress);
@@ -4287,8 +6044,10 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     } else if (mode === 'walk') {
       const slot = themeSlots[currentTheme];
       /* Smooth damped head orientation (eliminates robotic pixel-stepping while staying responsive!) */
-      const lookAlpha = 1.0 - Math.exp(-20.0 * dt);
+      const lookAlpha = 1.0 - Math.exp(-16.0 * dt);
       let dYaw = walk.yaw - walk.curYaw;
+      while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+      while (dYaw < -Math.PI) dYaw += Math.PI * 2;
       walk.curYaw += dYaw * lookAlpha;
       walk.curPitch += (walk.pitch - walk.curPitch) * lookAlpha;
 
@@ -4323,31 +6082,63 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       walk.vx += (targVx - walk.vx) * velAlpha;
       walk.vz += (targVz - walk.vz) * velAlpha;
 
-      /* Smooth wall-sliding against steep cliffs & deep river drop-offs (shallow wading allowed, deep water gently blocked) */
+      /* Smooth wall-sliding against steep cliffs, bridge side railings & deep river drop-offs (0 raycasts while idle!) */
+      const prevX = walk.x, prevZ = walk.z;
       const nextX = clamp(walk.x + walk.vx * dt, -86, 86);
       const nextZ = clamp(walk.z + walk.vz * dt, -96, 44);
+      const movedHoriz = Math.hypot(nextX - prevX, nextZ - prevZ) > 1e-4;
       const maxStepUp = 0.56;
-      const canStep = (tx, tz) => {
-        const fl = sampleWalkFloor(slot, tx, tz, walk.y, true);
-        if (fl.y - walk.y > maxStepUp && walk.grounded) return false;
-        if (fl.surface === 'water' && sampleRealTerrainH(slot, tx, tz) < -0.42) return false;
-        return true;
+      const onQianliBridgeNow = slot.cfg.id === 0 && walk.grounded && walk.surface === 'bridge' && walk.y <= 1.25;
+      const hitBridgeRailing = (tx, tz) => {
+        if (!onQianliBridgeNow) return false;
+        const cR = Math.cos(-0.03), sR = Math.sin(-0.03);
+        const curLx = ((prevX + 5.50) * cR - (prevZ + 15.0) * sR) / 0.45;
+        const curLz = ((prevX + 5.50) * sR + (prevZ + 15.0) * cR) / 0.45;
+        if (Math.abs(curLx) > 11.2 || Math.abs(curLz) > 2.40) return false;
+        const nLx = ((tx + 5.50) * cR - (tz + 15.0) * sR) / 0.45;
+        const nLz = ((tx + 5.50) * sR + (tz + 15.0) * cR) / 0.45;
+        if (Math.abs(nLx) > 11.0) return false; /* Allow walking off both bridge ends onto shore */
+        const maxHalfZ = Math.abs(nLx) <= 1.15 ? 2.28 : 1.00;
+        return Math.abs(nLz) > maxHalfZ;
       };
-      if (canStep(nextX, nextZ)) {
-        walk.x = nextX;
-        walk.z = nextZ;
-      } else if (canStep(nextX, walk.z)) {
-        walk.x = nextX;
-        walk.vz *= 0.25;
-      } else if (canStep(walk.x, nextZ)) {
-        walk.z = nextZ;
-        walk.vx *= 0.25;
-      } else {
-        walk.vx *= 0.15; walk.vz *= 0.15;
+      let flCur = null;
+      const hitWalkCollider = (tx, tz) => {
+        if (!slot.walkColliders?.length) return false;
+        for (const col of slot.walkColliders) {
+          if (Math.hypot(tx - col.x, tz - col.z) < col.r + 0.24) return true;
+        }
+        return false;
+      };
+      const probeStep = (tx, tz) => {
+        if (hitBridgeRailing(tx, tz) || hitWalkCollider(tx, tz)) return null;
+        const fl = sampleWalkFloor(slot, tx, tz, walk.y, true);
+        if (fl.y - walk.y > maxStepUp && walk.grounded) return null;
+        if (fl.surface === 'water' && sampleRealTerrainH(slot, tx, tz) < -0.42) return null;
+        return fl;
+      };
+      if (movedHoriz) {
+        let ok = probeStep(nextX, nextZ);
+        if (ok) {
+          walk.x = nextX; walk.z = nextZ; flCur = ok;
+        } else if ((ok = probeStep(nextX, prevZ))) {
+          walk.x = nextX; walk.vz *= 0.25; flCur = ok;
+        } else if ((ok = probeStep(prevX, nextZ))) {
+          walk.z = nextZ; walk.vx *= 0.25; flCur = ok;
+        } else {
+          walk.vx *= 0.15; walk.vz *= 0.15;
+        }
       }
 
       /* Vertical gravity + buffered jump + coyote time + spring-damper landing weight (exact real-mesh footing!) */
-      const flCur = sampleWalkFloor(slot, walk.x, walk.z, walk.y, true);
+      if (!flCur) {
+        const cf = walk.cachedFloor;
+        if (walk.grounded && cf && cf.theme === currentTheme && Math.hypot(walk.x - cf.x, walk.z - cf.z) < 1e-4) {
+          flCur = { y: cf.y, surface: cf.surface };
+        } else {
+          flCur = sampleWalkFloor(slot, walk.x, walk.z, walk.y, true);
+        }
+      }
+      walk.cachedFloor = { theme: currentTheme, x: walk.x, z: walk.z, y: flCur.y, surface: flCur.surface };
       walk.surface = flCur.surface;
       if (walk.grounded) {
         walk.coyote = 0.12;
@@ -4423,13 +6214,24 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       const targetRoll = -mx * 0.015 * (walk.grounded ? 1.0 : 0.5) + Math.cos(walk.bobPhase) * walk.bobAmp * 0.32;
       walk.roll = lerp(walk.roll, targetRoll, 1.0 - Math.exp(-9.0 * dt));
 
-      /* Subtle FOV breath during sprint */
-      const targetFov = (sprinting && moving) ? 54.5 : 50.0;
+      /* N3: Any horizontal movement key gently stands up from pavilion seating */
+      if (walk.seated && (inputMag > 0.05 || keys.has('Space'))) {
+        walk.seated = false;
+        walk.seatName = '';
+      }
+      walk.seatBlend = lerp(walk.seatBlend, walk.seated ? 1.0 : 0.0, 1.0 - Math.exp(-7.0 * dt));
+
+      /* Subtle FOV breath during sprint, intimate zoom-in on scholar talk (H2), or serene wide view when seated (N3) */
+      if (moving) figFocusTimer = Math.max(0, figFocusTimer - dt * 4.0);
+      else if (figFocusTimer > 0) figFocusTimer = Math.max(0, figFocusTimer - dt);
+      const targetFov = walk.seated ? 55.0 : figFocusTimer > 0 ? 47.5 : (sprinting && moving) ? 54.5 : 50.0;
       camFov = lerp(camFov, targetFov, 1.0 - Math.exp(-6.0 * dt));
 
-      const eyeY = walk.y + WALK_EYE_H + gaitY + idleBreath + walk.landDip;
-      const effPitch = clamp(walk.curPitch + walk.pitchDip, -1.15, 1.22);
-      camEye.set(walk.x + rightX * bobSway, eyeY, walk.z + rightZ * bobSway);
+      const seatDrop = walk.seatBlend * 0.17;
+      const cmf = comfortMode ? 0.16 : 1.0;
+      const eyeY = walk.y + WALK_EYE_H - seatDrop + (gaitY + idleBreath + walk.landDip) * cmf;
+      const effPitch = clamp(walk.curPitch + walk.pitchDip * cmf, -1.15, 1.22);
+      camEye.set(walk.x + rightX * bobSway * cmf, eyeY, walk.z + rightZ * bobSway * cmf);
       camTarget.set(
         camEye.x + Math.sin(walk.curYaw) * Math.cos(effPitch) * 8.0,
         camEye.y + Math.sin(effPitch) * 8.0,
@@ -4441,29 +6243,49 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       if (!tb) {
         mode = 'free';
       } else {
-        /* Gentle speed trim via W/S while cruising along the dedicated route */
-        if (keys.has('KeyW') || keys.has('ArrowUp')) boatCtrl.speedMul = clamp(boatCtrl.speedMul + dt * 0.7, 0.45, 2.0);
-        if (keys.has('KeyS') || keys.has('ArrowDown')) boatCtrl.speedMul = clamp(boatCtrl.speedMul - dt * 0.7, 0.45, 2.0);
-        if (keys.has('KeyA') || keys.has('ArrowLeft')) boatCtrl.lookYaw += dt * 1.1;
-        if (keys.has('KeyD') || keys.has('ArrowRight')) boatCtrl.lookYaw -= dt * 1.1;
+        /* Gentle speed trim via W/S when on auto-route; freeHelm uses WASD for direct throttle & rudder */
+        if (!boatCtrl.freeHelm) {
+          if (keys.has('KeyW') || keys.has('ArrowUp')) boatCtrl.speedMul = clamp(boatCtrl.speedMul + dt * 0.7, 0.45, 2.0);
+          if (keys.has('KeyS') || keys.has('ArrowDown')) boatCtrl.speedMul = clamp(boatCtrl.speedMul - dt * 0.7, 0.45, 2.0);
+          if (keys.has('KeyA') || keys.has('ArrowLeft')) boatCtrl.lookYaw += dt * 1.1;
+          if (keys.has('KeyD') || keys.has('ArrowRight')) boatCtrl.lookYaw -= dt * 1.1;
+        }
 
         stepTourBoatEntity(slot, dt, true);
 
         const lookAlpha = 1.0 - Math.exp(-14.0 * dt);
-        boatCtrl.curLookYaw += (boatCtrl.lookYaw - boatCtrl.curLookYaw) * lookAlpha;
+        let dBY = boatCtrl.lookYaw - boatCtrl.curLookYaw;
+        while (dBY > Math.PI) dBY -= Math.PI * 2;
+        while (dBY < -Math.PI) dBY += Math.PI * 2;
+        boatCtrl.curLookYaw += dBY * lookAlpha;
         boatCtrl.curLookPitch += (boatCtrl.lookPitch - boatCtrl.curLookPitch) * lookAlpha;
 
-        /* Seated passenger vantage inside the open foredeck: clear of canopy & passes smoothly under the bridge! */
+        /* First-person foredeck seat OR Third-person chase camera framing the painted barge & Kelvin V-wake! */
         const fwdX = Math.sin(tb.heading), fwdZ = Math.cos(tb.heading);
-        const seatFwd = 0.42 * tb.scale;
-        const eyeY = Math.max(0.36, tb.obj.position.y + 0.84 * tb.scale);
-        camEye.set(tb.obj.position.x + fwdX * seatFwd, eyeY, tb.obj.position.z + fwdZ * seatFwd);
         const viewYaw = tb.heading + boatCtrl.curLookYaw;
-        camTarget.set(
-          camEye.x + Math.sin(viewYaw) * Math.cos(boatCtrl.curLookPitch) * 12.0,
-          camEye.y + Math.sin(boatCtrl.curLookPitch) * 12.0,
-          camEye.z + Math.cos(viewYaw) * Math.cos(boatCtrl.curLookPitch) * 12.0
-        );
+        if (boatCtrl.camMode === 'chase') {
+          const chaseDist = 3.55;
+          const chasePitch = clamp(boatCtrl.curLookPitch, -0.08, 0.72);
+          const focusX = tb.obj.position.x + fwdX * (0.28 * tb.scale);
+          const focusY = tb.obj.position.y + 0.55 * tb.scale;
+          const focusZ = tb.obj.position.z + fwdZ * (0.28 * tb.scale);
+          const chX = focusX - Math.sin(viewYaw) * Math.cos(chasePitch) * chaseDist;
+          const chZ = focusZ - Math.cos(viewYaw) * Math.cos(chasePitch) * chaseDist;
+          const chMinY = Math.max(0.55, sampleTerrainH(slot, chX, chZ) + 0.80);
+          camEye.set(chX, Math.max(chMinY, focusY + 1.05 + Math.sin(chasePitch) * chaseDist), chZ);
+          camTarget.set(focusX + fwdX * 1.8, focusY + 0.15, focusZ + fwdZ * 1.8);
+          camFov = lerp(camFov, 48, Math.min(1, dt * 6.0));
+        } else {
+          const seatFwd = 0.42 * tb.scale;
+          const eyeY = Math.max(0.36, tb.obj.position.y + 0.84 * tb.scale);
+          camEye.set(tb.obj.position.x + fwdX * seatFwd, eyeY, tb.obj.position.z + fwdZ * seatFwd);
+          camTarget.set(
+            camEye.x + Math.sin(viewYaw) * Math.cos(boatCtrl.curLookPitch) * 12.0,
+            camEye.y + Math.sin(boatCtrl.curLookPitch) * 12.0,
+            camEye.z + Math.cos(viewYaw) * Math.cos(boatCtrl.curLookPitch) * 12.0
+          );
+          camFov = lerp(camFov, 52, Math.min(1, dt * 6.0));
+        }
       }
     } else if (mode === 'free') {
       const fwd = camTarget.clone().sub(camEye).setY(0);
@@ -4484,10 +6306,13 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       const damp = 1.0 - Math.exp(-(hasInput ? 8.2 : 6.4) * dt);
       freeVel.lerp(targetVel, damp);
       if (freeVel.lengthSq() > 0.0004) {
+        const slot = themeSlots[currentTheme];
         const prevX = camEye.x, prevY = camEye.y, prevZ = camEye.z;
         camEye.x = clamp(camEye.x + freeVel.x * dt, -86, 86);
-        camEye.y = clamp(camEye.y + freeVel.y * dt, 0.75, 44);
         camEye.z = clamp(camEye.z + freeVel.z * dt, -92, 44);
+        /* U1: Smooth terrain clearance so free-fly camera never clips inside mountain slopes */
+        const minFreeY = Math.max(0.75, sampleTerrainH(slot, camEye.x, camEye.z) + 0.85);
+        camEye.y = clamp(camEye.y + freeVel.y * dt, minFreeY, 44);
         camTarget.x += camEye.x - prevX;
         camTarget.y += camEye.y - prevY;
         camTarget.z += camEye.z - prevZ;
@@ -4507,11 +6332,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     } else {
       if (Math.abs(camera.fov - camFov) > 0.05) { camera.fov = camFov; camera.updateProjectionMatrix(); }
       camera.position.copy(camEye);
+      const rollMul = comfortMode ? 0.12 : 1.0;
       if (mode === 'walk') {
         const rX = -Math.cos(walk.curYaw), rZ = Math.sin(walk.curYaw);
-        camera.up.set(rX * Math.sin(walk.roll), Math.cos(walk.roll), rZ * Math.sin(walk.roll));
+        camera.up.set(rX * Math.sin(walk.roll * rollMul), Math.cos(walk.roll * rollMul), rZ * Math.sin(walk.roll * rollMul));
       } else if (mode === 'boat' && themeSlots[currentTheme].tourBoat) {
-        const tbRoll = themeSlots[currentTheme].tourBoat.obj.rotation.z * 0.45;
+        const tbRoll = themeSlots[currentTheme].tourBoat.obj.rotation.z * 0.45 * rollMul;
         const viewYaw = themeSlots[currentTheme].tourBoat.heading + boatCtrl.curLookYaw;
         const rX = -Math.cos(viewYaw), rZ = Math.sin(viewYaw);
         camera.up.set(rX * Math.sin(tbRoll), Math.cos(tbRoll), rZ * Math.sin(tbRoll));
@@ -4538,8 +6364,11 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     for (const cl of slot.clouds) {
       cl.mesh.position.x = cl.baseX + Math.sin(t * 0.10 * Math.sign(cl.speed) * (0.65 + 0.45 * windMul) + cl.baseX) * 3.8;
       cl.mesh.lookAt(camEye.x, cl.mesh.position.y, camEye.z);
-      cl.mat.color.copy(curMoodColors.fog).lerp(new THREE.Color(0xffffff), 0.28);
-      cl.mat.opacity = clamp(cl.baseOp * curMoodColors.mist, 0.04, 0.72);
+      cl.mat.color.copy(curMoodColors.fog).lerp(_whiteCol, 0.28);
+      /* Soft camera-proximity fade eliminates flat billboard edge clipping when flying near clouds */
+      const distC = camEye.distanceTo(cl.mesh.position);
+      const nearFade = smoothstep((distC - 4.5) / 9.0);
+      cl.mat.opacity = clamp(cl.baseOp * curMoodColors.mist * nearFade, 0.0, 0.72);
     }
     for (const gl of slot.glowSprites) {
       const pulse = 0.90 + 0.10 * Math.sin(t * 3.1 + gl.phase);
@@ -4552,12 +6381,487 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     }
     slot.boats.forEach((b) => {
       if (b.isTourBoat) return;
-      const swayScale = 0.7 + 0.35 * envState.windStrength;
-      b.obj.position.y = b.basePos.y + Math.sin(t * 1.38 + b.phase) * 0.032 * swayScale;
-      b.obj.position.x = b.basePos.x + Math.sin(t * 0.18 * Math.max(0.5, envState.flowSpeed) + b.phase) * 0.45;
-      b.obj.rotation.z = b.baseRotZ + Math.sin(t * 1.12 + b.phase) * 0.025 * swayScale;
-      b.obj.rotation.x = b.baseRotX + Math.cos(t * 1.28 + b.phase) * 0.020 * swayScale;
+      /* Bounded buoyancy heave (max ±0.012) guarantees boat hulls stay proudly above waterline even in high wind! */
+      const swayScale = clamp(0.65 + 0.25 * envState.windStrength, 0.5, 1.25);
+      if (b.cruise) {
+        const cr = b.cruise;
+        const ang = t * cr.speed * (0.65 + 0.35 * Math.max(0.4, envState.flowSpeed)) + cr.phase;
+        const nx = cr.cx + Math.cos(ang) * cr.rx;
+        const nz = cr.cz + Math.sin(ang) * cr.rz;
+        const vx = -Math.sin(ang) * cr.rx * cr.speed;
+        const vz = Math.cos(ang) * cr.rz * cr.speed;
+        const heading = Math.atan2(vx, vz);
+        b.obj.position.set(nx, b.basePos.y + Math.sin(t * 1.38 + b.phase) * 0.011 * swayScale, nz);
+        b.obj.rotation.y = heading + b.bowAxisOffset;
+        b.obj.rotation.z = b.baseRotZ + Math.sin(t * 1.12 + b.phase) * 0.015 * swayScale;
+        b.obj.rotation.x = b.baseRotX + Math.cos(t * 1.28 + b.phase) * 0.012 * swayScale;
+        if (Number.isInteger(cr.slotIdx) && bgBoatUniformArr[cr.slotIdx]) {
+          bgBoatUniformArr[cr.slotIdx].set(nx, nz, heading, 1.0);
+        }
+        b.rippleTimer -= dt;
+        if (b.rippleTimer <= 0) {
+          b.rippleTimer = 2.6 + Math.random() * 1.4;
+          spawnRipple(nx - Math.sin(heading) * 0.7, nz - Math.cos(heading) * 0.7, 0.22);
+        }
+      } else {
+        b.obj.position.y = b.basePos.y + Math.sin(t * 1.38 + b.phase) * 0.012 * swayScale;
+        b.obj.position.x = b.basePos.x + Math.sin(t * 0.18 * Math.max(0.5, envState.flowSpeed) + b.phase) * 0.38;
+        b.obj.rotation.z = b.baseRotZ + Math.sin(t * 1.12 + b.phase) * 0.016 * swayScale;
+        b.obj.rotation.x = b.baseRotX + Math.cos(t * 1.28 + b.phase) * 0.013 * swayScale;
+      }
+      /* #2: Smooth Y-axis billboarding for every background boatman so 2.5D sprites never flatten edge-on */
+      if (b.bgBoatman) {
+        const wYaw = Math.atan2(camEye.x - b.obj.position.x, camEye.z - b.obj.position.z);
+        const locT = wYaw - b.obj.rotation.y;
+        let dY = locT - b.bgBoatman.rotation.y;
+        while (dY > Math.PI) dY -= Math.PI * 2;
+        while (dY < -Math.PI) dY += Math.PI * 2;
+        b.bgBoatman.rotation.y += dY * (1.0 - Math.exp(-10.0 * dt));
+      }
     });
+
+    /* G1: Hide mooring rope cleanly whenever the sightseeing barge unties & sets sail */
+    if (slot.mooringRope && slot.tourBoat) {
+      slot.mooringRope.visible = Boolean(slot.tourBoat.moored);
+    }
+
+    /* G3 + R2: Lifelike Aquatic Koi Steering (burst-and-glide wandering + organic nose-first feeding & crumb eating!) */
+    if (slot.koiBait && slot.koiBait.active) {
+      slot.koiBait.timer -= dt;
+      let anyAlive = false;
+      const bp = slot.koiBait.pos;
+      for (let i = 0; i < slot.koiBait.crumbs.length; i++) {
+        const cr = slot.koiBait.crumbs[i];
+        if (!cr.alive) {
+          bp[i * 3 + 1] = -99.0;
+          continue;
+        }
+        anyAlive = true;
+        cr.x += Math.sin(t * 0.9 + cr.phase) * 0.008 * dt;
+        cr.z += Math.cos(t * 0.8 + cr.phase) * 0.008 * dt;
+        bp[i * 3] = cr.x;
+        bp[i * 3 + 1] = 0.026 + Math.sin(t * 2.8 + cr.phase) * 0.005;
+        bp[i * 3 + 2] = cr.z;
+      }
+      slot.koiBait.geo.attributes.position.needsUpdate = true;
+      if (slot.koiBait.timer <= 0 || !anyAlive) {
+        slot.koiBait.active = false;
+        slot.koiBait.pts.visible = false;
+      }
+    }
+    if (slot.koiSchool) {
+      const latestRp = rippleArray[(rippleCursor + rippleArray.length - 1) % rippleArray.length];
+      const rpAge = latestRp ? (t - latestRp.z) : 99;
+      const bait = slot.koiBait;
+      const allFish = slot.koiSchool.fish;
+      for (let ki = 0; ki < allFish.length; ki++) {
+        const kf = allFish[ki];
+        if (!Number.isFinite(kf.x)) { kf.x = kf.cx; kf.z = kf.cz; kf.yaw = ki * 1.1; kf.speed = 0.25; }
+        let desYaw = kf.wanderYaw ?? kf.yaw;
+        let desSpeed = 0.22;
+        let desPitch = 0.0;
+        let desY = kf.yOff;
+
+        /* 1. Flee briefly from loud splash/click ripples (unless actively feeding on bait) */
+        const loudSplash = rpAge < 0.7 && latestRp.w > 0.72 && !(bait && bait.active);
+        if (loudSplash) {
+          const sdx = kf.x - latestRp.x, sdz = kf.z - latestRp.y;
+          const sd = Math.hypot(sdx, sdz);
+          if (sd < 2.6 && sd > 0.05) {
+            kf.scurryTimer = 1.3;
+            kf.wanderYaw = Math.atan2(sdx, sdz);
+          }
+        }
+        if (kf.scurryTimer > 0) kf.scurryTimer = Math.max(0, kf.scurryTimer - dt);
+        if (kf.nibbleTimer > 0) kf.nibbleTimer = Math.max(0, kf.nibbleTimer - dt);
+
+        /* 2. Organic Feeding State: attracted koi swim nose-first right to the player's bait crumbs! */
+        let feeding = false;
+        if (bait && bait.active && kf.baitTag === bait.seq) {
+          if (kf.reactDelay > 0) {
+            kf.reactDelay -= dt;
+          } else {
+            let tc = (kf.targetCrumb >= 0 && bait.crumbs[kf.targetCrumb]?.alive) ? bait.crumbs[kf.targetCrumb] : null;
+            if (!tc) {
+              let bestIdx = -1, bestD = 99;
+              for (let ci = 0; ci < bait.crumbs.length; ci++) {
+                const c = bait.crumbs[ci];
+                if (!c.alive) continue;
+                const cd = Math.hypot(c.x - kf.x, c.z - kf.z) + (((ci + ki) % 3) * 0.14);
+                if (cd < bestD) { bestD = cd; bestIdx = ci; }
+              }
+              kf.targetCrumb = bestIdx;
+              tc = bestIdx >= 0 ? bait.crumbs[bestIdx] : null;
+            }
+            if (tc) {
+              feeding = true;
+              const dx = tc.x - kf.x, dz = tc.z - kf.z;
+              const dist = Math.hypot(dx, dz);
+              desYaw = Math.atan2(dx, dz);
+              if (kf.nibbleTimer > 0) {
+                desSpeed = 0.12;
+                desPitch = -0.18;
+                desY = 0.017;
+              } else if (dist < 0.14) {
+                /* Consume crumb with delicate surface kiss ripple! */
+                tc.alive = false;
+                kf.targetCrumb = -1;
+                kf.nibbleTimer = 0.28;
+                kf.burstDur = 0.45;
+                spawnRipple(tc.x, tc.z, 0.24);
+                desSpeed = 0.14;
+                desPitch = -0.22;
+                desY = 0.018;
+              } else if (dist < 0.50) {
+                /* Slow smoothly & pitch snout upward toward surface crumb */
+                desSpeed = lerp(0.20, 0.52, dist / 0.50);
+                desPitch = -0.20 * (1.0 - dist / 0.50);
+                desY = lerp(0.017, kf.yOff, dist / 0.50);
+              } else {
+                desSpeed = clamp(0.46 + dist * 0.18, 0.46, 0.92);
+              }
+            }
+          }
+        }
+
+        /* 3. Natural Burst-and-Glide Wandering when not feeding */
+        if (!feeding) {
+          kf.targetCrumb = -1;
+          if (kf.scurryTimer > 0) {
+            desYaw = kf.wanderYaw;
+            desSpeed = 0.82;
+          } else {
+            kf.burstTimer -= dt;
+            if (kf.burstTimer <= 0) {
+              kf.burstTimer = 2.4 + Math.random() * 2.4;
+              kf.burstDur = 0.65 + Math.random() * 0.35;
+              kf.wanderYaw += (Math.random() - 0.5) * 1.45;
+            }
+            if (kf.burstDur > 0) kf.burstDur = Math.max(0, kf.burstDur - dt);
+            desSpeed = kf.burstDur > 0 ? 0.46 : 0.17;
+            /* Gentle cove tether pulls fish smoothly back into its shallow home bay */
+            const hdx = kf.cx - kf.x, hdz = kf.cz - kf.z;
+            const hd = Math.hypot(hdx, hdz);
+            if (hd > 1.35) {
+              const homeAng = Math.atan2(hdx, hdz);
+              let dh = homeAng - kf.wanderYaw;
+              while (dh > Math.PI) dh -= Math.PI * 2;
+              while (dh < -Math.PI) dh += Math.PI * 2;
+              kf.wanderYaw += dh * Math.min(1, dt * 1.6);
+            }
+            desYaw = kf.wanderYaw + Math.sin(t * 0.7 + ki * 1.3) * 0.25;
+          }
+        }
+
+        /* 4. Soft neighbor separation & shallow-bank avoidance so fish never stack or beach */
+        let sepX = 0, sepZ = 0;
+        for (let oi = 0; oi < allFish.length; oi++) {
+          if (oi === ki) continue;
+          const o = allFish[oi];
+          if (!Number.isFinite(o.x)) continue;
+          const ndx = kf.x - o.x, ndz = kf.z - o.z;
+          const nd = Math.hypot(ndx, ndz);
+          if (nd > 0.001 && nd < 0.32) {
+            const push = (0.32 - nd) / 0.32;
+            sepX += (ndx / nd) * push;
+            sepZ += (ndz / nd) * push;
+          }
+        }
+        const aheadX = kf.x + Math.sin(kf.yaw) * 0.40, aheadZ = kf.z + Math.cos(kf.yaw) * 0.40;
+        if (sampleTerrainH(slot, aheadX, aheadZ) > -0.16) {
+          /* Steer smoothly toward whichever lateral side has deeper open water (never beaches!) */
+          const leftA = kf.yaw + 0.85, rightA = kf.yaw - 0.85;
+          const hL = sampleTerrainH(slot, kf.x + Math.sin(leftA) * 0.55, kf.z + Math.cos(leftA) * 0.55);
+          const hR = sampleTerrainH(slot, kf.x + Math.sin(rightA) * 0.55, kf.z + Math.cos(rightA) * 0.55);
+          const deepA = hL <= hR ? leftA : rightA;
+          sepX += Math.sin(deepA) * 1.4;
+          sepZ += Math.cos(deepA) * 1.4;
+        }
+        if (Math.hypot(sepX, sepZ) > 0.08) {
+          const avoidAng = Math.atan2(sepX, sepZ);
+          let da = avoidAng - desYaw;
+          while (da > Math.PI) da -= Math.PI * 2;
+          while (da < -Math.PI) da += Math.PI * 2;
+          desYaw += da * 0.52;
+        }
+
+        /* 5. Finite-radius aquatic steering: head ALWAYS follows velocity! */
+        let dYaw = desYaw - kf.yaw;
+        while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+        while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+        const maxTurn = (feeding ? 3.4 : kf.scurryTimer > 0 ? 4.2 : 1.9) * dt;
+        const stepYaw = clamp(dYaw, -maxTurn, maxTurn);
+        kf.yaw += stepYaw;
+        kf.turnRate = lerp(kf.turnRate, dt > 1e-4 ? (stepYaw / dt) : 0, Math.min(1, dt * 8.0));
+        kf.speed = lerp(kf.speed, desSpeed, Math.min(1, dt * (desSpeed > kf.speed ? 4.2 : 1.9)));
+        kf.pitch = lerp(kf.pitch || 0, desPitch, Math.min(1, dt * 7.5));
+        kf.y = lerp(Number.isFinite(kf.y) ? kf.y : kf.yOff, desY, Math.min(1, dt * 4.0));
+
+        const nextKx = kf.x + Math.sin(kf.yaw) * kf.speed * dt;
+        const nextKz = kf.z + Math.cos(kf.yaw) * kf.speed * dt;
+        if (sampleTerrainH(slot, nextKx, nextKz) < -0.10) {
+          kf.x = nextKx;
+          kf.z = nextKz;
+        } else {
+          kf.yaw += 0.9 * dt * 4.0;
+          kf.speed *= 0.65;
+        }
+        kf.swimPhase += dt * (4.6 + kf.speed * 15.0);
+        const tailAmp = clamp(0.14 + kf.speed * 0.44, 0.14, 0.48);
+        const tailWag = Math.sin(kf.swimPhase) * tailAmp - clamp(kf.turnRate * 0.12, -0.25, 0.25);
+
+        kf.mesh.rotation.order = 'YXZ';
+        kf.mesh.position.set(kf.x, kf.y, kf.z);
+        kf.mesh.rotation.y = kf.yaw - tailWag * 0.08;
+        kf.mesh.rotation.x = kf.pitch;
+        kf.mesh.rotation.z = clamp(-kf.turnRate * 0.08, -0.18, 0.18);
+        kf.tail.rotation.y = tailWag;
+        const finScull = Math.sin(kf.swimPhase * 0.52 + ki) * (0.28 - clamp(kf.speed * 0.22, 0, 0.16));
+        if (kf.finL) kf.finL.rotation.y = -0.22 + finScull;
+        if (kf.finR) kf.finR.rotation.y = 0.22 - finScull;
+      }
+    }
+
+    /* Q1: Volumetric Dawn/Dusk Mountain-Valley Sunbeams */
+    if (slot.sunbeams) {
+      const isGolden = atmo.mood === 'dawn' || atmo.mood === 'dusk';
+      const sunY = curMoodColors.sunDir.y;
+      const targetStr = (qualityMode === 'eco' || blueprintAmt > 0.4 || atmo.weather === 'rain')
+        ? 0.0
+        : isGolden ? clamp(0.11 * (0.7 + 0.3 * curMoodColors.mist), 0.04, 0.14)
+        : clamp((0.50 - sunY) * 0.26, 0.0, 0.07);
+      slot.sunbeams.mat.uniforms.uStrength.value = lerp(slot.sunbeams.mat.uniforms.uStrength.value, targetStr, Math.min(1, dt * 2.5));
+      slot.sunbeams.mat.uniforms.uColor.value.copy(curMoodColors.sunDisc);
+      slot.sunbeams.group.visible = slot.sunbeams.mat.uniforms.uStrength.value > 0.004;
+    }
+
+    /* Q2: Floating Song Lotus River Lanterns drifting gently downstream */
+    if (slot.riverLanterns && slot.riverLanterns.list.length) {
+      for (let i = slot.riverLanterns.list.length - 1; i >= 0; i--) {
+        const rl = slot.riverLanterns.list[i];
+        rl.age += dt;
+        const driftSpd = 0.28 * flowEff;
+        rl.x += (fDir.x * driftSpd + Math.sin(t * 0.7 + rl.seed) * 0.035) * dt;
+        rl.z += (fDir.y * driftSpd + Math.cos(t * 0.6 + rl.seed) * 0.035) * dt;
+        const bob = Math.sin(t * 1.9 + rl.seed) * 0.010;
+        const fade = clamp(rl.age / 1.2, 0, 1) * clamp((48.0 - rl.age) / 4.0, 0, 1);
+        rl.group.position.set(rl.x, 0.018 + bob, rl.z);
+        rl.group.rotation.y += dt * 0.22;
+        const pulse = 0.88 + 0.12 * Math.sin(t * 3.8 + rl.seed);
+        rl.haloMat.opacity = 0.72 * fade * pulse;
+        rl.group.scale.setScalar(0.85 + 0.15 * fade);
+        rl.ripTimer -= dt;
+        if (rl.ripTimer <= 0 && fade > 0.2) {
+          rl.ripTimer = 2.8 + Math.random() * 1.4;
+          spawnRipple(rl.x, rl.z, 0.18);
+        }
+        if (rl.age >= 48.0 || sampleTerrainH(slot, rl.x, rl.z) > -0.02) {
+          slot.riverLanterns.group.remove(rl.group);
+          rl.haloMat?.dispose?.();
+          slot.riverLanterns.list.splice(i, 1);
+        }
+      }
+    }
+    /* U2: Sync up to 8 active river lantern positions & fades to WATER_FRAG for real-time water glow reflections */
+    const rlList = slot.riverLanterns?.list || [];
+    for (let i = 0; i < 8; i++) {
+      if (i < rlList.length) {
+        const rl = rlList[i];
+        const fd = clamp(rl.age / 1.2, 0, 1) * clamp((48.0 - rl.age) / 4.0, 0, 1);
+        riverLanternUniformArr[i].set(rl.x, rl.z, fd, 1.0);
+      } else {
+        riverLanternUniformArr[i].set(0, 0, 0, 0);
+      }
+    }
+
+    /* Shared avian terrain + SongBridge roof clearance sampler (prevents ANY crane, gull, or egret from clipping hills/roofs!) */
+    const sampleAvianObstacleH = (x, z, r = 0.85) => {
+      let h = Math.max(
+        sampleTerrainH(slot, x, z),
+        sampleTerrainH(slot, x + r, z),
+        sampleTerrainH(slot, x - r, z),
+        sampleTerrainH(slot, x, z + r),
+        sampleTerrainH(slot, x, z - r)
+      );
+      if (slot.cfg.id === 0) {
+        if (Math.abs(x + 5.5) < 1.55 && Math.abs(z + 15.0) < 1.65) h = Math.max(h, 3.65);
+        else if (Math.abs(x + 5.5) < 5.45 && Math.abs(z + 15.0) < 1.15) h = Math.max(h, 1.90);
+      }
+      return h;
+    };
+
+    /* G3 + B2: Sculpted 3D River Gulls (inward banking, lift, V-glide + dynamic terrain/bridge avoidance!) */
+    if (slot.riverGulls) {
+      for (const gl of slot.riverGulls.birds) {
+        const effSpd = gl.spd * (0.85 + 0.15 * windMul);
+        const a = t * effSpd + gl.ph;
+        const gx = gl.cx + Math.cos(a) * gl.rx;
+        const gz = gl.cz + Math.sin(a * 1.5) * gl.rz;
+        const glideCycle = smoothstep((Math.sin(t * 0.58 + gl.ph * 1.7) + 0.15) / 0.85);
+        gl.wingPh = (gl.wingPh || 0) + dt * (5.2 + 1.2 * glideCycle);
+        const asym = Math.sin(gl.wingPh) + 0.22 * Math.sin(gl.wingPh * 2.0 - 0.5);
+        const baseGy = gl.cy + Math.sin(a * 2.0) * 0.32 + asym * 0.032 * glideCycle;
+        const minGy = Math.max(0.75, sampleAvianObstacleH(gx, gz, 0.65) + 1.15);
+        const targetGy = Math.max(baseGy, minGy);
+        gl.curY = Number.isFinite(gl.curY) ? lerp(gl.curY, targetGy, Math.min(1, dt * (targetGy > gl.curY ? 5.5 : 2.2))) : targetGy;
+        const gy = Math.max(gl.curY, minGy - 0.12);
+        const dx = -Math.sin(a) * gl.rx * effSpd;
+        const dz = Math.cos(a * 1.5) * 1.5 * gl.rz * effSpd;
+        const dy = Number.isFinite(gl.prevY) && dt > 1e-4 ? (gy - gl.prevY) / dt : 0;
+        gl.prevY = gy;
+        const yaw = Math.atan2(dx, dz);
+        let dYaw = yaw - (gl.prevYaw ?? yaw);
+        while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+        while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+        gl.prevYaw = yaw;
+        const yawRate = dt > 1e-4 ? dYaw / dt : 0;
+        gl.bank = lerp(gl.bank || 0, clamp(-yawRate * 0.62, -0.44, 0.44), Math.min(1, dt * 5.0));
+        gl.pitch = lerp(gl.pitch || 0, clamp(-Math.atan2(dy, Math.hypot(dx, dz) + 0.05) * 0.65, -0.26, 0.26), Math.min(1, dt * 5.0));
+        gl.mesh.rotation.order = 'YXZ';
+        gl.mesh.position.set(gx, gy, gz);
+        gl.mesh.rotation.set(gl.pitch, yaw, gl.bank);
+        const fl = asym * (0.06 + 0.36 * glideCycle) - (1.0 - glideCycle) * 0.10;
+        gl.wl.rotation.z = fl;
+        gl.wr.rotation.z = -fl;
+        gl.wl.rotation.x = Math.cos(gl.wingPh) * 0.09 * glideCycle;
+        gl.wr.rotation.x = Math.cos(gl.wingPh) * 0.09 * glideCycle;
+      }
+    }
+
+    /* 3B + B1: Sculpted Song White Egrets (poised hunting idle, shortest-angle landing yaw, true inward bank & lift) */
+    if (slot.egrets) {
+      for (const eg of slot.egrets.birds) {
+        eg.mesh.rotation.order = 'YXZ';
+        if (eg.state === 'idle') {
+          const dView = Math.hypot(eg.homeX - camEye.x, eg.homeZ - camEye.z);
+          if ((mode === 'walk' || mode === 'boat') && dView < 4.2) {
+            eg.state = 'fly';
+            eg.flyT = 0;
+            eg.prevYaw = eg.homeYaw;
+            eg.curY = eg.baseY ?? -0.03;
+            eg.prevY = eg.curY;
+            eg.bank = 0;
+            eg.pitch = -0.22;
+            spawnRipple(eg.homeX, eg.homeZ, 0.55);
+            callbacks.onEnvInteract?.('egret_flush', { point: [eg.homeX, 0.2, eg.homeZ] });
+          } else {
+            /* Stateful poised heron hunting behavior: long calm stillness -> alert scan or delicate water peer */
+            eg.idleTimer -= dt;
+            if (eg.idleTimer <= 0) {
+              const r = Math.random();
+              if (eg.idleMode === 'peer') { eg.idleMode = 'strike'; eg.idleTimer = 0.42; }
+              else if (r < 0.52) { eg.idleMode = 'still'; eg.idleTimer = 3.0 + Math.random() * 2.8; eg.idleHeadYaw = 0; }
+              else if (r < 0.80) { eg.idleMode = 'scan'; eg.idleTimer = 2.0 + Math.random() * 1.4; eg.idleHeadYaw = (Math.random() - 0.5) * 0.72; }
+              else { eg.idleMode = 'peer'; eg.idleTimer = 1.6 + Math.random() * 0.8; eg.idleHeadYaw = (Math.random() - 0.5) * 0.25; }
+            }
+            const targetNeckX = eg.idleMode === 'strike' ? 0.54 : eg.idleMode === 'peer' ? 0.28 : 0.04;
+            eg.mesh.position.set(eg.homeX, eg.baseY ?? -0.03, eg.homeZ);
+            let dHomeY = eg.homeYaw - eg.mesh.rotation.y;
+            while (dHomeY > Math.PI) dHomeY -= Math.PI * 2;
+            while (dHomeY < -Math.PI) dHomeY += Math.PI * 2;
+            eg.mesh.rotation.set(0, eg.mesh.rotation.y + dHomeY * Math.min(1, dt * 3.2), 0);
+            eg.neck.rotation.x = lerp(eg.neck.rotation.x, targetNeckX, Math.min(1, dt * (eg.idleMode === 'strike' ? 10.0 : 2.8)));
+            eg.neck.rotation.y = lerp(eg.neck.rotation.y, eg.idleHeadYaw || 0, Math.min(1, dt * 2.6));
+            if (eg.isSculpted) {
+              if (eg.folded) eg.folded.visible = true;
+              if (eg.wl) eg.wl.visible = false;
+              if (eg.wr) eg.wr.visible = false;
+            } else {
+              eg.wl.rotation.z = lerp(eg.wl.rotation.z, 1.18, Math.min(1, dt * 6));
+              eg.wr.rotation.z = lerp(eg.wr.rotation.z, -1.18, Math.min(1, dt * 6));
+            }
+            eg.legL.rotation.x = lerp(eg.legL.rotation.x, 0, Math.min(1, dt * 6));
+            eg.legR.rotation.x = lerp(eg.legR.rotation.x, 0, Math.min(1, dt * 6));
+          }
+        } else {
+          eg.flyT += dt / eg.flyDur;
+          if (eg.flyT >= 1.0) {
+            eg.state = 'idle';
+            eg.flyT = 0;
+            eg.idleMode = 'still';
+            eg.idleTimer = 3.2;
+            spawnRipple(eg.homeX, eg.homeZ, 0.34);
+          } else {
+            const p = eg.flyT;
+            const fy = eg.flyYaw ?? 2.35;
+            const rv = eg.flyRv ?? 5.0, ru = eg.flyRu ?? 3.4;
+            const evalEg = (pp) => {
+              const sp = Math.sin(pp * Math.PI);
+              const v = sp * (1.0 + 0.25 * sp) * rv;
+              const u = Math.sin(pp * 2.0 * Math.PI) * sp * 0.55 * ru;
+              return {
+                x: eg.homeX + Math.sin(fy) * v + Math.cos(fy) * u,
+                z: eg.homeZ + Math.cos(fy) * v - Math.sin(fy) * u,
+                y: (eg.baseY ?? -0.03) + Math.pow(sp, 0.72) * 2.75,
+                sp
+              };
+            };
+            const cur = evalEg(p);
+            const nxt = evalEg(Math.min(0.999, p + 0.012));
+            const easeEnv = cur.sp;
+            const nx = cur.x, nz = cur.z;
+            const vx = nxt.x - nx, vz = nxt.z - nz;
+            const yaw = (Math.hypot(vx, vz) > 1e-4) ? Math.atan2(vx, vz) : eg.prevYaw;
+            let dYaw = yaw - (eg.prevYaw ?? yaw);
+            while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+            while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+            eg.prevYaw = yaw;
+            const yawRate = dt > 1e-4 ? dYaw / dt : 0;
+
+            const isClimb = p < 0.24, isLand = p > 0.76;
+            const cruiseGlide = (!isClimb && !isLand) ? smoothstep((Math.sin(p * Math.PI * 4.0) + 0.3) / 0.9) : 1.0;
+            const beatFreq = isClimb ? 7.2 : isLand ? 7.6 : 4.8;
+            eg.wingPh = (eg.wingPh || 0) + dt * beatFreq;
+            const asym = Math.sin(eg.wingPh) + 0.25 * Math.sin(eg.wingPh * 2.0 - 0.5);
+            const bodyHeave = asym * 0.048 * cruiseGlide;
+
+            /* Enforce smooth mid-flight clearance over shoreline rocks, bridge & banks */
+            const midMask = smoothstep(p / 0.14) * (1.0 - smoothstep((p - 0.86) / 0.14));
+            const obsMinY = (sampleAvianObstacleH(nx, nz, 0.55) + 0.85) * midMask + (eg.baseY ?? -0.03) * (1.0 - midMask);
+            const targetY = Math.max(eg.baseY ?? -0.03, Math.max(cur.y + bodyHeave, obsMinY));
+            eg.curY = Number.isFinite(eg.curY) ? lerp(eg.curY, targetY, Math.min(1, dt * (targetY > eg.curY ? 7.5 : 4.5))) : targetY;
+            const finalY = Math.max(eg.curY, obsMinY);
+            const vy = Number.isFinite(eg.prevY) && dt > 1e-4 ? (finalY - eg.prevY) / dt : (nxt.y - cur.y);
+            eg.prevY = finalY;
+
+            /* True aerodynamic nose pitch: pitch UP on takeoff & landing flare, follow glide path in cruise */
+            const tPitch = isClimb ? -0.26 * (1.0 - p / 0.24) - 0.06
+              : isLand ? -0.32 * smoothstep((p - 0.76) / 0.24)
+              : clamp(-Math.atan2(vy, Math.hypot(vx, vz) * 80.0 + 0.2) * 0.48, -0.20, 0.20);
+            eg.pitch = lerp(eg.pitch || 0, tPitch, Math.min(1, dt * 6.0));
+            eg.bank = lerp(eg.bank || 0, clamp(-yawRate * 0.48, -0.36, 0.36) * easeEnv, Math.min(1, dt * 5.0));
+
+            eg.mesh.position.set(nx, finalY, nz);
+            eg.mesh.rotation.set(eg.pitch, yaw, eg.bank);
+            /* Authentic heron S-retracted neck in cruise, slightly extended on climb/landing */
+            eg.neck.rotation.x = lerp(eg.neck.rotation.x, (isClimb || isLand) ? 0.18 : -0.12, Math.min(1, dt * 5.0));
+            eg.neck.rotation.y = lerp(eg.neck.rotation.y, 0, Math.min(1, dt * 6.0));
+            if (eg.isSculpted) {
+              if (eg.folded) eg.folded.visible = false;
+              if (eg.wl) eg.wl.visible = true;
+              if (eg.wr) eg.wr.visible = true;
+            }
+            const flap = asym * (0.08 + 0.42 * cruiseGlide) - (1.0 - cruiseGlide) * 0.11;
+            eg.wl.rotation.z = flap;
+            eg.wr.rotation.z = -flap;
+            eg.wl.rotation.x = Math.cos(eg.wingPh) * 0.11 * cruiseGlide;
+            eg.wr.rotation.x = Math.cos(eg.wingPh) * 0.11 * cruiseGlide;
+            /* CRITICAL FIX: POSITIVE rotation.x swings hanging legs straight BACKWARD (-Z) behind tail in flight! */
+            const trailAmt = smoothstep(p / 0.18) * (1.0 - smoothstep((p - 0.80) / 0.18));
+            eg.legL.rotation.x = lerp(eg.legL.rotation.x, trailAmt * 1.38, Math.min(1, dt * 7.0));
+            eg.legR.rotation.x = lerp(eg.legR.rotation.x, trailAmt * 1.44, Math.min(1, dt * 7.0));
+          }
+        }
+      }
+      /* Gentle breeze-driven stray willow leaves fluttering from bridgehead & cove canopies */
+      slot.egrets.willowLeafTimer -= dt * clamp(windMul, 0.5, 2.2);
+      if (slot.egrets.willowLeafTimer <= 0) {
+        slot.egrets.willowLeafTimer = 2.6 + Math.random() * 2.4;
+        const canopies = [[-11.35, 1.55, -13.10], [-12.15, 1.45, -16.65], [0.35, 1.65, -14.60], [1.65, 1.55, -14.20]];
+        const pick = canopies[Math.floor(Math.random() * canopies.length)];
+        emitBurst(new THREE.Vector3(pick[0] + (Math.random() - 0.5) * 0.8, pick[1], pick[2] + (Math.random() - 0.5) * 0.8), 'leaf', 2);
+      }
+    }
 
     if (slot.drifters) {
       const { geo, pos, seeds, zone } = slot.drifters;
@@ -4605,34 +6909,78 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       bmSp.rotation.z = 0;
     }
 
-    /* Poised 2.5D Song literati: smooth Y-axis cylindrical facing (never flattens edge-on), zero wobble/tilt, serene greet aura */
+    /* Grounded 2.5D Song literati: feet stay 100% locked flat on deck/stone; only waist-up bends, breathes & sways! */
     if (slot.figures && slot.figures.length) {
-      const faceAlpha = 1.0 - Math.exp(-12.0 * dt);
+      const faceAlpha = 1.0 - Math.exp(-10.0 * dt);
       for (const fg of slot.figures) {
+        let isStrollingNow = false;
+        if (fg.stroll && fg.greetTimer <= 0) {
+          const dCam = Math.hypot(fg.obj.position.x - camEye.x, fg.obj.position.z - camEye.z);
+          if (dCam > 3.1) {
+            if (fg.stroll.pause > 0) {
+              fg.stroll.pause -= dt;
+            } else {
+              isStrollingNow = true;
+              let nx = fg.obj.position.x + fg.stroll.dir * fg.stroll.speed * dt;
+              if (nx >= fg.stroll.xMax) { nx = fg.stroll.xMax; fg.stroll.dir = -1; fg.stroll.pause = 2.8; }
+              else if (nx <= fg.stroll.xMin) { nx = fg.stroll.xMin; fg.stroll.dir = 1; fg.stroll.pause = 2.8; }
+              fg.obj.position.x = nx;
+              /* Lock strolling feet smoothly to exact SongBridge analytical deck height (ZERO hopping off deck!) */
+              const dxB = nx + 5.50, dzB = fg.stroll.z + 15.0;
+              const lx = (dxB * Math.cos(-0.03) - dzB * Math.sin(-0.03)) / 0.45;
+              let locZ = 1.85;
+              if (Math.abs(lx) > 3.2) {
+                const tt = clamp((Math.abs(lx) - 3.2) / (11.5 - 3.2), 0, 1);
+                locZ = 1.85 + (0.72 - 1.85) * (tt * tt * (3.0 - 2.0 * tt));
+              }
+              fg.baseY = locZ * 0.45 - 0.102;
+            }
+          }
+        }
+        /* Keep root holder strictly level & grounded (stone pad + contact shadow + boots never tilt or lift!) */
+        fg.obj.rotation.set(0, 0, 0);
+        if (Number.isFinite(fg.baseY)) fg.obj.position.y = fg.baseY;
+
+        /* Only rotate the inner cardPivot smoothly on Y to face the viewer */
+        const rotTarget = fg.cardPivot || fg.obj;
         const targetYaw = fg.isSprite
           ? Math.atan2(camEye.x - fg.obj.position.x, camEye.z - fg.obj.position.z)
           : fg.baseRotY;
-        let dY = targetYaw - fg.obj.rotation.y;
+        let dY = targetYaw - rotTarget.rotation.y;
         while (dY > Math.PI) dY -= Math.PI * 2;
         while (dY < -Math.PI) dY += Math.PI * 2;
-        fg.obj.rotation.y += dY * faceAlpha;
-        fg.obj.rotation.x = 0;
-        fg.obj.rotation.z = 0;
+        rotTarget.rotation.y += dY * faceAlpha;
+
+        const bSc = fg.baseScale || fg.obj.scale.x || 0.60;
+        fg.obj.scale.set(bSc, bSc, bSc);
+        const breath = Math.sin(t * 1.65 + fg.phase) * 0.55;
+        const idleSway = Math.sin(t * 0.92 + fg.phase * 1.3) * 0.45;
+        const stepBob = isStrollingNow ? Math.sin(t * 3.8 + fg.phase) * 0.35 : 0.0;
 
         if (fg.greetTimer > 0) {
           fg.greetTimer = Math.max(0, fg.greetTimer - dt);
           const p = 1.0 - fg.greetTimer / (fg.greetDur || 2.4);
-          const pulse = Math.sin(p * Math.PI);
+          /* Smooth, dignified Northern Song waist bow (slow dip -> brief polite hold -> graceful rise) */
+          const bowCurve = Math.pow(Math.sin(p * Math.PI), 1.25);
+          if (fg.figAnim) {
+            fg.figAnim.value.set(bowCurve, idleSway * 0.35, breath * 0.5, 0.0);
+          }
           if (fg.greetRing && fg.ringMat) {
-            const ringScale = 1.0 + p * 2.1;
+            const ringScale = 1.0 + p * 2.0;
             fg.greetRing.scale.set(ringScale, ringScale, 1.0);
-            fg.ringMat.opacity = pulse * 0.56;
+            fg.ringMat.opacity = bowCurve * 0.46;
           }
           if (fg.cardMat?.uniforms?.uBaseColor) {
-            const boost = 1.0 + pulse * 0.14;
-            fg.cardMat.uniforms.uBaseColor.value.setRGB(boost, boost * 0.99, boost * 0.94);
+            const boost = 1.0 + bowCurve * 0.11;
+            fg.cardMat.uniforms.uBaseColor.value.setRGB(boost, boost * 0.99, boost * 0.95);
           }
         } else {
+          if (fg.figAnim) {
+            fg.figAnim.value.x = lerp(fg.figAnim.value.x, 0.0, Math.min(1, dt * 8.0));
+            fg.figAnim.value.y = lerp(fg.figAnim.value.y, idleSway, Math.min(1, dt * 6.0));
+            fg.figAnim.value.z = breath;
+            fg.figAnim.value.w = lerp(fg.figAnim.value.w, stepBob, Math.min(1, dt * 8.0));
+          }
           if (fg.ringMat && fg.ringMat.opacity > 0.004) {
             fg.ringMat.opacity = lerp(fg.ringMat.opacity, 0, Math.min(1, dt * 6.0));
           }
@@ -4660,29 +7008,197 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       }
     }
 
+    /* Rising gorge mist spray at West Cliff Waterfall */
+    if (slot.wfMist) {
+      const wm = slot.wfMist;
+      const ox = wm.origin[0], oy = wm.origin[1], oz = wm.origin[2];
+      const n = wm.seeds.length;
+      for (let i = 0; i < n; i++) {
+        const u = (wm.seeds[i] + t * 0.28 * (0.7 + 0.3 * flowEff)) % 1.0;
+        const ang = wm.seeds[i] * 28.0 + t * 0.6;
+        const rad = 0.25 + u * 0.95;
+        wm.pos[i * 3] = ox + Math.cos(ang) * rad;
+        wm.pos[i * 3 + 1] = oy + u * 1.45;
+        wm.pos[i * 3 + 2] = oz + Math.sin(ang) * rad * 0.7;
+      }
+      wm.geo.attributes.position.needsUpdate = true;
+      const eyeDistance = camera.position.distanceTo(slot.terrainMat.uniforms.uProjEye.value);
+      wm.opacity.value = 0.03 + 0.97 * THREE.MathUtils.smoothstep(eyeDistance, 0, 14);
+      wm.mat.opacity = clamp(0.26 + 0.12 * curMoodColors.mist, 0.16, 0.46) * wm.opacity.value;
+    }
+
+    /* Gentle curling chimney smoke from LeftVillage & ValleyManor */
+    if (slot.villageSmoke) {
+      const vs = slot.villageSmoke;
+      const n = vs.phase.length;
+      for (let i = 0; i < n; i++) {
+        const u = (vs.phase[i] + t * 0.085) % 1.0;
+        const ch = vs.chimneys[vs.home[i]];
+        vs.pos[i * 3] = ch[0] + u * 1.65 * windMul + Math.sin(t * 0.9 + i * 1.7) * 0.18 * u;
+        vs.pos[i * 3 + 1] = ch[1] + u * 2.35;
+        vs.pos[i * 3 + 2] = ch[2] + u * 0.95 * windMul + Math.cos(t * 0.8 + i * 1.3) * 0.14 * u;
+      }
+      vs.geo.attributes.position.needsUpdate = true;
+      vs.mat.opacity = clamp(0.18 * clamp(curMoodColors.paintGrade.x, 0.4, 1.0), 0.08, 0.24);
+    }
+
+    /* Daytime sunlit willow catkins / silk motes (fade out smoothly at night as fireflies awaken) */
+    if (slot.willowCatkins) {
+      const wc = slot.willowCatkins;
+      const dayMask = clamp(1.0 - (curMoodColors.lantern - 0.35) / 1.1, 0.0, 1.0) * (atmo.weather === 'rain' ? 0.15 : 1.0);
+      wc.mat.opacity = dayMask * 0.42;
+      if (dayMask > 0.03) {
+        const n = wc.seeds.length;
+        for (let i = 0; i < n; i++) {
+          const sd = wc.seeds[i];
+          wc.pos[i * 3] = wc.base[i * 3] + Math.sin(t * 0.38 * windMul + sd) * 1.15;
+          wc.pos[i * 3 + 1] = wc.base[i * 3 + 1] + Math.sin(t * 0.72 + sd * 1.9) * 0.42;
+          wc.pos[i * 3 + 2] = wc.base[i * 3 + 2] + Math.cos(t * 0.34 * windMul + sd * 1.4) * 0.95;
+        }
+        wc.geo.attributes.position.needsUpdate = true;
+      }
+    }
+
     stepBurstParticles(dt, windMul);
 
+    /* B3: Dignified Song Red-Crowned Cranes with real-time mountain peak avoidance across ALL 3 paintings! */
     for (const brd of craneFleet.birds) {
       if (brd.swoop > 0) brd.swoop = Math.max(0, brd.swoop - dt * 0.45);
-      const ang = t * brd.speed * (1.0 + brd.swoop * 0.9) + brd.phase;
+      const effSpd = brd.speed * (1.0 + brd.swoop * 0.85);
+      const ang = t * effSpd + brd.phase;
       const nx = brd.cx + Math.cos(ang) * brd.rx;
       const nz = brd.cz + Math.sin(ang * 2.0) * brd.rz * 0.55;
-      const glideCycle = Math.sin(t * 0.55 + brd.phase * 1.7);
-      const flapGain = Math.min(1.0, smoothstep((glideCycle + 0.35) / 0.85) + brd.swoop * 0.85);
-      const beat = Math.sin(t * (4.4 + brd.swoop * 3.5) + brd.phase * 3.1);
-      const flap = beat * (0.10 + 0.44 * flapGain) + (1.0 - flapGain) * 0.10;
-      const lift = -beat * 0.08 * flapGain - Math.sin(brd.swoop * Math.PI) * 1.4;
-      const ny = brd.cy + Math.sin(ang * 1.3) * 0.75 + lift + (currentTheme === 2 ? 12.0 : 0);
-      const dx = -Math.sin(ang) * brd.rx * brd.speed;
-      const dz = Math.cos(ang * 2.0) * 2.0 * brd.rz * 0.55 * brd.speed;
-      const ddx = -Math.cos(ang) * brd.rx * brd.speed * brd.speed;
-      const bank = clamp(ddx * 0.65 + brd.swoop * 0.25, -0.38, 0.38);
+      const dx = -Math.sin(ang) * brd.rx * effSpd;
+      const dz = Math.cos(ang * 2.0) * 2.0 * brd.rz * 0.55 * effSpd;
+      const spdXZ = Math.hypot(dx, dz) + 0.05;
+      /* Look ahead 2.5m along flight vector so cranes gracefully thermal-climb BEFORE reaching mountain ridges! */
+      const laX = nx + (dx / spdXZ) * 2.5, laZ = nz + (dz / spdXZ) * 2.5;
+      const ridgeH = Math.max(sampleAvianObstacleH(nx, nz, 1.35), sampleAvianObstacleH(laX, laZ, 1.35));
+      const minSafeY = ridgeH + 2.6;
+
+      const glideCycle = Math.sin(t * 0.42 + brd.phase * 1.7);
+      const needClimb = Number.isFinite(brd.curY) && minSafeY > brd.curY + 0.35;
+      const flapGain = Math.min(1.0, smoothstep((glideCycle + 0.15) / 0.75) + brd.swoop * 0.85 + (needClimb ? 0.55 : 0.0));
+      brd.wingPh = (brd.wingPh || 0) + dt * (3.6 + brd.swoop * 3.0 + (needClimb ? 1.1 : 0.0));
+      const asym = Math.sin(brd.wingPh) + 0.24 * Math.sin(brd.wingPh * 2.0 - 0.45);
+      const flap = asym * (0.07 + 0.36 * flapGain) - (1.0 - flapGain) * 0.11;
+      const lift = asym * 0.065 * flapGain - Math.sin(brd.swoop * Math.PI) * 1.15;
+      const baseNy = brd.cy + Math.sin(ang * 1.3) * 0.75 + lift + (currentTheme === 2 ? 12.0 : 0);
+      const targetNy = Math.max(baseNy, minSafeY);
+      brd.curY = Number.isFinite(brd.curY) ? lerp(brd.curY, targetNy, Math.min(1, dt * (targetNy > brd.curY ? 4.2 : 1.6))) : targetNy;
+      const ny = Math.max(brd.curY, ridgeH + 1.85);
+      const dy = Number.isFinite(brd.prevY) && dt > 1e-4 ? (ny - brd.prevY) / dt : 0;
+      brd.prevY = ny;
+
+      const yaw = Math.atan2(dx, dz);
+      let dYaw = yaw - (brd.prevYaw ?? yaw);
+      while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+      while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+      brd.prevYaw = yaw;
+      const yawRate = dt > 1e-4 ? dYaw / dt : 0;
+      brd.bank = lerp(brd.bank || 0, clamp(-yawRate * 0.92 - brd.swoop * 0.18, -0.40, 0.40), Math.min(1, dt * 4.2));
+      brd.pitch = lerp(brd.pitch || 0, clamp(-Math.atan2(dy, spdXZ) * 0.65, -0.26, 0.24), Math.min(1, dt * 4.2));
+      brd.mesh.rotation.order = 'YXZ';
       brd.mesh.position.set(nx, ny, nz);
-      brd.mesh.rotation.y = Math.atan2(dx, dz);
-      brd.mesh.rotation.z = bank;
-      if (brd.leftWing) brd.leftWing.rotation.z = flap;
-      if (brd.rightWing) brd.rightWing.rotation.z = -flap;
+      brd.mesh.rotation.set(brd.pitch, yaw, brd.bank);
+      if (brd.leftWing) {
+        brd.leftWing.rotation.z = flap;
+        brd.leftWing.rotation.x = -Math.cos(brd.wingPh) * 0.08 * flapGain;
+      }
+      if (brd.rightWing) {
+        brd.rightWing.rotation.z = -flap;
+        brd.rightWing.rotation.x = -Math.cos(brd.wingPh) * 0.08 * flapGain;
+      }
     }
+  }
+
+  function isUnderBridgeDeck(x, z) {
+    const cR = Math.cos(-0.03), sR = Math.sin(-0.03);
+    const lx = ((x + 5.50) * cR - (z + 15.0) * sR) / 0.45;
+    const lz = ((x + 5.50) * sR + (z + 15.0) * cR) / 0.45;
+    if (Math.abs(lx) <= 1.35 && Math.abs(lz) <= 2.55) return true;
+    if (Math.abs(lx) <= 11.4 && Math.abs(lz) <= 1.25) return true;
+    return false;
+  }
+  function isOpenKoiWater(slot, x, z, minDepth = -0.20) {
+    if (!slot) return false;
+    if (x < -36 || x > 22 || z < -46 || z > 10) return false;
+    if (sampleTerrainH(slot, x, z) >= minDepth) return false;
+    if (slot.cfg.id === 0 && isUnderBridgeDeck(x, z)) return false;
+    if (slot.cfg.id === 0 && Math.hypot(x + 27.15, z + 10.65) < 1.05) return false;
+    return true;
+  }
+  function hasClearWaterPath(slot, x0, z0, x1, z1) {
+    const dist = Math.hypot(x1 - x0, z1 - z0);
+    const steps = Math.max(3, Math.ceil(dist / 0.65));
+    for (let i = 1; i < steps; i++) {
+      const f = i / steps;
+      if (sampleTerrainH(slot, x0 + (x1 - x0) * f, z0 + (z1 - z0) * f) > -0.10) return false;
+    }
+    return true;
+  }
+  function findKoiFeedSpot(slot) {
+    if (!slot || slot.cfg.id !== 0 || !slot.koiBait || !slot.koiSchool) {
+      return { ok: false, reason: 'unsupported' };
+    }
+    if (mode === 'cinema') return { ok: false, reason: 'cinema' };
+
+    let ox, oz, oy, fx, fz, minReach, maxReach;
+    if (mode === 'boat' && slot.tourBoat) {
+      ox = slot.tourBoat.obj.position.x;
+      oz = slot.tourBoat.obj.position.z;
+      oy = 0.25;
+      const lx = camTarget.x - camEye.x, lz = camTarget.z - camEye.z;
+      const lLen = Math.hypot(lx, lz);
+      if (lLen > 1e-3) { fx = lx / lLen; fz = lz / lLen; }
+      else { fx = Math.sin(slot.tourBoat.heading); fz = Math.cos(slot.tourBoat.heading); }
+      minReach = 1.45;
+      maxReach = 3.6;
+    } else if (mode === 'walk') {
+      ox = walk.x;
+      oz = walk.z;
+      oy = walk.y;
+      fx = Math.sin(walk.curYaw);
+      fz = Math.cos(walk.curYaw);
+      if (oy > 2.15) return { ok: false, reason: 'too_high' };
+      minReach = walk.surface === 'bridge' ? 1.35 : 1.05;
+      maxReach = walk.surface === 'bridge' ? 3.8 : 4.2;
+    } else {
+      ox = camEye.x;
+      oz = camEye.z;
+      oy = camEye.y;
+      if (oy > 3.6) return { ok: false, reason: 'too_high' };
+      const lx = camTarget.x - camEye.x, lz = camTarget.z - camEye.z;
+      const lLen = Math.hypot(lx, lz);
+      if (lLen > 1e-3) { fx = lx / lLen; fz = lz / lLen; }
+      else { fx = 0; fz = -1; }
+      minReach = 1.4;
+      maxReach = 4.6;
+    }
+
+    const baseAng = Math.atan2(fx, fz);
+    const angleOffsets = [0, 0.26, -0.26, 0.56, -0.56, 0.92, -0.92, 1.32, -1.32, 1.75, -1.75, 2.25, -2.25];
+    const distSteps = [minReach + 0.35, minReach + 1.05, minReach + 1.85, maxReach];
+    for (const dAng of angleOffsets) {
+      const a = baseAng + dAng;
+      const dx = Math.sin(a), dz = Math.cos(a);
+      for (const dist of distSteps) {
+        if (dist > maxReach) continue;
+        const tx = ox + dx * dist;
+        const tz = oz + dz * dist;
+        if (!isOpenKoiWater(slot, tx, tz, -0.22)) continue;
+        const midH = sampleTerrainH(slot, (ox + tx) * 0.5, (oz + tz) * 0.5);
+        if (midH > oy + 0.85) continue;
+        if (mode === 'boat' && slot.tourBoat && Math.hypot(tx - ox, tz - oz) < 1.35) continue;
+        const spotName = mode === 'boat' ? '舟舷碧波'
+          : (mode === 'walk' && Math.hypot(ox + 27.15, oz + 10.65) < 2.2) ? '水榭临波'
+          : mode === 'walk' && walk.surface === 'bridge' ? '长桥栏外'
+          : mode === 'walk' && walk.surface === 'pier' ? '柳岸渡口'
+          : '岸边浅湾';
+        return { ok: true, x: tx, z: tz, spotName };
+      }
+    }
+    return { ok: false, reason: 'far_from_water' };
   }
 
   function emitCameraState() {
@@ -4763,42 +7279,254 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       }
     }
 
+    /* N3: Pavilion "凭栏小坐" seat prompt when walking inside bridge pavilion north balcony or west water pavilion */
+    if (mode === 'walk' && currentTheme === 0 && !boatPrompt) {
+      if (walk.seated) {
+        interactPrompt = { kind: 'stand', key: 'E', label: `起身漫步 · ${walk.seatName || '凭栏小坐'}` };
+      } else {
+        for (let si = 0; si < QIANLI_SEATS.length; si++) {
+          const st = QIANLI_SEATS[si];
+          const sd = Math.hypot(st.x - camEye.x, st.z - camEye.z);
+          if (sd <= st.radius) {
+            const anchor = new THREE.Vector3(st.x, st.y + 0.52, st.z);
+            anchor.project(camera);
+            if (anchor.z >= -1 && anchor.z <= 1) {
+              const sx = anchor.x * 0.5 + 0.5, sy = -anchor.y * 0.5 + 0.5;
+              if (sx > 0.05 && sx < 0.95 && sy > 0.08 && sy < 0.88) {
+                boatPrompt = {
+                  state: 'ready', kind: 'sit', seatIndex: si,
+                  x: clamp(sx, 0.12, 0.88), y: clamp(sy, 0.14, 0.84),
+                  key: 'E', title: '凭栏小坐', sub: st.name, dist: sd
+                };
+              }
+            }
+            break;
+          }
+        }
+      }
+    }
+
     if (boatPrompt?.state === 'ready') {
       activePromptAction = boatPrompt.kind === 'figure'
         ? { kind: 'figure', figureIndex: boatPrompt.figureIndex }
-        : { kind: 'boat' };
+        : boatPrompt.kind === 'sit'
+          ? { kind: 'sit', seatIndex: boatPrompt.seatIndex }
+          : { kind: 'boat' };
     } else if (interactPrompt?.kind === 'boat') {
       activePromptAction = { kind: 'boat' };
     } else {
       activePromptAction = null;
     }
 
-    const curStop = tb ? getTourStopForT(tb, tb.t).stop : null;
+    const curStopInfo = tb ? getTourStopForT(tb, tb.t) : { idx: -1, stop: null };
+    const curStop = curStopInfo.stop;
+    const fwdN = fwd.lengthSq() > 1e-6 ? fwd.clone().normalize() : new THREE.Vector3(0, 0, -1);
+    const rightN = new THREE.Vector3().crossVectors(fwdN, new THREE.Vector3(0, 1, 0));
+    if (rightN.lengthSq() > 1e-6) rightN.normalize(); else rightN.set(1, 0, 0);
+    /* Acoustic shelter occlusion: under barge canopy, central cruciform bridge pavilion, or west water pavilion */
+    let shelterAmt = 0.0;
+    let onBridge = false;
+    if (mode === 'boat') {
+      shelterAmt = boatCtrl.camMode === 'first' ? 0.92 : 0.25;
+    } else if (mode === 'walk' && currentTheme === 0) {
+      onBridge = walk.surface === 'bridge';
+      const dxB = walk.x + 5.50, dzB = walk.z + 15.0;
+      const inBridgePav = Math.abs(dxB) <= 1.25 && Math.abs(dzB) <= 1.35 && walk.y <= 1.35;
+      const inWaterPav = Math.hypot(walk.x + 27.15, walk.z + 10.65) <= 1.35 && walk.y <= 1.05;
+      if (inBridgePav || inWaterPav) shelterAmt = 1.0;
+    }
+    const treasurePins = currentTheme === 0
+      ? QIANLI_TREASURES.map((tr) => {
+          const v = new THREE.Vector3(...tr.xyz);
+          const dist = camEye.distanceTo(v);
+          v.project(camera);
+          if (v.z > 1 || v.z < -1) return null;
+          return [v.x * 0.5 + 0.5, -v.y * 0.5 + 0.5, dist];
+        })
+      : [];
     callbacks.onCamera?.({
+      theme: currentTheme,
       mode, site: activeSite, running: guideRunning, exploded,
-      eye: [camEye.x, camEye.y, camEye.z], heading, uv: worldToUV(camEye.x, camEye.z), pins,
-      walkState: mode === 'walk' ? { grounded: walk.grounded, surface: walk.surface, vy: walk.vy, jumpsLeft: walk.jumpsLeft, locked: walk.pointerLocked } : null,
-      boatState: mode === 'boat' && tb ? { name: tb.name, running: boatCtrl.running, stopName: curStop?.name || '水路巡游', speed: tb.speedWorld, speedMul: boatCtrl.speedMul, flowSpeed: envState.flowSpeed, progress: tb.t } : null,
+      eye: [camEye.x, camEye.y, camEye.z],
+      target: [camTarget.x, camTarget.y, camTarget.z],
+      forward: [fwdN.x, fwdN.y, fwdN.z],
+      camRight: [rightN.x, rightN.y, rightN.z],
+      heading, uv: worldToUV(camEye.x, camEye.z, camEye.y), pins, treasurePins,
+      walkState: mode === 'walk' ? { grounded: walk.grounded, surface: walk.surface, vy: walk.vy, jumpsLeft: walk.jumpsLeft, locked: walk.pointerLocked, seated: walk.seated, seatName: walk.seatName } : null,
+      boatState: mode === 'boat' && tb ? { name: tb.name, running: boatCtrl.running, freeHelm: boatCtrl.freeHelm, camMode: boatCtrl.camMode, stopIdx: curStopInfo.idx, stopCount: tb.stops?.length || 0, stopName: boatCtrl.freeHelm ? '自由掌舵' : (curStop?.name || '水路巡游'), speed: tb.speedWorld, speedMul: boatCtrl.speedMul, flowSpeed: envState.flowSpeed, progress: tb.t } : null,
       envState: { flowSpeed: envState.flowSpeed, windStrength: envState.windStrength, lanternsOn: curMoodColors.lantern > 0.9 },
       interactPrompt,
       boatPrompt,
+      canFeedKoi: currentTheme === 0 ? findKoiFeedSpot(slot).ok : false,
+      shelterAmt,
+      onBridge,
       flowSpeed: envState.flowSpeed,
       windStrength: envState.windStrength,
       boatSpeed: mode === 'boat' && tb ? tb.speedWorld : 0,
+      fps: curFps,
+      loaded: Boolean(slot.loaded),
       waterfallPos: wf,
       distanceToWater: Math.max(0, camEye.y), distanceToPeak: distPeak, distanceToWaterfall: distWF
     });
   }
 
+  const reflTargetTmp = new THREE.Vector3();
+  const lastReflEye = new THREE.Vector3(999, 999, 999);
+  const lastReflTgt = new THREE.Vector3(999, 999, 999);
+  let frameIdx = 0;
+
+  /* 2A + G2: Real-Time Near-Shore Directional Sun Shadow Pass with Alpha-Cutout Dappled Leaf Shadows! */
+  const foliageShadowMatCache = new WeakMap();
+  function getAlphaShadowMat(tex) {
+    if (!tex) return sunShadowMat;
+    if (foliageShadowMatCache.has(tex)) return foliageShadowMatCache.get(tex);
+    const m = new THREE.ShaderMaterial({
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: /* glsl */`
+        varying vec2 vUv;
+        uniform sampler2D uMap;
+        void main() {
+          if (texture2D(uMap, vUv).a < 0.28) discard;
+          float d = clamp(gl_FragCoord.z, 0.0, 1.0);
+          vec4 enc = fract(vec4(1.0, 255.0, 65025.0, 16581375.0) * d);
+          enc -= enc.yzww * vec4(1.0/255.0, 1.0/255.0, 1.0/255.0, 0.0);
+          gl_FragColor = enc;
+        }
+      `,
+      uniforms: { uMap: { value: tex } },
+      side: THREE.DoubleSide
+    });
+    foliageShadowMatCache.set(tex, m);
+    return m;
+  }
+
+  function renderSunShadow(force = false) {
+    const canShadow = currentTheme === 0 && qualityMode !== 'eco' && blueprintAmt < 0.5 && shared.uSunDir.value.y > 0.14;
+    shared.uHasSunShadow.value = canShadow ? 1.0 : 0.0;
+    if (!canShadow) return;
+    if (!force && (frameIdx % 2 !== 0)) return;
+    const slot = themeSlots[currentTheme];
+    if (!slot || !slot.loaded) return;
+
+    sunShadowCam.position.copy(sunShadowCenter).addScaledVector(shared.uSunDir.value, 36.0);
+    sunShadowCam.lookAt(sunShadowCenter);
+    sunShadowCam.updateMatrixWorld(true);
+    shared.uSunShadowMatrix.value.multiplyMatrices(sunShadowCam.projectionMatrix, sunShadowCam.matrixWorldInverse);
+
+    /* Unbind sunShadowRT.texture from shared uniform while sunShadowRT is the active framebuffer (prevents WebGL feedback loop!) */
+    shared.uSunShadowMap.value = defaultHeightTex;
+
+    const prevOverride = scene.overrideMaterial;
+    const folMeshes = slot.foliageShadowMeshes || [];
+    const folSet = new Set(folMeshes);
+    const hideList = [waterMesh, skyMesh, weatherPoints, burstPoints, craneFleet.group,
+      slot.cloudGroup, slot.glowGroup, slot.sunbeams?.group, slot.koiSchool?.group, slot.riverLanterns?.group,
+      ...(slot.groundShadows || []), ...(slot.figures || []).map((f) => f.obj), ...folMeshes];
+    const prevVis = hideList.map((o) => (o ? o.visible : false));
+    hideList.forEach((o) => { if (o) o.visible = false; });
+
+    scene.overrideMaterial = sunShadowMat;
+    const prevRT = renderer.getRenderTarget();
+    const prevClearCol = renderer.getClearColor(_clearColTmp);
+    const prevClearAlpha = renderer.getClearAlpha();
+    renderer.setRenderTarget(sunShadowRT);
+    renderer.setClearColor(0xffffff, 1);
+    renderer.clear();
+    renderer.render(scene, sunShadowCam);
+    scene.overrideMaterial = prevOverride;
+
+    /* G2: Second lightweight pass for alpha-cutout foliage (dappled leafy willow/pine shadows, zero non-foliage draws!) */
+    if (folMeshes.length) {
+      const prevAutoClear = renderer.autoClear;
+      renderer.autoClear = false;
+      const savedMats = [];
+      const opaqueHidden = [];
+      slot.root.traverse((o) => {
+        if (o.isMesh && o.visible && !folSet.has(o)) {
+          opaqueHidden.push(o);
+          o.visible = false;
+        }
+      });
+      folMeshes.forEach((fm) => {
+        fm.visible = true;
+        savedMats.push(fm.material);
+        const mapTex = Array.isArray(fm.material) ? fm.material[0]?.uniforms?.uMap?.value : fm.material?.uniforms?.uMap?.value;
+        fm.material = getAlphaShadowMat(mapTex);
+      });
+      renderer.render(scene, sunShadowCam);
+      folMeshes.forEach((fm, idx) => { fm.material = savedMats[idx]; });
+      opaqueHidden.forEach((o) => { o.visible = true; });
+      renderer.autoClear = prevAutoClear;
+    }
+
+    renderer.setClearColor(prevClearCol, prevClearAlpha);
+    renderer.setRenderTarget(prevRT);
+    hideList.forEach((o, i) => { if (o) o.visible = prevVis[i]; });
+    shared.uSunShadowMap.value = sunShadowRT.texture;
+  }
+
+  /* 4A: Adaptive Planar Reflection Throttle (skips redundant odd frames when camera is still or in standard mode) */
+  function renderPlanarReflection(force = false) {
+    const canRefl = planarReflEnabled && currentTheme === 0 && camera.position.y > 0.08 && blueprintAmt < 0.85;
+    waterUniforms.uHasPlanarRefl.value = canRefl ? 1.0 : 0.0;
+    if (!canRefl) return;
+    const camMoved = lastReflEye.distanceToSquared(camera.position) + lastReflTgt.distanceToSquared(camTarget);
+    if (!force && (frameIdx % 2 !== 0) && (qualityMode === 'standard' || camMoved < 0.00015)) return;
+    lastReflEye.copy(camera.position);
+    lastReflTgt.copy(camTarget);
+
+    reflectCamera.fov = camera.fov;
+    reflectCamera.aspect = camera.aspect;
+    reflectCamera.near = camera.near;
+    reflectCamera.far = camera.far;
+    reflectCamera.updateProjectionMatrix();
+    reflectCamera.position.set(camera.position.x, -camera.position.y, camera.position.z);
+    reflTargetTmp.set(camTarget.x, -camTarget.y, camTarget.z);
+    reflectCamera.up.set(-camera.up.x, camera.up.y, -camera.up.z);
+    reflectCamera.lookAt(reflTargetTmp);
+    skyMesh.position.copy(reflectCamera.position);
+    waterMesh.visible = false;
+    const slot = themeSlots[currentTheme];
+    const koiGrp = slot?.koiSchool?.group;
+    const prevKoiVis = koiGrp ? koiGrp.visible : false;
+    if (koiGrp) koiGrp.visible = false;
+    shared.uClipBelowWater.value = 1.0;
+    const prevRT = renderer.getRenderTarget();
+    renderer.setRenderTarget(reflectRT);
+    renderer.clear();
+    renderer.render(scene, reflectCamera);
+    renderer.setRenderTarget(prevRT);
+    shared.uClipBelowWater.value = 0.0;
+    waterMesh.visible = true;
+    if (koiGrp) koiGrp.visible = prevKoiVis;
+    skyMesh.position.copy(camera.position);
+  }
+
   function frame(now) {
     if (!active) return;
+    /* S2: Zero-burn background tab sleep — skip rendering while tab is hidden */
+    if (document.hidden) {
+      lastNow = 0;
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
+    frameIdx++;
     const dt = lastNow ? Math.min(0.14, (now - lastNow) / 1000) : 0.016;
     lastNow = now;
+    fpsCount++;
+    fpsAccum += dt;
+    if (fpsAccum >= 0.45) {
+      curFps = Math.round(fpsCount / fpsAccum);
+      fpsCount = 0;
+      fpsAccum = 0;
+    }
     shared.uTime.value += dt;
     stepAtmosphere(dt);
     stepCamera(dt);
     stepLivingActors(shared.uTime.value, dt);
-    renderer.render(scene, camera);
+    renderSunShadow(false);
+    renderPlanarReflection(false);
+    renderSceneToScreen();
     emitCameraState();
     rafId = requestAnimationFrame(frame);
   }
@@ -4807,27 +7535,68 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
   snapAtmosphereImmediate();
   resize();
 
+  function cleanupActiveRig(reMoorBoat = true) {
+    if (document.pointerLockElement === canvas) {
+      try { document.exitPointerLock(); } catch {}
+    }
+    walk.pointerLocked = false;
+    if (mode === 'boat') {
+      const slot = themeSlots[currentTheme];
+      const tb = slot?.tourBoat;
+      boatCtrl.returnToWalk = false;
+      if (reMoorBoat && tb?.dockAtStart) {
+        tb.moored = true;
+        tb.t = 0.0;
+        tb.launchEase = 0.0;
+        tb.speedWorld = 0.0;
+        tb.heading = tb.dockHeading;
+        tb.obj.position.set(tb.dockPos.x, -0.02, tb.dockPos.z);
+        tb.obj.rotation.set(0, tb.dockHeading, 0);
+        waterUniforms.uBoatWake.value.set(tb.dockPos.x, tb.dockPos.z, tb.dockHeading, 0.0);
+      } else {
+        waterUniforms.uBoatWake.value.w = 0.0;
+      }
+      callbacks.onBoatEvent?.('exit', { name: tb?.name || '游览画舫', docked: Boolean(reMoorBoat && tb?.dockAtStart) });
+    }
+  }
+
   return {
     select(i) {
+      cleanupActiveRig(true);
       applyThemeImmediate(i);
       const cfg = THEME_CONFIGS[currentTheme];
       camEye.set(...cfg.defaultEye); camTarget.set(...cfg.defaultTarget); camFov = cfg.defaultFov || 44;
       mode = 'free'; activeSite = -1; guideRunning = false; exploded = false; blueprintAmt = 0; fly = null;
+      dayCycleOn = false; manualTimeOfDay = null; liveDofAmt = 0;
       camBlend.active = false; freeVel.set(0, 0, 0);
-      if (typeof WORKS !== 'undefined' && WORKS[currentTheme]?.defaultAtmosphere) atmo = { ...WORKS[currentTheme].defaultAtmosphere };
+      if (typeof WORKS !== 'undefined' && WORKS[currentTheme]?.defaultAtmosphere) atmo = { ...WORKS[currentTheme].defaultAtmosphere, season: 'spring' };
+      shared.uSeasonAutumn.value = 0.0;
       snapAtmosphereImmediate();
     },
     enter() {
       resize(); ensureThemeLoaded(currentTheme);
       const cfg = THEME_CONFIGS[currentTheme];
-      camEye.set(...cfg.defaultEye); camTarget.set(...cfg.defaultTarget); camFov = cfg.defaultFov || 44;
       mode = 'free'; activeSite = -1; guideRunning = false; exploded = false; fly = null;
+      dayCycleOn = false; manualTimeOfDay = null; liveDofAmt = 0;
+      atmo.season = 'spring'; shared.uSeasonAutumn.value = 0.0;
       camBlend.active = false; freeVel.set(0, 0, 0);
+      if (currentTheme === 0) {
+        /* 3A: Ceremonial scroll-unrolling swoop from cloud-level down to classic front scroll vantage */
+        camEye.set(-14.5, 16.2, 29.5);
+        camTarget.set(-2.0, 5.4, -15.0);
+        camFov = 48;
+        startFlyTo(cfg.defaultEye, cfg.defaultTarget, cfg.defaultFov || 42, 2.2);
+      } else {
+        camEye.set(...cfg.defaultEye); camTarget.set(...cfg.defaultTarget); camFov = cfg.defaultFov || 44;
+      }
       snapAtmosphereImmediate();
       if (!active) { active = true; lastNow = 0; rafId = requestAnimationFrame(frame); }
     },
     exit() {
       if (mode === 'boat') exitBoatMode(false);
+      else cleanupActiveRig(false);
+      dayCycleOn = false; manualTimeOfDay = null; liveDofAmt = 0;
+      atmo.season = 'spring'; shared.uSeasonAutumn.value = 0.0;
       hoverPrompt = null;
       waterUniforms.uBoatWake.value.w = 0;
       active = false; guideRunning = false; cancelAnimationFrame(rafId);
@@ -4836,6 +7605,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       const sites = (typeof FIELD_GUIDES !== 'undefined' && FIELD_GUIDES[currentTheme]?.sites) || [];
       const s = sites[siteIdx];
       if (!s) return;
+      cleanupActiveRig(true);
       mode = 'site'; activeSite = siteIdx; guideRunning = false;
       const targetPt = [s.xyz[0], (s.relative || 2.0), s.xyz[2]];
       const eyeOffset = s.eye || [4.5, 2.2, 7.0];
@@ -4851,17 +7621,19 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       const w = typeof WORKS !== 'undefined' ? WORKS[currentTheme] : null;
       const preset = w && w.sanyuan && w.sanyuan[kind];
       if (!preset) return;
+      cleanupActiveRig(true);
       mode = 'free'; activeSite = -1; guideRunning = false;
       startFlyTo(preset.eye, preset.target, preset.fov ? clamp(preset.fov * 84, 38, 58) : 44, 1.3);
     },
     setAtmosphere(patch) { atmo = { ...atmo, ...patch }; },
-    guide() { mode = 'guide'; activeSite = -1; guideRunning = true; fly = null; callbacks.onTravel?.(guideProgress, true); },
+    guide() { cleanupActiveRig(true); mode = 'guide'; activeSite = -1; guideRunning = true; fly = null; callbacks.onTravel?.(guideProgress, true); },
     toggle() {
-      if (mode !== 'guide') { mode = 'guide'; activeSite = -1; guideRunning = true; fly = null; }
+      if (mode !== 'guide') { cleanupActiveRig(true); mode = 'guide'; activeSite = -1; guideRunning = true; fly = null; }
       else guideRunning = !guideRunning;
       callbacks.onTravel?.(guideProgress, guideRunning);
     },
     seek(p) {
+      cleanupActiveRig(true);
       mode = 'guide'; guideRunning = false; guideProgress = clamp(p, 0, 1);
       const sample = sampleGuideSpline(guideProgress);
       camEye.copy(sample.eye); camTarget.copy(sample.target);
@@ -4890,6 +7662,400 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       boatCtrl.running = !boatCtrl.running;
       return boatCtrl.running;
     },
+    toggleBoatHelm() {
+      if (mode !== 'boat') return false;
+      boatCtrl.freeHelm = !boatCtrl.freeHelm;
+      boatCtrl.helmVel = 0;
+      boatCtrl.helmTurn = 0;
+      if (!boatCtrl.freeHelm) {
+        snapTourBoatToNearestCurveT(themeSlots[currentTheme]);
+        boatCtrl.running = true;
+      }
+      return boatCtrl.freeHelm;
+    },
+    setBloom(on) {
+      bloomEnabled = Boolean(on);
+      return bloomEnabled;
+    },
+    releaseRiverLantern() {
+      const slot = themeSlots[currentTheme];
+      if (!slot || !slot.riverLanterns) return false;
+      const fwd = camTarget.clone().sub(camEye).setY(0);
+      if (fwd.lengthSq() > 1e-5) fwd.normalize(); else fwd.set(0, 0, -1);
+      let lx = camEye.x + fwd.x * 2.2, lz = camEye.z + fwd.z * 2.2;
+      if (sampleRealTerrainH(slot, lx, lz, 0) > -0.05) {
+        /* Fallback to serene open water beside bridge/cove */
+        lx = -7.6 + (Math.random() - 0.5) * 3.0;
+        lz = -17.6 - Math.random() * 1.8;
+      }
+      if (slot.riverLanterns.list.length >= 16) {
+        const old = slot.riverLanterns.list.shift();
+        slot.riverLanterns.group.remove(old.group);
+        old.haloMat?.dispose?.();
+      }
+      const grp = new THREE.Group();
+      if (slot.riverLanternTpl) {
+        /* E1: Clone pre-stylized multi-petal Song Lotus River Lantern (shared ShaderMaterials, zero leaks!) */
+        grp.add(slot.riverLanternTpl.clone(true));
+      } else {
+        const baseM = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.09, 0.035, 10),
+          new THREE.MeshBasicMaterial({ color: 0x3b5d44 })
+        );
+        const petalMat = new THREE.MeshBasicMaterial({ color: 0xf4a89c, side: THREE.DoubleSide });
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const p = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.11, 4), petalMat);
+          p.position.set(Math.cos(a) * 0.085, 0.048, Math.sin(a) * 0.085);
+          p.rotation.z = -Math.cos(a) * 0.58;
+          p.rotation.x = Math.sin(a) * 0.58;
+          grp.add(p);
+        }
+        const flame = new THREE.Mesh(
+          new THREE.SphereGeometry(0.036, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0xffe49a })
+        );
+        flame.position.y = 0.068;
+        grp.add(baseM, flame);
+      }
+      const haloMat = new THREE.SpriteMaterial({
+        map: glowTex, color: 0xffbc5e, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const halo = new THREE.Sprite(haloMat);
+      halo.position.y = 0.10;
+      halo.scale.set(0.68, 0.68, 1);
+      grp.add(halo);
+      grp.position.set(lx, 0.016, lz);
+      slot.riverLanterns.group.add(grp);
+      slot.riverLanterns.list.push({ group: grp, haloMat, x: lx, z: lz, age: 0, seed: Math.random() * 10, ripTimer: 0.5 });
+      spawnRipple(lx, lz, 0.55);
+      return true;
+    },
+    canFeedKoi() {
+      return findKoiFeedSpot(themeSlots[currentTheme]).ok;
+    },
+    feedKoi() {
+      const slot = themeSlots[currentTheme];
+      const spot = findKoiFeedSpot(slot);
+      if (!spot.ok) return { ok: false, reason: spot.reason || 'far_from_water' };
+      const bx = spot.x, bz = spot.z;
+      slot.koiBait.active = true;
+      slot.koiBait.x = bx;
+      slot.koiBait.z = bz;
+      slot.koiBait.timer = 15.0;
+      slot.koiBait.seq = (slot.koiBait.seq || 0) + 1;
+      const seq = slot.koiBait.seq;
+      for (let i = 0; i < 18; i++) {
+        let cx = bx, cz = bz;
+        for (let tries = 0; tries < 8; tries++) {
+          const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.54;
+          const tx = bx + Math.cos(a) * r, tz = bz + Math.sin(a) * r;
+          if (isOpenKoiWater(slot, tx, tz, -0.18)) { cx = tx; cz = tz; break; }
+        }
+        slot.koiBait.crumbs[i].x = cx;
+        slot.koiBait.crumbs[i].z = cz;
+        slot.koiBait.crumbs[i].alive = true;
+        slot.koiBait.crumbs[i].phase = Math.random() * Math.PI * 2;
+        slot.koiBait.pos[i * 3] = cx;
+        slot.koiBait.pos[i * 3 + 1] = 0.026;
+        slot.koiBait.pos[i * 3 + 2] = cz;
+      }
+
+      /* Attract nearby reachable koi right to player's spot; if player is at a new shoreline/pier/boat spot,
+         gracefully emerge a shimmering school from deeper water 2.3-4.2m away to glide right up to the player! */
+      let attractedCount = 0;
+      if (slot.koiSchool) {
+        const fish = slot.koiSchool.fish;
+        const nearby = [];
+        const distant = [];
+        fish.forEach((kf) => {
+          const d = Math.hypot((kf.x ?? kf.cx) - bx, (kf.z ?? kf.cz) - bz);
+          if (d < 8.5 && hasClearWaterPath(slot, kf.x ?? kf.cx, kf.z ?? kf.cz, bx, bz)) {
+            nearby.push({ kf, d });
+          } else {
+            distant.push({ kf, d });
+          }
+        });
+        nearby.sort((a, b) => a.d - b.d);
+        nearby.forEach(({ kf }, idx) => {
+          kf.baitTag = seq;
+          kf.targetCrumb = -1;
+          kf.reactDelay = 0.08 + idx * 0.10;
+          kf.cx = lerp(kf.cx, bx, 0.55);
+          kf.cz = lerp(kf.cz, bz, 0.55);
+          attractedCount++;
+        });
+        const needMore = Math.max(0, 7 - attractedCount);
+        if (needMore > 0 && distant.length) {
+          distant.sort((a, b) => b.d - a.d);
+          const outDir = Math.atan2(bx - camEye.x, bz - camEye.z);
+          for (let k = 0; k < Math.min(needMore, distant.length); k++) {
+            const kf = distant[k].kf;
+            let sx = bx, sz = bz, placed = false;
+            for (let tries = 0; tries < 14; tries++) {
+              const spread = (tries < 8)
+                ? outDir + ((k % 2 ? 1 : -1) * (0.25 + (tries * 0.24)))
+                : (tries * 0.78 + k * 0.9);
+              const rad = 2.2 + (k % 3) * 0.62 + (tries % 3) * 0.35;
+              const tx = bx + Math.sin(spread) * rad;
+              const tz = bz + Math.cos(spread) * rad;
+              if (isOpenKoiWater(slot, tx, tz, -0.26) && hasClearWaterPath(slot, tx, tz, bx, bz)) {
+                sx = tx; sz = tz; placed = true; break;
+              }
+            }
+            if (placed) {
+              kf.x = sx;
+              kf.z = sz;
+              kf.y = -0.14; /* Smoothly rises from deeper water as it swims toward the player! */
+              kf.yaw = Math.atan2(bx - sx, bz - sz);
+              kf.wanderYaw = kf.yaw;
+              kf.speed = 0.42;
+              kf.cx = bx;
+              kf.cz = bz;
+              kf.baitTag = seq;
+              kf.targetCrumb = -1;
+              kf.reactDelay = 0.14 + k * 0.16;
+              attractedCount++;
+            }
+          }
+        }
+      }
+      slot.koiBait.geo.attributes.position.needsUpdate = true;
+      slot.koiBait.pts.visible = true;
+      spawnRipple(bx, bz, 0.58);
+      spawnRipple(bx + 0.24, bz - 0.18, 0.32);
+      emitBurst(new THREE.Vector3(bx, 0.05, bz), 'splash', 7);
+      return { ok: true, x: bx, z: bz, spotName: spot.spotName, count: attractedCount };
+    },
+    setCinemaMode(on) {
+      if (on) {
+        cleanupActiveRig(true);
+        mode = 'cinema';
+        activeSite = -1;
+        guideRunning = false;
+        fly = null;
+        cinemaTimer = 0;
+        cinemaLastShot = -1;
+        if (active) startCamBlend(0.95);
+        return true;
+      }
+      if (mode === 'cinema') {
+        mode = 'free';
+        cinemaLastShot = -1;
+        if (active) startCamBlend(0.6);
+      }
+      return false;
+    },
+    isCinemaMode() { return mode === 'cinema'; },
+    setTimeOfDay(t01) {
+      if (t01 === null || t01 === undefined) {
+        manualTimeOfDay = null;
+        return null;
+      }
+      dayCycleOn = false;
+      manualTimeOfDay = clamp(Number(t01), 0, 0.999);
+      dayCycleT = manualTimeOfDay;
+      return manualTimeOfDay;
+    },
+    getTimeOfDay() { return dayCycleT; },
+    setComfortMode(on) {
+      comfortMode = Boolean(on);
+      return comfortMode;
+    },
+    isComfortMode() { return comfortMode; },
+    triggerPrimaryInteract() {
+      const slot = themeSlots[currentTheme];
+      const tb = slot?.tourBoat;
+      if (mode === 'walk' && walk.seated) { walk.seated = false; walk.seatName = ''; return true; }
+      if (mode === 'boat') { exitBoatMode(true); return true; }
+      if (activePromptAction?.kind === 'boat') { enterBoatMode(); return true; }
+      if (activePromptAction?.kind === 'figure') { triggerFigureGreet(slot, activePromptAction.figureIndex); return true; }
+      if (activePromptAction?.kind === 'sit') { enterSeatSpot(activePromptAction.seatIndex); return true; }
+      if (tb && Math.hypot(tb.obj.position.x - camEye.x, tb.obj.position.z - camEye.z) <= 3.1) { enterBoatMode(); return true; }
+      return false;
+    },
+    getCameraPose() {
+      return {
+        eye: [Number(camEye.x.toFixed(2)), Number(camEye.y.toFixed(2)), Number(camEye.z.toFixed(2))],
+        target: [Number(camTarget.x.toFixed(2)), Number(camTarget.y.toFixed(2)), Number(camTarget.z.toFixed(2))],
+        fov: Math.round(camFov)
+      };
+    },
+    flyToPose(eye, target, fov = 44) {
+      if (!Array.isArray(eye) || !Array.isArray(target)) return false;
+      cleanupActiveRig(true);
+      mode = 'free'; activeSite = -1; guideRunning = false;
+      startFlyTo(eye, target, fov, 1.15);
+      return true;
+    },
+    sitAtPavilion(idx = 0) { return enterSeatSpot(idx); },
+    standUp() { walk.seated = false; walk.seatName = ''; },
+    setDayCycle(on) {
+      dayCycleOn = Boolean(on);
+      if (dayCycleOn) {
+        const order = ['dawn', 'day', 'dusk', 'night'];
+        const idx = Math.max(0, order.indexOf(atmo.mood));
+        dayCycleT = idx * 0.25;
+        dayCycleLastMood = order[idx];
+      }
+      return dayCycleOn;
+    },
+    isDayCycle() { return dayCycleOn; },
+    setPlanarReflection(on) {
+      planarReflEnabled = Boolean(on);
+      if (!planarReflEnabled) waterUniforms.uHasPlanarRefl.value = 0.0;
+      return planarReflEnabled;
+    },
+    setQuality(modeStr) {
+      if (!['high', 'standard', 'eco'].includes(modeStr)) return qualityMode;
+      qualityMode = modeStr;
+      const dprCap = modeStr === 'high' ? 2.0 : modeStr === 'standard' ? 1.5 : 1.0;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
+      resize();
+      if (modeStr === 'eco') {
+        planarReflEnabled = false;
+        waterUniforms.uHasPlanarRefl.value = 0.0;
+      } else {
+        planarReflEnabled = true;
+        rebuildReflectRT(modeStr === 'high' ? 512 : 320);
+      }
+      return qualityMode;
+    },
+    getQuality() { return qualityMode; },
+    setLookSensitivity(val) {
+      if (Number.isFinite(val)) lookSens = clamp(val, 0.35, 2.4);
+      return lookSens;
+    },
+    getTreasuresInfo() {
+      return currentTheme === 0 ? QIANLI_TREASURES.map((tr, idx) => ({ idx, ...tr })) : [];
+    },
+    inspectTreasure(idx) {
+      if (currentTheme !== 0 || !QIANLI_TREASURES[idx]) return false;
+      const tr = QIANLI_TREASURES[idx];
+      cleanupActiveRig(true);
+      mode = 'free'; activeSite = -1; guideRunning = false;
+      startFlyTo(tr.eye, tr.target, 42, 1.15);
+      return true;
+    },
+    enterCompareView() {
+      if (currentTheme !== 0) return;
+      comparing = true;
+      const { eRef, zRef, wRef, hRef, yBase } = THEME_CONFIGS[0].proj;
+      const aspect = canvas.clientWidth / canvas.clientHeight;
+      const height = Math.min(hRef, wRef / aspect);
+      // Match the off-centre projection used to paint the terrain, with a centred crop.
+      camera.position.set(...eRef);
+      camera.rotation.set(0, 0, 0);
+      camera.fov = 2 * Math.atan(height / (2 * (eRef[2] - zRef))) * 180 / Math.PI;
+      camera.setViewOffset(aspect * height, height, 0, eRef[1] - yBase - hRef / 2, aspect * height, height);
+    },
+    exitCompareView() {
+      if (!comparing) return;
+      comparing = false;
+      camera.fov = camFov;
+      camera.clearViewOffset();
+    },
+    focusFigure(fIdx = 0) {
+      const slot = themeSlots[currentTheme];
+      const fg = slot?.figures?.[fIdx];
+      if (!fg) return;
+      if (mode === 'walk') {
+        const dx = fg.obj.position.x - walk.x;
+        const dz = fg.obj.position.z - walk.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.25 && dist < 4.8) {
+          const targetYaw = Math.atan2(dx, dz);
+          let dY = targetYaw - walk.curYaw;
+          while (dY > Math.PI) dY -= Math.PI * 2;
+          while (dY < -Math.PI) dY += Math.PI * 2;
+          walk.yaw = walk.curYaw + dY;
+          const targetY = fg.obj.position.y + (fg.baseScale || 0.60) * 0.72;
+          walk.pitch = clamp(Math.atan2(targetY - (walk.y + WALK_EYE_H), dist), -0.32, 0.28);
+          figFocusTimer = 2.6;
+        }
+      }
+    },
+    getCanvas() { return canvas; },
+    toggleBoatCamera() {
+      if (mode !== 'boat') return 'first';
+      boatCtrl.camMode = boatCtrl.camMode === 'first' ? 'chase' : 'first';
+      boatCtrl.lookYaw = 0;
+      boatCtrl.lookPitch = boatCtrl.camMode === 'chase' ? 0.14 : 0.06;
+      if (active) startCamBlend(0.48);
+      return boatCtrl.camMode;
+    },
+    resetBoatLook() {
+      boatCtrl.lookYaw = 0;
+      boatCtrl.lookPitch = boatCtrl.camMode === 'chase' ? 0.14 : 0.06;
+    },
+    jumpBoatStop(idx) {
+      const slot = themeSlots[currentTheme];
+      const tb = slot?.tourBoat;
+      if (!tb?.stops?.[idx]) return false;
+      boatCtrl.freeHelm = false;
+      boatCtrl.helmVel = 0;
+      boatCtrl.helmTurn = 0;
+      tb.t = clamp(tb.stops[idx].t + 0.002, 0, 0.999);
+      tb.lastStopIdx = -1;
+      boatCtrl.running = true;
+      return true;
+    },
+    getBoatStops() {
+      return (THEME_CONFIGS[currentTheme]?.tourBoat?.stops || []).map((s, idx) => ({ idx, name: s.name, t: s.t }));
+    },
+    getFiguresInfo() {
+      const slot = themeSlots[currentTheme];
+      const liveFigs = slot?.figures || [];
+      if (liveFigs.length) {
+        return liveFigs.map((fg, idx) => {
+          const p = fg.obj.position;
+          const uv = worldToUV(p.x, p.z, Math.max(0.4, p.y || 0.6));
+          return { idx, label: fg.label, x: p.x, y: p.y, z: p.z, u: uv[0], v: uv[1] };
+        });
+      }
+      const figs = THEME_CONFIGS[currentTheme]?.gongbiFigures || [];
+      return figs.map((fc, idx) => {
+        const uv = worldToUV(fc.pos[0], fc.pos[2], Math.max(0.4, fc.pos[1] || 0.6));
+        return { idx, label: fc.label, x: fc.pos[0], y: fc.pos[1], z: fc.pos[2], u: uv[0], v: uv[1] };
+      });
+    },
+    getBoatMapState() {
+      const slot = themeSlots[currentTheme];
+      const tb = slot?.tourBoat;
+      if (!tb || !tb.curve) return null;
+      const p = tb.obj.position;
+      const uv = worldToUV(p.x, p.z, 0.3);
+      if (!tb._mapRoute) {
+        tb._mapRoute = [];
+        for (let i = 0; i <= 36; i++) {
+          const pt = tb.curve.getPointAt(i / 36);
+          const puv = worldToUV(pt.x, pt.z, 0.3);
+          tb._mapRoute.push({ x: pt.x, z: pt.z, u: puv[0], v: puv[1] });
+        }
+      }
+      return { x: p.x, z: p.z, u: uv[0], v: uv[1], heading: tb.heading, moored: tb.moored, route: tb._mapRoute };
+    },
+    setLiveFilter(name) {
+      const map = { orig: 0, ink: 1, gold: 2, moon: 3 };
+      liveFilterMode = map[name] ?? 0;
+      return liveFilterMode;
+    },
+    setDofBlur(amt) {
+      liveDofAmt = clamp(Number(amt) || 0, 0, 1);
+      return liveDofAmt;
+    },
+    setCameraFov(fov) {
+      if (Number.isFinite(fov)) {
+        camFov = clamp(fov, 26, 72);
+        camera.fov = camFov;
+        camera.updateProjectionMatrix();
+      }
+      return camFov;
+    },
+    setSeason(s) {
+      atmo.season = s === 'autumn' ? 'autumn' : 'spring';
+      return atmo.season;
+    },
     seekBoat(p) {
       const slot = themeSlots[currentTheme];
       const tb = slot.tourBoat;
@@ -4903,7 +8069,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       const { idx, stop } = getTourStopForT(tb, tb.t);
       if (idx !== tb.lastStopIdx && stop) {
         tb.lastStopIdx = idx;
-        callbacks.onBoatEvent?.('stop', { boatName: tb.name, stopName: stop.name, poem: stop.poem, note: stop.note });
+        callbacks.onBoatEvent?.('stop', { boatName: tb.name, stopIdx: idx, stopCount: tb.stops.length, stopName: stop.name, poem: stop.poem, note: stop.note });
       }
     },
     isBoating() { return mode === 'boat'; },
@@ -4938,6 +8104,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       triggerFigureGreet(themeSlots[currentTheme], fIdx);
     },
     travelTo(x, z) {
+      cleanupActiveRig(true);
       mode = 'free'; activeSite = -1; guideRunning = false;
       startFlyTo([clamp(x, -38, 38), Math.max(2.4, camEye.y * 0.65 + 1.2), clamp(z + 8.5, -34, 34)], [x, 2.2, z], 44, 1.15);
     },
@@ -4945,22 +8112,35 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     setExploded(val) {
       exploded = Boolean(val);
       const cfg = THEME_CONFIGS[currentTheme];
-      if (exploded) { mode = 'free'; guideRunning = false; startFlyTo(cfg.overviewEye, cfg.overviewTarget, 48, 1.25); }
+      if (exploded) { cleanupActiveRig(true); mode = 'free'; guideRunning = false; startFlyTo(cfg.overviewEye, cfg.overviewTarget, 48, 1.25); }
       else startFlyTo(cfg.defaultEye, cfg.defaultTarget, cfg.defaultFov || 44, 1.15);
     },
     joystick(x, y) { stickX = x; stickY = y; if ((x || y) && mode !== 'walk' && mode !== 'boat') { mode = 'free'; guideRunning = false; fly = null; } },
     climb(dir) { climbDir = dir; if (dir) { mode = 'free'; guideRunning = false; fly = null; } },
     terrainMap() { return buildTerrainMapCanvas(currentTheme); },
     worldToUV,
-    capture(cb) { renderer.render(scene, camera); if (typeof cb === 'function') cb(canvas); },
+    capture(cb) { renderSunShadow(true); renderPlanarReflection(true); renderSceneToScreen(); if (typeof cb === 'function') cb(canvas); },
     setCameraDirect(eye, target, fov = 44) {
       fly = null; mode = 'free'; guideRunning = false;
       camEye.set(eye[0], eye[1], eye[2]); camTarget.set(target[0], target[1], target[2]);
       camFov = fov; camera.fov = fov; camera.updateProjectionMatrix();
       camera.position.copy(camEye); camera.lookAt(camTarget);
-      renderer.render(scene, camera);
+      renderSunShadow(true);
+      renderPlanarReflection(true);
+      renderSceneToScreen();
     },
-    isLoaded(idx = currentTheme) { return Boolean(themeSlots[idx]?.loaded); }
+    isLoaded(idx = currentTheme) { return Boolean(themeSlots[idx]?.loaded); },
+    getDiagnostics() {
+      const slot = themeSlots[currentTheme];
+      return {
+        theme: currentTheme,
+        mode,
+        glowCount: slot?.glowGroup?.children?.length || 0,
+        walkArchCount: slot?.walkArchMeshes?.length || 0,
+        pickCount: slot?.pickMeshes?.length || 0,
+        lanternCount: slot?.riverLanterns?.list?.length || 0
+      };
+    }
   };
 }
 

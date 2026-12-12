@@ -34,6 +34,33 @@
       <!-- Fullscreen 3D Living Landscape Canvas -->
       <div class="world">
         <canvas id="land" tabindex="0" aria-label="三维山水画境。拖动环顾，WASD移动，Q/E升降，双击前往。"></canvas>
+        <div id="silkVignette" class="silk-vignette" aria-hidden="true"></div>
+      </div>
+
+      <!-- P2: Song-Silk Scroll Loading Veil -->
+      <div id="loadVeil" class="load-veil" hidden>
+        <div class="load-card">
+          <small>北宋 · 王希孟</small>
+          <strong id="loadTitle">正在展卷《千里江山图》</strong>
+          <div class="load-track"><i id="loadBarFill"></i></div>
+          <span id="loadStat">铺陈青绿山河与宋构模型…</span>
+        </div>
+      </div>
+
+      <!-- H4: 3D vs Original Painting Split-Curtain Comparator -->
+      <div id="compareCurtain" class="compare-curtain" hidden>
+        <div id="curtainClip" class="curtain-clip">
+          <img id="curtainImg" src="hybrid/qianli/reference.webp" alt="王希孟《千里江山图》原画局部" draggable="false">
+          <span class="curtain-badge left">《千里江山图》局部</span>
+        </div>
+        <span class="curtain-badge right">实时三维重构画境</span>
+        <div id="curtainHandle" class="curtain-handle" role="slider" aria-label="左右拖动对比原画与三维画境" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0">
+          <i>⇆</i>
+        </div>
+        <div class="curtain-bar">
+          <span>左右拖动卷轴对比原画与三维重构</span>
+          <button id="exitCurtainBtn" type="button">退出对比 ×</button>
+        </div>
       </div>
 
       <!-- Homepage 3D Painted Relief Atlas -->
@@ -70,7 +97,10 @@
       <!-- Homepage Left Curatorial Intro -->
       <div class="intro">
         <div class="eyebrow"><i></i> 山水舆图 <span>/</span> PAINTED ATLAS</div>
-        <div class="sanyuan-badge" id="sanyuanBadge"></div>
+        <div class="badge-row">
+          <div class="sanyuan-badge" id="sanyuanBadge"></div>
+          <span class="home-stamp-badge" id="homeStampBadge" hidden>已集宋印 0 / 17</span>
+        </div>
         <h1 id="title">千里江山图</h1>
         <div class="author" id="author">北宋 · 王希孟</div>
         <p id="poem"></p>
@@ -93,11 +123,11 @@
       <!-- Immersive Inside-Painting HUD -->
       <div id="journey" hidden>
         <div id="worldpins"></div>
+        <div id="treasurepins"></div>
 
-        <!-- Top Bar inside 3D -->
+        <!-- Top Bar inside 3D (Decluttered Song-Scroll Minimalist Header) -->
         <div class="tourbar">
           <div class="tour-id">
-            <small>山河游观　/　画中卧游</small>
             <div class="tour-title-row">
               <h2 id="journeyTitle">千里江山图</h2>
               <span id="liveMoodPill" class="live-pill">晴昼 · 自由寻览</span>
@@ -105,19 +135,79 @@
           </div>
           <div class="tourmenu">
             <button id="audioBtnIn" class="hud-btn" aria-pressed="false">声景</button>
-            <button id="ttsBtn" class="hud-btn" aria-pressed="true" title="开启或关闭画中人物与景致真人语音导览">人声导览：开</button>
-            <button id="mapBtn" class="hud-btn">构图对照图</button>
-            <button id="photoBtn" class="hud-btn">题诗留影</button>
+            <button id="mapBtn" class="hud-btn">舆图</button>
+            <button id="photoBtn" class="hud-btn">留影</button>
+            <div class="tools-drop">
+              <button id="toolsDropBtn" class="hud-btn" aria-expanded="false">雅具 ▾</button>
+              <div id="toolsDropMenu" class="tools-menu" hidden>
+                <button id="ttsBtn" type="button" aria-pressed="true">人声导览：开</button>
+                <button id="pinsToggleBtn" type="button" aria-pressed="false">景签与寻珍：关 (Tab)</button>
+                <button id="storyGuideBtn" type="button">五幕卧游引路</button>
+                <button id="guqinBarBtn" type="button">五弦古琴微弹</button>
+                <button id="photoFrameBtn" type="button">取景摄影（三分线/景深）</button>
+                <button id="cinemaBtn" type="button">画境漫展（自动巡演）</button>
+                <button id="passportBtn" type="button">卧游印谱 · 纪念卡</button>
+                <button id="curtainBtn" type="button">卷帘对比原画</button>
+                <button id="recordBtn" type="button">录制游江视频 (12s)</button>
+                <button id="settingsBtn" type="button">音画与画质设置</button>
+                <button id="cleanHudBtn" type="button">清屏观画 (H)</button>
+                <button id="shortcutsBtn" type="button">快捷键速览 (?)</button>
+              </div>
+            </div>
             <button id="leaveBtn" class="hud-btn hud-exit">出画 ×</button>
           </div>
         </div>
+        <button id="restoreHudBtn" class="restore-hud-btn" type="button" hidden title="恢复界面（快捷键 H）">显界 (H)</button>
+        <button id="exitCinemaBtn" class="exit-cinema-btn" type="button" hidden>退出漫展 (Esc)</button>
+        <!-- X2: Minimalist Songti Cinema Showcase Subtitle -->
+        <div id="cinemaSub" class="cinema-sub" hidden>
+          <strong id="cinemaSubTitle"></strong>
+          <span id="cinemaSubText"></span>
+        </div>
 
-        <!-- Poetic & Curatorial Response Slip -->
+        <!-- I3: 5-Chapter Guided Narrative Ribbon -->
+        <div id="storyBar" class="story-bar" hidden>
+          <span class="story-head">卧游引路</span>
+          <div id="storySteps" class="story-steps"></div>
+          <button id="storyCloseBtn" type="button" aria-label="收起引路">×</button>
+        </div>
+
+        <!-- I1: Minimalist 5-String Pentatonic Guqin Pluck Bar -->
+        <div id="guqinBar" class="guqin-bar" hidden>
+          <span class="guqin-title">五声古琴</span>
+          <button type="button" data-note="0">宫 <em>Z</em></button>
+          <button type="button" data-note="1">商 <em>X</em></button>
+          <button type="button" data-note="2">角 <em>C</em></button>
+          <button type="button" data-note="3">徴 <em>V</em></button>
+          <button type="button" data-note="4">羽 <em>B</em></button>
+          <button id="guqinCloseBtn" type="button" class="guqin-x" aria-label="收起古琴">×</button>
+        </div>
+
+        <!-- I2: Photography Viewfinder Mode (Rule of Thirds + Focal Length + Shallow DOF) -->
+        <div id="photoFrameOverlay" class="photo-frame-overlay" hidden>
+          <div id="thirdsGrid" class="thirds-grid"><i></i><i></i><i></i><i></i></div>
+          <div class="photo-frame-bar">
+            <label><span>焦段</span><input id="photoFovSlider" type="range" min="28" max="68" value="44"></label>
+            <label><span>柔焦景深</span><input id="photoDofSlider" type="range" min="0" max="100" value="0"></label>
+            <button id="photoGridToggle" type="button" class="active">三分线</button>
+            <button id="photoSnapBtn" type="button" class="snap-btn">定格题笺</button>
+            <button id="photoFrameExit" type="button">退出 ×</button>
+          </div>
+        </div>
+
+        <!-- 1A: Top-Left Compact Translucent Slim Poetic Slip (click or expand for full note) -->
         <aside id="poemToast" class="poem-toast" hidden>
           <button id="toastClose" class="toast-close" aria-label="收起诗笺">×</button>
           <div class="toast-tag" id="toastTag">高远 · 仰观青峰</div>
           <div class="toast-poem" id="toastPoem"></div>
           <p class="toast-note" id="toastNote"></p>
+          <div id="toastVoiceBar" class="toast-voice-bar" hidden><i id="toastVoiceFill"></i></div>
+          <div id="toastActions" class="toast-actions" hidden>
+            <button id="toastExpandBtn" type="button" hidden>详注 ▾</button>
+            <button id="toastReplayBtn" type="button" hidden title="重听当前朗诵">重听</button>
+            <button id="toastMuteVoiceBtn" type="button" hidden title="停止当前朗诵">静音</button>
+            <button id="toastNextBtn" type="button" hidden>继续请教 →</button>
+          </div>
         </aside>
 
         <!-- Subtle Context Environment Interaction Prompt -->
@@ -125,31 +215,38 @@
         <!-- World-Space Floating Interaction Marker anchored above the moored boat -->
         <button id="worldInteractPin" class="world-interact-pin" type="button" hidden></button>
 
-        <!-- Bottom-Left Navigation & SanYuan Dock -->
+        <!-- Slim Floating Bottom-Left Navigation Ribbon (Decluttered 2-Row Layout) -->
         <div class="navdock">
           <div class="dock-head">
-            <strong id="waypoint">自由寻览</strong>
-            <span id="navhint">拖动环顾 · WASD 移动 · Q/E 升降 · 双击前往</span>
-          </div>
-
-          <div class="sanyuan-bar" aria-label="三远构图视角">
-            <span class="bar-label">三远观法</span>
-            <button class="sy-btn" data-sy="gaoyuan">高远</button>
-            <button class="sy-btn" data-sy="shenyuan">深远</button>
-            <button class="sy-btn" data-sy="pingyuan">平远</button>
+            <div class="dock-head-row">
+              <strong id="waypoint">自由寻览</strong>
+              <div class="sanyuan-bar" aria-label="三远构图视角">
+                <button class="sy-btn" data-sy="gaoyuan">高远</button>
+                <button class="sy-btn" data-sy="shenyuan">深远</button>
+                <button class="sy-btn" data-sy="pingyuan">平远</button>
+              </div>
+            </div>
+            <span id="navhint">WASD 游览 · 拖动环顾 · 快捷键 ? 查看</span>
           </div>
 
           <div class="dock-actions">
-            <button id="walkBtn" title="第一人称身临其境步行与跳跃（快捷键 V）">步行漫游</button>
+            <button id="walkBtn" title="第一人称身临其境步行与跳跃（快捷键 V）">步行</button>
             <button id="jumpBtn" hidden title="跳跃 / 空中再按施展二段轻功（空格键）">跳跃</button>
-            <button id="boatBtn" title="乘坐专属游览画舫，沿画中水路自动巡游（快捷键 B）">画舫游船</button>
-            <button id="boatPauseBtn" hidden title="停泊小憩或继续航行（空格键）">泊舟停歇</button>
-            <button id="sailBtn">随卷导览</button>
-            <button id="freeBtn" hidden>自由飞游</button>
-            <button id="explodeBtn">白描解构</button>
-            <button id="atmoToggleBtn">四时气象</button>
-            <button id="compareBtn">展阅原画</button>
+            <button id="boatBtn" title="乘坐专属游览画舫，沿画中水路自动巡游（快捷键 B）">画舫</button>
+            <button id="boatPauseBtn" hidden title="停泊小憩或继续航行（空格键）">泊舟</button>
+            <button id="boatHelmBtn" hidden title="切换自由掌舵 / 定线自动巡游（快捷键 M）">掌舵</button>
+            <button id="boatCamBtn" hidden title="切换船头第一人称 / 船尾跟拍视角（快捷键 C）">跟拍</button>
+            <button id="boatResetLookBtn" hidden title="回正船头视线（快捷键 R）">回正</button>
+            <button id="quickLanternBtn" hidden title="释放一盏莲花河灯（快捷键 L）">放灯</button>
+            <button id="quickFeedBtn" hidden title="浅湾撒饵引鱼（快捷键 K）">喂鱼</button>
+            <button id="sailBtn">导览</button>
+            <button id="freeBtn" hidden>飞游</button>
+            <button id="atmoToggleBtn">气象</button>
+            <button id="explodeBtn">解构</button>
+            <button id="compareBtn">原画</button>
           </div>
+
+          <div id="boatStopsBar" class="boat-stops" hidden aria-label="画舫航程站点"></div>
 
           <label id="routeBar" class="route-bar" hidden>
             <span id="routeBarLabel">游线进度</span>
@@ -172,14 +269,22 @@
               <button data-mood="night">月夜</button>
             </div>
           </div>
+          <label class="atmo-slider">
+            <span>十二时辰 <em id="shichenLabel" class="shichen-tag">午时</em></span>
+            <input id="timeSlider" type="range" min="0" max="1000" value="250">
+          </label>
           <div class="atmo-group">
-            <span class="atmo-label">气象流变</span>
+            <span class="atmo-label">气象与季相</span>
             <div class="pill-row" id="weatherBtns">
               <button data-weather="clear" class="active">晴朗</button>
               <button data-weather="mist">烟岚</button>
               <button data-weather="rain">烟雨</button>
               <button data-weather="snow">飞雪</button>
               <button data-weather="petals">落英</button>
+            </div>
+            <div class="pill-row season-row" id="seasonBtns">
+              <button data-season="spring" class="active">青绿春山</button>
+              <button data-season="autumn">秋山染丹</button>
             </div>
           </div>
           <label class="atmo-slider">
@@ -195,29 +300,81 @@
             <input id="windSlider" type="range" min="30" max="240" value="100">
           </label>
           <div class="atmo-env-row">
+            <button id="dayCycleBtn" type="button" class="atmo-mini-btn" title="晨曦→晴昼→暮霭→月夜自动无缝流转">四时流转</button>
             <button id="lanternToggleBtn" type="button" class="atmo-mini-btn">点亮亭桥灯火</button>
             <button id="rippleDemoBtn" type="button" class="atmo-mini-btn">点水生漪</button>
           </div>
+          <div class="atmo-env-row compact">
+            <button id="riverLanternBtn" type="button" class="atmo-mini-btn" title="释放一盏宋式莲花河灯顺江漂流">放莲花河灯</button>
+            <button id="feedKoiBtn" type="button" class="atmo-mini-btn" title="在浅湾撒饵引来游弋锦鲤">撒饵引鱼</button>
+          </div>
         </aside>
 
-        <!-- Bottom-Right Multimodal Poetry / Voice Dock -->
+        <!-- I1/I2/F1/F3 Audio Mixer, Quality & Sensitivity Panel -->
+        <aside id="settingsPanel" class="settings-panel" hidden>
+          <div class="panel-mini-head">
+            <strong>音画调校与画质</strong>
+            <button id="settingsClose" aria-label="关闭音画设置">×</button>
+          </div>
+          <div class="atmo-group">
+            <span class="atmo-label">画质与实时画风</span>
+            <div class="pill-row" id="qualityBtns">
+              <button data-q="high" class="active">高画质</button>
+              <button data-q="standard">标准</button>
+              <button data-q="eco">节能</button>
+            </div>
+            <div class="pill-row season-row" id="liveFilterBtns">
+              <button data-lf="orig" class="active">古绢原色</button>
+              <button data-lf="ink">淡墨清雅</button>
+              <button data-lf="gold">金碧重彩</button>
+              <button data-lf="moon">青蓝月韵</button>
+            </div>
+          </div>
+          <div class="atmo-env-row compact">
+            <button id="bgmToggleBtn" type="button" class="atmo-mini-btn">古琴洞箫：关</button>
+            <button id="reflToggleBtn" type="button" class="atmo-mini-btn active">水面倒影：开</button>
+            <button id="bloomToggleBtn" type="button" class="atmo-mini-btn active">柔光暗角：开</button>
+          </div>
+          <label class="atmo-slider"><span>环境声景</span><input id="volAmbSlider" type="range" min="0" max="150" value="100"></label>
+          <label class="atmo-slider"><span>人声导览</span><input id="volVoiceSlider" type="range" min="0" max="150" value="100"></label>
+          <label class="atmo-slider"><span>古琴乐声</span><input id="volMusicSlider" type="range" min="0" max="150" value="100"></label>
+          <label class="atmo-slider"><span>视角灵敏</span><input id="sensSlider" type="range" min="40" max="220" value="100"></label>
+          <div class="atmo-env-row compact">
+            <button id="comfortToggleBtn" type="button" class="atmo-mini-btn" title="减弱步行晃动与船体摇摆，长时间游览更舒缓">舒缓视角：关</button>
+            <button id="resetQuestBtn" type="button" class="atmo-mini-btn">重置寻访记录</button>
+          </div>
+          <div id="perfStatus" class="perf-status">实时帧率：-- FPS · 高画质</div>
+        </aside>
+
+        <!-- Collapsible Bottom-Right Multimodal Poetry / Voice Orb (Zero Idle Clutter!) -->
         <div id="mmDock" class="mm-dock">
-          <div id="quickChips" class="quick-chips" aria-label="推荐诗境与指令"></div>
-          <form id="mmForm" class="mm-form" autocomplete="off">
-            <button id="voiceBtn" type="button" class="mm-voice" title="点击语音说诗句或指令" aria-label="语音输入">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                <rect x="9" y="2.5" width="6" height="11" rx="3"/>
-                <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"/>
-              </svg>
-              <span id="voiceLabel">语音</span>
-            </button>
-            <input id="mmInput" type="text" placeholder="吟诗或说指令，如“独钓寒江雪”“泛舟游江”">
-            <button type="submit" class="mm-send">入境</button>
-          </form>
+          <div id="mmPop" class="mm-pop" hidden>
+            <div id="quickChips" class="quick-chips" aria-label="推荐诗境与指令"></div>
+            <form id="mmForm" class="mm-form" autocomplete="off">
+              <button id="voiceBtn" type="button" class="mm-voice" title="点击语音说诗句或指令" aria-label="语音输入">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+                  <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"/>
+                </svg>
+                <span id="voiceLabel">语音</span>
+              </button>
+              <input id="mmInput" type="text" placeholder="吟诗或指令，如“放河灯”“喂鱼”“看瀑布”">
+              <button type="submit" class="mm-send">入境</button>
+            </form>
+          </div>
+          <button id="mmToggleBtn" type="button" class="mm-fab" aria-expanded="false" title="吟诗入境或输入语音指令（快捷键 /）">
+            <span class="mm-fab-dot"></span>吟诗 · 指令
+          </button>
         </div>
 
-        <!-- Touch Joystick & Altitude -->
+        <!-- Touch Joystick, Altitude & Y1 Mobile Action Strip (shown on coarse pointers only) -->
         <div id="pad" aria-label="触控移动摇杆"><i></i></div>
+        <div id="touchActions" class="touch-actions" aria-label="触控快捷操作">
+          <button id="touchInteractBtn" type="button">交互</button>
+          <button id="touchJumpBtn" type="button">跳跃</button>
+          <button id="touchLanternBtn" type="button">放灯</button>
+          <button id="touchFeedBtn" type="button">喂鱼</button>
+        </div>
         <div class="altitude">
           <button id="upHill" aria-label="升高">＋</button>
           <button id="downHill" aria-label="降低">−</button>
@@ -238,6 +395,27 @@
           </div>
           <small id="mapHint">红点为画中名胜 · 青标为当前视野 · 点景名飞临</small>
           <div id="mapList"></div>
+          <div id="figureQuestBox" class="figure-quest" hidden>
+            <div class="figure-quest-head">
+              <strong>画中六位高士寻访</strong>
+              <span id="figureQuestCount">0 / 6</span>
+            </div>
+            <div id="figureQuestList" class="figure-quest-list"></div>
+          </div>
+          <div id="treasureQuestBox" class="figure-quest" hidden>
+            <div class="figure-quest-head">
+              <strong>画中寻珍 · 笔墨细读</strong>
+              <span id="treasureQuestCount">0 / 5</span>
+            </div>
+            <div id="treasureQuestList" class="figure-quest-list"></div>
+          </div>
+          <div id="bookmarksBox" class="figure-quest">
+            <div class="figure-quest-head">
+              <strong>自定机位书签</strong>
+              <button id="saveBookmarkBtn" type="button" class="mini-save-btn">+ 存当前视角</button>
+            </div>
+            <div id="bookmarkList" class="figure-quest-list"></div>
+          </div>
         </aside>
       </div>
     </section>
@@ -323,6 +501,33 @@
       <button id="closePhotoTop" class="close" aria-label="关闭留影">×</button>
     </div>
     <img id="postImage" alt="当前画境的题诗留影">
+    <div class="postcard-custom">
+      <div class="post-row">
+        <label class="post-field">
+          <span>自定义题跋</span>
+          <input id="postPoemInput" type="text" placeholder="输入两句题诗，用逗号或换行分隔">
+        </label>
+        <select id="postPresetSelect" aria-label="选用画中句段">
+          <option value="">选用句段…</option>
+        </select>
+      </div>
+      <div class="post-row opts">
+        <div class="post-toggle" id="postLayoutBtns">
+          <button type="button" data-layout="horizontal" class="active">横卷装裱</button>
+          <button type="button" data-layout="vertical">竖轴装裱</button>
+        </div>
+        <div class="post-toggle" id="postSealBtns">
+          <button type="button" data-seal="baiwen" class="active">白文印</button>
+          <button type="button" data-seal="zhuwen">朱文印</button>
+        </div>
+        <div class="post-toggle" id="postFilterBtns">
+          <button type="button" data-filter="orig" class="active">古绢原色</button>
+          <button type="button" data-filter="ink">淡墨清雅</button>
+          <button type="button" data-filter="gold">金碧重彩</button>
+          <button type="button" data-filter="moon">青蓝月韵</button>
+        </div>
+      </div>
+    </div>
     <div class="postcard-actions">
       <a id="savePhoto" class="btn-primary">保存高清 PNG</a>
       <button id="closePhoto" class="btn-outline">回到画中</button>
@@ -375,6 +580,54 @@
         <div id="reconStats" class="recon-stats"></div>
         <button id="applyReconBtn" class="btn-primary">载入立体山水舆图旋转赏览 →</button>
       </div>
+    </div>
+  </dialog>
+
+  <!-- M2: Song-Silk Keyboard Shortcuts Quick Reference Dialog -->
+  <dialog id="shortcutsDialog" class="paper-dialog shortcuts-dialog">
+    <div class="dialoghead compact">
+      <div>
+        <small>KEYBOARD & NAVIGATION</small>
+        <h2>画中游观 · 快捷键速览</h2>
+      </div>
+      <button id="shortcutsClose" class="close" aria-label="关闭快捷键速览">×</button>
+    </div>
+    <div class="shortcuts-grid">
+      <div><kbd>V</kbd><span>步行漫游 / 退出步行</span></div>
+      <div><kbd>B</kbd><span>画舫游船 / 弃舟登岸</span></div>
+      <div><kbd>E</kbd><span>登舟 · 与高士攀谈 · 凭栏小坐</span></div>
+      <div><kbd>WASD</kbd><span>移动 / 自由掌舵进退转向</span></div>
+      <div><kbd>Space</kbd><span>步行轻功跳跃 / 画舫泊舟停歇</span></div>
+      <div><kbd>Shift</kbd><span>步行缓跑</span></div>
+      <div><kbd>F</kbd><span>步行鼠标锁视角（Esc 退出）</span></div>
+      <div><kbd>M</kbd><span>画舫自由掌舵 / 恢复定线</span></div>
+      <div><kbd>C</kbd><span>画舫船头视角 / 船尾跟拍</span></div>
+      <div><kbd>R</kbd><span>画舫回正船头视线</span></div>
+      <div><kbd>1</kbd>–<kbd>6</kbd><span>画舫直达六处内江胜境</span></div>
+      <div><kbd>H</kbd><span>清屏纯粹观画 / 恢复界面</span></div>
+      <div><kbd>Tab</kbd><span>显示或隐藏画中景签与寻珍</span></div>
+      <div><kbd>L</kbd><kbd>K</kbd><span>放莲花河灯 / 浅湾撒饵引鱼</span></div>
+      <div><kbd>/</kbd><span>唤起吟诗与语音指令框</span></div>
+      <div><kbd>?</kbd><span>打开或关闭本速览卡</span></div>
+      <div><kbd>←</kbd><kbd>→</kbd><span>卷帘对比时微调原画卷轴</span></div>
+    </div>
+  </dialog>
+
+  <!-- S2: Song-Scroll Travel Stamp Passport Dialog -->
+  <dialog id="passportDialog" class="paper-dialog passport-dialog">
+    <div class="dialoghead compact">
+      <div>
+        <small>QIANLI JIANGSHAN · TRAVEL STAMPS</small>
+        <h2>千里江山 · 卧游印谱</h2>
+      </div>
+      <button id="passportClose" class="close" aria-label="关闭卧游印谱">×</button>
+    </div>
+    <div class="passport-body">
+      <div class="passport-summary">
+        <strong id="passportProgressText">已集宋印 0 / 17</strong>
+        <button id="exportPassportBtn" type="button" class="btn-primary">导出印谱纪念图 PNG</button>
+      </div>
+      <div id="passportSections" class="passport-sections"></div>
     </div>
   </dialog>
 

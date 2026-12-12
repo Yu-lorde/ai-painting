@@ -62,11 +62,11 @@
     {
       title: '千里江山图', aliases: ['千里江山图', '千里江山'], sy: 'gaoyuan',
       sites: [
-        site('跨江长桥', '长桥卧浪', '跨江长桥|长桥|石桥|木桥|桥头|桥'),
-        site('石青叠峰', '青峰叠翠', '石青峰|石青山峰|青峰|群峰|山峰|山顶|峰'),
-        site('江心洲岛', '孤洲浮碧', '江心岛|江心洲|洲岛|沙洲|小岛|岛'),
-        site('江岸人家', '烟村傍水', '江岸人家|渔村|村落|村舍|人家'),
-        site('山麓松林', '松阴夹岸', '松间|松林|山林|密林|树林|林')
+        site('江上长桥', '长桥卧浪', '跨江长桥|江上长桥|长桥|石桥|木桥|桥亭|桥头|桥'),
+        site('石青峰顶', '青峰叠翠', '石青峰顶|石青峰|石青山峰|石青叠峰|青峰|群峰|山峰|山顶|峰'),
+        site('烟波卧岛', '孤洲浮碧', '烟波卧岛|卧岛|江心岛|江心洲|洲岛|孤岛|沙洲|小岛|岛'),
+        site('山坳庄院', '深谷雅庄', '山坳庄院|山间庄院|山庄|庄院|黛瓦山庄|山谷人家|庭院|庄'),
+        site('山脚村落', '烟村傍水', '山脚村落|左岸江村|江村|水村|江岸人家|渔村|村落|村舍|农舍|人家')
       ],
       views: { gaoyuan: '仰看层碧', shenyuan: '一径穿青', pingyuan: '平波送棹' }
     },
@@ -565,10 +565,13 @@
 
   w.createSpatialAudio = function () {
     let ac = null, g = null, wanted = false, generation = 0, listening = false;
-    let camera = {}, air = airState(null), lastView = '', nextBird = 0, lastPluck = -Infinity;
+    let camera = {}, air = airState(null), lastView = '', nextBird = 0, nextChime = 0, nextBgm = 0, lastPluck = -Infinity;
+    let bgmEnabled = false;
+    const mixVol = { amb: 1.0, voice: 1.0, music: 1.0 };
     let t = 0, spot = '', sy = '', inFlight = false;
     let ambLoaded = { river: false, wind: false, fall: false, night: false };
     let activeVoiceSrc = null, voiceTicket = 0;
+    let lastVoiceKey = '', lastVoicePan = 0, voiceStartAc = 0, voiceDur = 0;
     const voiceBufCache = new Map();
     const voices = new Set();
     const targets = new WeakMap();
@@ -702,9 +705,16 @@
       limiter.release.value = 0.24;
       master.connect(limiter);
       limiter.connect(ac.destination);
+      let recDest = null;
+      try {
+        if (typeof ac.createMediaStreamDestination === 'function') {
+          recDest = ac.createMediaStreamDestination();
+          limiter.connect(recDest);
+        }
+      } catch (_) {}
 
-      const ambBus = gain(1.0, master);
-      const voiceBus = gain(0.96, master);
+      const ambBus = gain(mixVol.amb, master);
+      const voiceBus = gain(0.96 * mixVol.voice, master);
       const revSend = gain(0.24, master);
       const valleyRev = buildValleyReverb(1.55);
       valleyRev.connect(revSend);
@@ -739,23 +749,26 @@
       const nightRealGain = gain(0, nightGain);
 
       const weatherGain = gain(0, ambBus);
-      const rain = gain(0, weatherGain), snow = gain(0, weatherGain);
+      const rainShelter = filter('lowpass', 16000, 0.65, weatherGain);
+      const rain = gain(0, rainShelter), snow = gain(0, weatherGain);
+      const canopyRain = gain(0, weatherGain);
       loop(drops, filter('highpass', 2550, 0.61, rain));
+      loop(drops, filter('bandpass', 620, 1.35, canopyRain), 1.9);
       loop(river, filter('lowpass', 670, 0.65, snow), 2.52);
 
-      const qin = gain(0.76, master);
+      const qin = gain(0.76 * mixVol.music, master);
       qin.connect(valleyRev);
       const delay = ac.createDelay(0.5);
       delay.delayTime.value = 0.165;
       qin.connect(delay);
       delay.connect(filter('lowpass', 1750, 0.6, gain(0.11, master)));
       g = {
-        master, ambBus, voiceBus, valleyRev,
+        master, ambBus, voiceBus, valleyRev, recDest,
         waterGain, waterFilter, waterRealGain, waterProcGain,
         fallGain, fallPan, fallRealGain, fallProcGain,
         windGain, pine, windRealGain, windProcGain,
         nightGain, nightRealGain,
-        weatherGain, rain, snow, qin, spray, pink
+        weatherGain, rainShelter, rain, canopyRain, snow, qin, spray, pink
       };
       ambLoaded = { river: false, wind: false, fall: false, night: false };
       loadAmbienceLoops();
@@ -917,8 +930,19 @@
         const flow = clamp(num(c.flowSpeed, 1), 0.2, 2.5);
         const wind = clamp(num(c.windStrength, 1), 0.3, 2.5);
         const boatSpd = clamp(num(c.boatSpeed, 0), 0, 6);
-        smooth(g.waterGain.gain, ((t === 2 ? 0.10 : 0.34) * shore + 0.032) * (0.68 + 0.42 * flow) + boatSpd * 0.028, 0.25);
-        smooth(g.waterFilter?.frequency, clamp(1350 + flow * 950 + boatSpd * 180, 900, 4800), 0.35);
+        const shelter = clamp(num(c.shelterAmt, 0), 0, 1);
+        const bridgeBoost = c.onBridge ? 0.08 : 0;
+        const nearBridge = t === 0 && Math.hypot(eye[0] + 5.5, eye[2] + 15.0) < 7.5;
+        const coveBoost = t === 0 && Math.hypot(eye[0] + 10.8, eye[2] + 17.6) < 4.5 ? 0.06 : 0;
+        smooth(g.waterGain.gain, ((t === 2 ? 0.10 : 0.34) * shore + 0.032 + bridgeBoost + coveBoost) * (0.68 + 0.42 * flow) + boatSpd * 0.028, 0.25);
+        smooth(g.waterFilter?.frequency, clamp(1350 + flow * 950 + boatSpd * 180 + (c.onBridge ? 360 : nearBridge ? 180 : 0), 900, 4800), 0.35);
+        if (g.valleyRev && g.waterGain && !g.waterBridgeSend) {
+          g.waterBridgeSend = gain(0, g.valleyRev);
+          g.waterGain.connect(g.waterBridgeSend);
+        }
+        if (g.waterBridgeSend) {
+          smooth(g.waterBridgeSend.gain, (c.onBridge || nearBridge) ? 0.18 : 0.02, 0.4);
+        }
 
         const wfPos = vector(c.waterfallPos, t === 2 ? [6.8, 11.8, -17.6] : [-28.8, 3.6, -23.2]);
         const dx = wfPos[0] - eye[0], dy = wfPos[1] - y, dz = wfPos[2] - eye[2];
@@ -931,14 +955,16 @@
         const height = clamp((y - 1) / 26, 0, 1);
         const haze = clamp(air.mist - 1, 0, 1);
         const windy = air.weather === 'snow' ? 0.088 : air.weather === 'mist' ? 0.052 : 0;
-        smooth(g.windGain.gain, (0.14 + 0.18 * height + 0.065 * haze + windy) * (0.58 + 0.48 * wind), 0.48);
+        smooth(g.windGain.gain, (0.14 + 0.18 * height + 0.065 * haze + windy) * (0.58 + 0.48 * wind) * (1 - shelter * 0.28), 0.48);
         smooth(g.pine.frequency, clamp((545 + 355 * height + 105 * haze) * (0.78 + 0.28 * wind), 340, 1800), 0.58);
 
         const isNightWet = air.weather === 'rain' || air.weather === 'snow';
         const nightTarget = isNightWet ? 0 : air.mood === 'night' ? 0.44 : air.mood === 'dusk' ? 0.16 : 0;
         smooth(g.nightGain?.gain, nightTarget, 0.55);
 
-        smooth(g.rain.gain, air.weather === 'rain' ? 1 : 0, 0.14);
+        smooth(g.rainShelter?.frequency, 16000 - shelter * 15050, 0.22);
+        smooth(g.rain.gain, air.weather === 'rain' ? (1 - shelter * 0.25) : 0, 0.14);
+        smooth(g.canopyRain?.gain, air.weather === 'rain' ? shelter * 0.72 : 0, 0.18);
         smooth(g.snow.gain, air.weather === 'snow' ? 0.76 : 0, 0.33);
         smooth(g.weatherGain.gain, air.weather === 'rain' ? 0.35 : air.weather === 'snow' ? 0.17 : 0, 0.29);
 
@@ -949,6 +975,21 @@
         if (ac.currentTime >= nextBird) {
           if (calm()) playBird();
           nextBird = ac.currentTime + rnd(10, 24);
+        }
+        /* Sparse procedural Guqin & Bamboo Xiao ambient BGM (I1) — ducks cleanly when voices speak */
+        if (bgmEnabled && ac.currentTime >= nextBgm && !activeVoiceSrc) {
+          playAmbientPhrase(scaleFor(air, sy));
+          nextBgm = ac.currentTime + rnd(5.8, 9.6);
+        }
+        /* Restrained landmark ambient bell / bronze wind-chime near bridge pavilion or mountain manor */
+        if (t === 0 && ac.currentTime >= nextChime && !activeVoiceSrc) {
+          const dBridge = Math.hypot(eye[0] + 5.5, eye[2] + 15.0);
+          const dManor = Math.hypot(eye[0] - 10.65, eye[2] + 20.0);
+          const dComp = Math.hypot(eye[0] - 30.8, eye[2] + 22.2);
+          if (dBridge < 8.5 || dManor < 11.0 || dComp < 13.0) {
+            playLandmarkChime(dBridge < 8.5 ? 'windchime' : 'bell', rnd(-0.45, 0.45));
+          }
+          nextChime = ac.currentTime + rnd(16, 28);
         }
       } catch (_) {}
     }
@@ -996,6 +1037,8 @@
         if (!listening) { w.addEventListener(poetryEvent, onPoetry); listening = true; }
         lastView = ''; inFlight = false; lastPluck = -Infinity;
         nextBird = ctx.currentTime + rnd(5, 13);
+        nextChime = ctx.currentTime + rnd(12, 20);
+        nextBgm = ctx.currentTime + 2.2;
         smooth(g.master.gain, 0.78, 0.052, true);
         update(camera, air);
         return true;
@@ -1157,11 +1200,11 @@
           activeVoiceSrc = null;
         }
         if (ac && g?.ambBus && ac.state === 'running') {
-          smooth(g.ambBus.gain, 1.0, 0.28, true);
+          smooth(g.ambBus.gain, mixVol.amb, 0.28, true);
         }
       } catch (_) {}
     }
-    async function playVoice(voiceKey) {
+    async function playVoice(voiceKey, pan = 0) {
       if (!voiceKey) return false;
       const ticket = ++voiceTicket;
       try {
@@ -1188,23 +1231,180 @@
         if (!ac || !g || ac.state !== 'running' || ticket !== voiceTicket) return false;
         const src = ac.createBufferSource();
         src.buffer = buf;
-        src.connect(g.voiceBus);
+        /* T1: Gentle 3D stereo voice panning toward the speaking scholar's world direction */
+        const vPan = panNode(g.voiceBus);
+        if (vPan) {
+          vPan.pan.value = clamp(num(pan, 0), -0.68, 0.68);
+          src.connect(vPan);
+        } else {
+          src.connect(g.voiceBus);
+        }
         activeVoiceSrc = src;
-        smooth(g.ambBus.gain, 0.42, 0.18, true);
+        lastVoiceKey = voiceKey;
+        lastVoicePan = pan;
+        voiceStartAc = ac.currentTime;
+        voiceDur = buf.duration || 0;
+        smooth(g.ambBus.gain, 0.42 * mixVol.amb, 0.18, true);
         src.onended = () => {
+          if (vPan) { try { vPan.disconnect(); } catch (_) {} }
           if (activeVoiceSrc === src) {
             activeVoiceSrc = null;
+            voiceStartAc = 0;
             if (ac && g?.ambBus && ac.state === 'running') {
-              smooth(g.ambBus.gain, 1.0, 0.36, true);
+              smooth(g.ambBus.gain, mixVol.amb, 0.36, true);
             }
           }
         };
         src.start(0);
         return true;
       } catch (_) {
-        if (ac && g?.ambBus && ac.state === 'running') smooth(g.ambBus.gain, 1.0, 0.28, true);
+        if (ac && g?.ambBus && ac.state === 'running') smooth(g.ambBus.gain, mixVol.amb, 0.28, true);
         return false;
       }
+    }
+    function replayVoice() {
+      if (!lastVoiceKey) return Promise.resolve(false);
+      return playVoice(lastVoiceKey, lastVoicePan);
+    }
+    function getVoiceProgress() {
+      if (!activeVoiceSrc || !ac || !voiceDur) {
+        return { playing: false, progress: 0, key: lastVoiceKey };
+      }
+      const p = clamp((ac.currentTime - voiceStartAc) / voiceDur, 0, 1);
+      return { playing: true, progress: p, key: lastVoiceKey };
+    }
+    function playDistantThunder() {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        transient((own, src) => {
+          const n = src(ac.createBufferSource()), env = own(gain(0, g.ambBus));
+          const lp = own(filter('lowpass', rnd(92, 135), 0.72, env));
+          n.buffer = g.pink;
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.22, now + 0.55);
+          env.gain.linearRampToValueAtTime(0.14, now + 1.45);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+          n.connect(lp); n.start(now, rnd(0, 1.5)); n.stop(now + 3.5);
+          return n;
+        });
+      } catch (_) {}
+    }
+    function playAmbientPhrase(style = 'serene') {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        const bank = gestures[style] || gestures.serene;
+        const notes = bank[Math.floor(Math.random() * bank.length)];
+        let when = now + 0.04;
+        notes.forEach((n, idx) => {
+          stringNote(tuning[n], when, (idx === 0 ? 0.115 : 0.095) * rnd(0.85, 1.05), style);
+          when += rnd(0.45, 0.72);
+        });
+        /* Soft bamboo Xiao (洞箫) airy harmonic drone on ~55% of phrases */
+        if (Math.random() < 0.55) {
+          const fXiao = tuning[notes[0]] * 2.0;
+          const dur = rnd(2.8, 4.2);
+          transient((own, src) => {
+            const bus = own(gain(0, g.qin));
+            const lp = own(filter('lowpass', fXiao * 2.4, 0.8, bus));
+            const o = src(ac.createOscillator());
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(fXiao * 0.992, now + 0.18);
+            o.frequency.linearRampToValueAtTime(fXiao, now + 0.65);
+            const vib = src(ac.createOscillator()), vGain = own(gain(3.2, o.frequency));
+            vib.frequency.value = rnd(4.2, 5.2);
+            vib.connect(vGain); vib.start(now + 0.18); vib.stop(now + 0.18 + dur);
+            const breath = src(ac.createBufferSource());
+            const bFilt = own(filter('bandpass', fXiao, 4.5, bus));
+            const bGain = own(gain(0.025, bFilt));
+            breath.buffer = g.pink;
+            breath.connect(bGain); breath.start(now + 0.18, rnd(0, 2.5)); breath.stop(now + 0.18 + dur);
+            bus.gain.setValueAtTime(0.0001, now + 0.18);
+            bus.gain.linearRampToValueAtTime(0.042, now + 1.05);
+            bus.gain.exponentialRampToValueAtTime(0.0001, now + 0.18 + dur);
+            o.connect(lp); o.start(now + 0.18); o.stop(now + 0.22 + dur);
+            return o;
+          });
+        }
+      } catch (_) {}
+    }
+    function playRopeUntie() {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        /* Hemp rope uncoiling friction + soft wood creak + bow splash */
+        transient((own, src) => {
+          const n = src(ac.createBufferSource()), env = own(gain(0, g.master));
+          const bp = own(filter('bandpass', 920, 1.8, env));
+          bp.frequency.exponentialRampToValueAtTime(520, now + 0.34);
+          n.buffer = g.pink;
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.11, now + 0.05);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+          n.connect(bp); n.start(now, rnd(0, 2.5)); n.stop(now + 0.38);
+          return n;
+        });
+        playSplash(0.55);
+      } catch (_) {}
+    }
+    function playDockBump() {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        /* Hollow wooden hull bumping gently against cedar mooring post + splash */
+        transient((own, src) => {
+          const n = src(ac.createBufferSource()), env = own(gain(0, g.master));
+          const bp = own(filter('bandpass', 165, 3.2, env));
+          n.buffer = g.pink;
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.22, now + 0.014);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+          n.connect(bp); n.start(now, rnd(0, 2.5)); n.stop(now + 0.26);
+          return n;
+        });
+        playSplash(0.45);
+      } catch (_) {}
+    }
+    function setMixVolumes(patch = {}) {
+      if (Number.isFinite(patch.amb)) mixVol.amb = clamp(patch.amb, 0, 1.5);
+      if (Number.isFinite(patch.voice)) mixVol.voice = clamp(patch.voice, 0, 1.5);
+      if (Number.isFinite(patch.music)) mixVol.music = clamp(patch.music, 0, 1.5);
+      if (ac && g && ac.state === 'running') {
+        smooth(g.ambBus.gain, activeVoiceSrc ? 0.42 * mixVol.amb : mixVol.amb, 0.12, true);
+        smooth(g.voiceBus.gain, 0.96 * mixVol.voice, 0.12, true);
+        smooth(g.qin.gain, 0.76 * mixVol.music, 0.12, true);
+      }
+    }
+    function setBgmEnabled(on) {
+      bgmEnabled = Boolean(on);
+      if (bgmEnabled && ac && ac.state === 'running') {
+        nextBgm = Math.min(nextBgm, ac.currentTime + 0.4);
+      }
+      return bgmEnabled;
+    }
+    function playLandmarkChime(kind = 'windchime', side = 0) {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        const freqs = kind === 'bell' ? [261.6, 523.3] : [659.3, 987.8, 1318.5];
+        const dur = kind === 'bell' ? 2.6 : 1.5;
+        freqs.forEach((f, idx) => {
+          transient((own, src) => {
+            const p = panNode(g.qin);
+            if (p) { own(p); p.pan.value = side; }
+            const o = src(ac.createOscillator()), env = own(gain(0, p || g.qin));
+            o.type = 'sine'; o.frequency.value = f * rnd(0.996, 1.004);
+            const t0 = now + idx * (kind === 'bell' ? 0.01 : 0.14);
+            const peak = kind === 'bell' ? (idx ? 0.014 : 0.032) : (0.018 / (idx + 1));
+            env.gain.setValueAtTime(0.00005, t0);
+            env.gain.linearRampToValueAtTime(peak, t0 + 0.016);
+            env.gain.exponentialRampToValueAtTime(0.00005, t0 + dur);
+            o.connect(env); o.start(t0); o.stop(t0 + dur + 0.05);
+            return o;
+          });
+        });
+      } catch (_) {}
     }
     function playLanternChime() {
       try {
@@ -1244,16 +1444,95 @@
           sEnv.gain.exponentialRampToValueAtTime(0.0001, now + (isWood ? 0.09 : 0.11));
           scuff.connect(sBp); scuff.start(now, rnd(0, 1.8)); scuff.stop(now + 0.13);
 
-          /* 2. Soft low-end heel-strike body resonance (hollow cedar plank vs damp earth) */
+          /* 2. Soft low-end heel-strike body resonance (hollow cedar plank + subtle bridge cavity reverb vs damp earth) */
           const thud = src(ac.createBufferSource()), tEnv = own(gain(0, g.master));
           const tLp = own(filter(isWood ? 'bandpass' : 'lowpass', isWood ? rnd(185, 255) : rnd(125, 175), isWood ? 3.2 : 0.9, tEnv));
           thud.buffer = g.pink;
           tEnv.gain.setValueAtTime(0.0001, now);
           tEnv.gain.linearRampToValueAtTime((isWood ? 0.15 : 0.12) * gainMul, now + 0.009);
           tEnv.gain.exponentialRampToValueAtTime(0.0001, now + (isWood ? 0.115 : 0.095));
-          thud.connect(tLp); thud.start(now, rnd(0, 2.5)); thud.stop(now + 0.13);
+          thud.connect(tLp);
+          if (isWood && g.valleyRev) {
+            const bridgeSend = own(gain(0.24, g.valleyRev));
+            tEnv.connect(bridgeSend);
+          }
+          thud.start(now, rnd(0, 2.5)); thud.stop(now + 0.13);
           return scuff;
         });
+        /* I4: Occasional subtle aged-cedar bridge plank creak underfoot */
+        if ((surface === 'bridge' || surface === 'pier') && Math.random() < 0.24) {
+          transient((own, src) => {
+            const o = src(ac.createOscillator()), env = own(gain(0, g.master));
+            const bp = own(filter('bandpass', rnd(340, 480), 6.0, env));
+            o.type = 'sawtooth';
+            const f0 = rnd(260, 350);
+            o.frequency.setValueAtTime(f0, now + 0.02);
+            o.frequency.exponentialRampToValueAtTime(f0 * 0.78, now + 0.16);
+            env.gain.setValueAtTime(0.0001, now + 0.02);
+            env.gain.linearRampToValueAtTime(0.018, now + 0.055);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+            o.connect(bp); o.start(now + 0.02); o.stop(now + 0.19);
+            return o;
+          });
+        }
+      } catch (_) {}
+    }
+    /* I1: Interactive 5-note Pentatonic Guqin Pluck (宫 商 角 徴 羽) */
+    function playGuqinNote(idx = 0) {
+      try {
+        if (!isEnabled()) return;
+        const notes = [293.66, 329.63, 392.00, 440.00, 493.88];
+        const f = notes[((idx | 0) % 5 + 5) % 5];
+        stringNote(f, ac.currentTime + 0.008, 0.17, 'bright');
+      } catch (_) {}
+    }
+    /* S1: White Egret startled wing-flutter + shallow water take-off splash */
+    function playEgretFlush() {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        playSplash(0.45);
+        [0.04, 0.19, 0.35, 0.52].forEach((dt, idx) => {
+          transient((own, src) => {
+            const t0 = now + dt;
+            const n = src(ac.createBufferSource()), env = own(gain(0, g.master));
+            const bp = own(filter('bandpass', 620 + idx * 90, 1.3, env));
+            n.buffer = g.pink;
+            env.gain.setValueAtTime(0.0001, t0);
+            env.gain.linearRampToValueAtTime(0.085 * (1 - idx * 0.16), t0 + 0.035);
+            env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+            n.connect(bp); n.start(t0, rnd(0, 2.0)); n.stop(t0 + 0.16);
+            return n;
+          });
+        });
+      } catch (_) {}
+    }
+    function playFeedKoi() {
+      try {
+        if (!isEnabled()) return;
+        const now = ac.currentTime;
+        [0, 0.11, 0.23, 0.38].forEach((dt, idx) => {
+          transient((own, src) => {
+            const t0 = now + dt;
+            const o = src(ac.createOscillator()), env = own(gain(0, g.master));
+            o.type = 'sine';
+            const f0 = rnd(540, 820) + idx * 70;
+            o.frequency.setValueAtTime(f0, t0);
+            o.frequency.exponentialRampToValueAtTime(f0 * 1.42, t0 + 0.055);
+            env.gain.setValueAtTime(0.0001, t0);
+            env.gain.linearRampToValueAtTime(0.055, t0 + 0.008);
+            env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.075);
+            o.connect(env); o.start(t0); o.stop(t0 + 0.09);
+            return o;
+          });
+        });
+      } catch (_) {}
+    }
+    function playLanternRelease() {
+      try {
+        if (!isEnabled()) return;
+        playSplash(0.38);
+        playLanternChime();
       } catch (_) {}
     }
     function playWalkJump(isDouble = false) {
@@ -1294,11 +1573,22 @@
         });
       } catch (_) {}
     }
+    /* S2: Automatically suspend WebAudio when browser tab is hidden to save battery */
+    if (w.document && !w.__shanheAudioVisBound) {
+      w.__shanheAudioVisBound = true;
+      w.document.addEventListener('visibilitychange', () => {
+        if (!ac || !wanted) return;
+        if (w.document.hidden) { try { ac.suspend(); } catch (_) {} }
+        else { try { ac.resume(); } catch (_) {} }
+      });
+    }
     return {
       toggle: () => wanted ? Promise.resolve(disable()) : enable(),
-      enable, disable, isEnabled, update, playGuqin, playBird,
+      enable, disable, isEnabled, update, playGuqin, playGuqinNote, playBird, playEgretFlush,
       playSplash, playOarStroke, playWindRustle, playCraneCall, playLanternChime,
-      playFigureCue, playVoice, stopVoice,
+      playRopeUntie, playDockBump, setMixVolumes, setBgmEnabled, isBgmEnabled: () => bgmEnabled,
+      getAudioStream: () => (isEnabled() && g?.recDest ? g.recDest.stream : null),
+      playFigureCue, playVoice, stopVoice, replayVoice, getVoiceProgress, playDistantThunder, playFeedKoi, playLanternRelease,
       playFootstep, playWalkJump, playWalkLand
     };
   };
@@ -1393,54 +1683,64 @@
     } catch (_) {}
     return String(date.getFullYear()).replace(/\d/g, d => '〇一二三四五六七八九'[Number(d)]) + '年';
   }
-  function seal(ctx, cx, cy, size) {
+  function seal(ctx, cx, cy, size, style = 'baiwen') {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(-0.033);
     ctx.scale(size / 64, size / 64);
     ctx.translate(-32, -32);
-    ctx.fillStyle = '#a13d30';
-    ctx.beginPath();
-    ctx.moveTo(1.3, 0.9); ctx.lineTo(61.7, 0.3); ctx.lineTo(63.4, 2.1);
-    ctx.lineTo(63, 61.9); ctx.lineTo(61.8, 63.4); ctx.lineTo(0.8, 62.7);
-    ctx.lineTo(0.3, 2.2); ctx.closePath(); ctx.fill();
-    border(ctx, 3.3, 3.4, 57.3, 56.9, '#f4dfbf', 1.15);
+    const isZhuwen = style === 'zhuwen';
+    if (isZhuwen) {
+      ctx.fillStyle = paper;
+      ctx.fillRect(1, 1, 62, 62);
+      border(ctx, 2.4, 2.4, 59.2, 59.2, '#a13d30', 2.8);
+      border(ctx, 6.2, 6.2, 51.6, 51.6, 'rgba(161,61,48,0.45)', 0.9);
+      ctx.fillStyle = '#a13d30';
+    } else {
+      ctx.fillStyle = '#a13d30';
+      ctx.beginPath();
+      ctx.moveTo(1.3, 0.9); ctx.lineTo(61.7, 0.3); ctx.lineTo(63.4, 2.1);
+      ctx.lineTo(63, 61.9); ctx.lineTo(61.8, 63.4); ctx.lineTo(0.8, 62.7);
+      ctx.lineTo(0.3, 2.2); ctx.closePath(); ctx.fill();
+      border(ctx, 3.3, 3.4, 57.3, 56.9, '#f4dfbf', 1.15);
+      ctx.fillStyle = '#fff3df';
+    }
     ctx.font = 'bold 25px "STLiti","LiSu","STFangsong","FangSong","KaiTi",serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#fff3df';
     // Seal order is top-to-bottom, starting with the right-hand pair.
     ctx.fillText('山', 45.3, 19, 24);
     ctx.fillText('河', 45.3, 45.5, 24);
     ctx.fillText('游', 18.9, 19, 24);
     ctx.fillText('观', 18.9, 45.5, 24);
-    ctx.fillStyle = 'rgba(244,231,203,0.53)';
-    for (let i = 1; i <= 95; i++) {
-      const x = ((i * 157 + i * i * 7) % 619) / 10 + 0.7;
-      const y = ((i * 263 + i * i * 3) % 617) / 10 + 0.8;
-      ctx.fillRect(x, y, i % 4 === 0 ? 1.63 : 0.79, i % 3 === 0 ? 1.02 : 0.59);
+    if (!isZhuwen) {
+      ctx.fillStyle = 'rgba(244,231,203,0.53)';
+      for (let i = 1; i <= 95; i++) {
+        const x = ((i * 157 + i * i * 7) % 619) / 10 + 0.7;
+        const y = ((i * 263 + i * i * 3) % 617) / 10 + 0.8;
+        ctx.fillRect(x, y, i % 4 === 0 ? 1.63 : 0.79, i % 3 === 0 ? 1.02 : 0.59);
+      }
+      ctx.fillStyle = paper;
+      [[0.2, 13, 2.1, 1.1], [61.7, 38, 2.3, 1.6], [24, 0, 1.6, 2.2], [8, 61.2, 1.3, 2.3]]
+        .forEach(r => ctx.fillRect(...r));
     }
-    ctx.fillStyle = paper;
-    [[0.2, 13, 2.1, 1.1], [61.7, 38, 2.3, 1.6], [24, 0, 1.6, 2.2], [8, 61.2, 1.3, 2.3]]
-      .forEach(r => ctx.fillRect(...r));
     ctx.restore();
   }
 
   w.createPostcardRenderer = function () {
-    // With a non-preserved WebGL drawing buffer, call immediately after the
-    // scene draw in the same animation frame, before the browser composites it.
     function render(sourceCanvas, options = {}) {
       options = options || {};
       const sw = num(sourceCanvas?.width, 0), sh = num(sourceCanvas?.height, 0);
       if (sw <= 0 || sh <= 0) throw new TypeError('题笺需要非空的画面 canvas');
-      const imgW = Math.round(clamp(sw, 1120, 1400));
-      const imgH = Math.round(clamp(imgW * sh / sw, 200, 3000));
-      const canvas = w.document.createElement('canvas');
-      canvas.width = imgW + 280;
-      canvas.height = imgH + 92;
-      const W = canvas.width, H = canvas.height, ctx = canvas.getContext('2d', { alpha: false });
-      if (!ctx) throw new Error('Canvas 2D 不可用');
-
+      const isVertical = options.layout === 'vertical';
+      const sealStyle = options.sealStyle === 'zhuwen' ? 'zhuwen' : 'baiwen';
+      const FILTER_MAP = {
+        orig: 'none',
+        ink: 'grayscale(0.58) contrast(1.08) sepia(0.22) brightness(1.04)',
+        gold: 'saturate(1.26) contrast(1.07) sepia(0.12)',
+        moon: 'hue-rotate(12deg) saturate(0.88) brightness(0.92) contrast(1.08)'
+      };
+      const imgFilter = FILTER_MAP[options.filter] || 'none';
       const title = shortText(options.title) || '山水游观';
       const author = shortText(options.author), era = shortText(options.era);
       const place = shortText(options.spotName) || '山水间';
@@ -1450,52 +1750,120 @@
         .slice(0, 32).flatMap(s => shortText(s, 512).split(/[\r\n，,。！？!?；;]+/)).map(s => s.trim()).filter(Boolean);
       if (!lines.length) lines = ['山光自入无声画', '一水徐开不尽天'];
       const date = new Date();
+      const canvas = w.document.createElement('canvas');
 
-      paperGround(ctx, W, H);
-      border(ctx, 12.5, 12.5, W - 25, H - 25, paperInk, 1.5);
-      border(ctx, 17.5, 17.5, W - 35, H - 35, silkInk, 0.9);
-      const x = 29, y = 46;
-      const factor = Math.min(imgW / sw, imgH / sh);
-      const dw = Math.min(imgW, sw * factor), dh = Math.min(imgH, sh * factor);
-      const dx = x + (imgW - dw) / 2, dy = y + (imgH - dh) / 2;
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(sourceCanvas, 0, 0, sw, sh, dx, dy, dw, dh);
-      border(ctx, dx - 0.5, dy - 0.5, dw + 1, dh + 1, paperInk, 1.0);
-      border(ctx, dx - 3.5, dy - 3.5, dw + 7, dh + 7, silkInk, 0.85);
+      if (isVertical) {
+        /* Hanging Scroll (竖轴装裱) layout */
+        canvas.width = 920;
+        canvas.height = 1360;
+        const W = canvas.width, H = canvas.height, ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) throw new Error('Canvas 2D 不可用');
+        paperGround(ctx, W, H);
+        border(ctx, 16, 16, W - 32, H - 32, paperInk, 1.6);
+        border(ctx, 22, 22, W - 44, H - 44, silkInk, 0.9);
+        const padX = 46, imgW = W - padX * 2, imgH = 740, imgY = 66;
+        ctx.fillStyle = paperInk;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.font = `15px ${book}`;
+        ctx.fillText('山 河 游 观   /   竖 轴 画 笺', padX, 42);
+        ctx.textAlign = 'right';
+        ctx.fillText(seasonName(date), W - padX, 42);
 
-      const L = x + imgW + 17, R = W - 30, split = L + (R - L) * 0.435;
-      ctx.strokeStyle = silkInk;
-      ctx.lineWidth = 0.75;
-      ctx.beginPath();
-      ctx.moveTo(L - 5.5, y - 3); ctx.lineTo(L - 5.5, y + imgH + 3);
-      ctx.stroke();
+        /* Center-crop source canvas neatly into hanging scroll painting aperture */
+        const srcAsp = sw / sh, dstAsp = imgW / imgH;
+        let sx = 0, sy0 = 0, scw = sw, sch = sh;
+        if (srcAsp > dstAsp) { scw = sh * dstAsp; sx = (sw - scw) * 0.5; }
+        else { sch = sw / dstAsp; sy0 = (sh - sch) * 0.5; }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.save();
+        ctx.filter = imgFilter;
+        ctx.drawImage(sourceCanvas, sx, sy0, scw, sch, padX, imgY, imgW, imgH);
+        ctx.restore();
+        border(ctx, padX - 0.5, imgY - 0.5, imgW + 1, imgH + 1, paperInk, 1.1);
+        border(ctx, padX - 4, imgY - 4, imgW + 8, imgH + 8, silkInk, 0.9);
 
-      ctx.fillStyle = paperInk;
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'left';
-      ctx.font = `14px ${book}`;
-      ctx.fillText('山 河 游 观   /   山 水 画 笺', x, 31, imgW);
-      ctx.textAlign = 'right';
-      ctx.fillText('题　跋', R, 31);
-      const ss = clamp(imgH * 0.145, 39, 53);
-      vertical(ctx, lines, split + 3, R, y + 4, y + imgH - 4, 30, 11, brush, '#28392f');
-      vertical(ctx, [
-        title,
-        [place, sy].filter(Boolean).join('·'),
-        [seasonName(date), mood, weather].filter(Boolean).join('·')
-      ], L + 1, split, y + 7, y + imgH - ss - 14, 17, 9, book, '#535548');
-      seal(ctx, (L + split) / 2, y + imgH - ss / 2 - 4, ss);
+        const colTop = imgY + imgH + 34, colBot = H - 78;
+        ctx.strokeStyle = silkInk;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(padX, colTop - 14); ctx.lineTo(W - padX, colTop - 14);
+        ctx.stroke();
 
-      ctx.font = `15px ${book}`;
-      ctx.fillStyle = paperInk;
-      ctx.textAlign = 'left';
-      ctx.fillText([`《${title}》`, era, author].filter(Boolean).join('　'), x, H - 31, imgW * 0.59);
-      ctx.textAlign = 'right';
-      ctx.font = `13px ${book}`;
-      ctx.fillStyle = '#626656';
-      ctx.fillText([place, sy, mood, weather].filter(Boolean).join(' · '), x + imgW, H - 31, imgW * 0.39);
-      ctx.fillText('山河游观　制笺', R, H - 31, R - L);
+        const ss = 54;
+        vertical(ctx, lines, W * 0.34, W - padX, colTop, colBot, 34, 14, brush, '#28392f');
+        vertical(ctx, [
+          title,
+          [place, sy].filter(Boolean).join('·'),
+          [mood, weather].filter(Boolean).join('·')
+        ], padX + 8, W * 0.32, colTop + 6, colBot - ss - 16, 19, 10, book, '#535548');
+        seal(ctx, padX + 68, colBot - ss / 2 - 4, ss, sealStyle);
+
+        ctx.font = `15px ${book}`;
+        ctx.fillStyle = paperInk;
+        ctx.textAlign = 'left';
+        ctx.fillText([`《${title}》`, era, author].filter(Boolean).join('　'), padX, H - 40);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#626656';
+        ctx.fillText('山河游观　制笺', W - padX, H - 40);
+      } else {
+        const imgW = Math.round(clamp(sw, 1120, 1400));
+        const imgH = Math.round(clamp(imgW * sh / sw, 200, 3000));
+        canvas.width = imgW + 280;
+        canvas.height = imgH + 92;
+        const W = canvas.width, H = canvas.height, ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) throw new Error('Canvas 2D 不可用');
+
+        paperGround(ctx, W, H);
+        border(ctx, 12.5, 12.5, W - 25, H - 25, paperInk, 1.5);
+        border(ctx, 17.5, 17.5, W - 35, H - 35, silkInk, 0.9);
+        const x = 29, y = 46;
+        const factor = Math.min(imgW / sw, imgH / sh);
+        const dw = Math.min(imgW, sw * factor), dh = Math.min(imgH, sh * factor);
+        const dx = x + (imgW - dw) / 2, dy = y + (imgH - dh) / 2;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.save();
+        ctx.filter = imgFilter;
+        ctx.drawImage(sourceCanvas, 0, 0, sw, sh, dx, dy, dw, dh);
+        ctx.restore();
+        border(ctx, dx - 0.5, dy - 0.5, dw + 1, dh + 1, paperInk, 1.0);
+        border(ctx, dx - 3.5, dy - 3.5, dw + 7, dh + 7, silkInk, 0.85);
+
+        const L = x + imgW + 17, R = W - 30, split = L + (R - L) * 0.435;
+        ctx.strokeStyle = silkInk;
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(L - 5.5, y - 3); ctx.lineTo(L - 5.5, y + imgH + 3);
+        ctx.stroke();
+
+        ctx.fillStyle = paperInk;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.font = `14px ${book}`;
+        ctx.fillText('山 河 游 观   /   山 水 画 笺', x, 31, imgW);
+        ctx.textAlign = 'right';
+        ctx.fillText('题　跋', R, 31);
+        const ss = clamp(imgH * 0.145, 39, 53);
+        vertical(ctx, lines, split + 3, R, y + 4, y + imgH - 4, 30, 11, brush, '#28392f');
+        vertical(ctx, [
+          title,
+          [place, sy].filter(Boolean).join('·'),
+          [seasonName(date), mood, weather].filter(Boolean).join('·')
+        ], L + 1, split, y + 7, y + imgH - ss - 14, 17, 9, book, '#535548');
+        seal(ctx, (L + split) / 2, y + imgH - ss / 2 - 4, ss, sealStyle);
+
+        ctx.font = `15px ${book}`;
+        ctx.fillStyle = paperInk;
+        ctx.textAlign = 'left';
+        ctx.fillText([`《${title}》`, era, author].filter(Boolean).join('　'), x, H - 31, imgW * 0.59);
+        ctx.textAlign = 'right';
+        ctx.font = `13px ${book}`;
+        ctx.fillStyle = '#626656';
+        ctx.fillText([place, sy, mood, weather].filter(Boolean).join(' · '), x + imgW, H - 31, imgW * 0.39);
+        ctx.fillText('山河游观　制笺', R, H - 31, R - L);
+      }
 
       const pad = n => String(n).padStart(2, '0');
       const stamp = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-` +
