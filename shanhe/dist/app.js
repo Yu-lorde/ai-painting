@@ -213,10 +213,16 @@
   function updateHomeStampBadge() {
     const b = $('homeStampBadge');
     if (!b) return;
-    if (selected !== 0) { b.hidden = true; return; }
-    const done = visitedFigures.size + visitedTreasures.size + visitedBoatStops.size;
+    if (!landscape) return;
     b.hidden = false;
-    b.textContent = `已集宋印 ${done} / 17`;
+    b.textContent = stampProgress();
+  }
+  function stampProgress() {
+    const points = landscape.getTreasuresInfo(selected);
+    const stops = landscape.getBoatStops(selected);
+    const done = points.filter(t => visitedTreasures.has(t.id)).length + stops.filter(s => visitedBoatStops.has(s.name)).length;
+    const people = selected === 0 ? TOTAL_QIANLI_FIGURES : 0;
+    return `已集印 ${done + (people ? visitedFigures.size : 0)} / ${points.length + stops.length + people}`;
   }
   function savePrefs(extra = {}) {
     try {
@@ -328,7 +334,7 @@
           );
         } else if (type === 'stop') {
           spatialAudio.playGuqin('serene');
-          if (selected === 0 && info.stopName && BOAT_STOP_VOICES[info.stopName]) {
+          if (landscape.getBoatStops().some(s => s.name === info.stopName)) {
             visitedBoatStops.add(info.stopName);
             savePrefs();
           }
@@ -735,7 +741,7 @@
     visitedTreasures.add(tr.id);
     savePrefs();
     renderTreasureQuestUI();
-    $('siteBy').textContent = '千里江山图　/　画中寻珍 · 笔墨细读';
+    $('siteBy').textContent = WORKS[selected].title + '　/　画中寻珍 · 笔墨细读';
     $('siteTag').textContent = tr.tag || '宋画笔墨';
     $('siteName').textContent = tr.name;
     $('siteTech').textContent = '笔墨技法：' + (tr.technique || '');
@@ -758,7 +764,7 @@
       img.style.left = Math.min(0, Math.max(box.clientWidth - w, box.clientWidth * 0.5 - w * tr.u)) + 'px';
       img.style.top = Math.min(0, Math.max(box.clientHeight - h, box.clientHeight * 0.5 - h * tr.v)) + 'px';
     };
-    img.src = artPath(WORKS[0]);
+    img.src = artPath(WORKS[selected]);
     if (!siteDetail.open) siteDetail.showModal();
   }
 
@@ -1063,20 +1069,7 @@
           return b;
         })
       );
-      const treasures = landscape.getTreasuresInfo?.() || [];
-      if ($('treasurepins')) {
-        $('treasurepins').replaceChildren(
-          ...treasures.map((tr, i) => {
-            const b = document.createElement('button');
-            b.className = 'treasurepin';
-            b.innerHTML = '<i>珍</i><span></span>';
-            b.lastChild.textContent = tr.name;
-            b.onclick = () => openTreasure(i);
-            b.hidden = true;
-            return b;
-          })
-        );
-      }
+      renderTreasurePins();
       $('mapList').replaceChildren(
         ...sites.map((s, i) => {
           const b = document.createElement('button');
@@ -1115,9 +1108,7 @@
         $('seasonBtns').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x.dataset.season === 'spring'));
         $('seasonBtns').hidden = selected !== 0;
       }
-      if ($('storyGuideBtn')) $('storyGuideBtn').hidden = selected !== 0;
-      if ($('passportBtn')) $('passportBtn').hidden = selected !== 0;
-      if ($('cinemaBtn')) $('cinemaBtn').hidden = selected !== 0;
+      renderStorySteps();
       if ($('riverLanternBtn')) $('riverLanternBtn').hidden = selected !== 0;
       if ($('feedKoiBtn')) $('feedKoiBtn').hidden = selected !== 0;
       if ($('touchLanternBtn')) $('touchLanternBtn').hidden = selected !== 0;
@@ -1154,7 +1145,6 @@
         $('bloomToggleBtn').classList.toggle('active', bloomOn);
         $('bloomToggleBtn').textContent = bloomOn ? '柔光暗角：开' : '柔光暗角：关';
       }
-      if ($('curtainBtn')) $('curtainBtn').hidden = selected !== 0;
       currentAtmo = { ...WORKS[selected].defaultAtmosphere };
       currentEnv = { flowSpeed: 1.0, windStrength: 1.0, lanternOverride: null };
       syncAtmosphereUI();
@@ -1262,18 +1252,26 @@
     );
   }
 
+  function renderTreasurePins() {
+    $('treasurepins').replaceChildren(...landscape.getTreasuresInfo().map((tr, i) => {
+      const b = document.createElement('button');
+      b.className = 'treasurepin';
+      b.innerHTML = '<i>珍</i><span></span>';
+      b.lastChild.textContent = tr.name;
+      b.onclick = () => openTreasure(i);
+      b.hidden = true;
+      return b;
+    }));
+  }
   function renderTreasureQuestUI() {
     const box = $('treasureQuestBox');
     const list = $('treasureQuestList');
     const cnt = $('treasureQuestCount');
     if (!box || !list) return;
-    if (selected !== 0 || !landscape) {
-      box.hidden = true;
-      return;
-    }
-    const items = landscape.getTreasuresInfo?.() || [];
+    if (!landscape) return;
+    const items = landscape.getTreasuresInfo();
     box.hidden = items.length === 0;
-    if (cnt) cnt.textContent = `${visitedTreasures.size} / ${items.length}`;
+    if (cnt) cnt.textContent = `${items.filter(t => visitedTreasures.has(t.id)).length} / ${items.length}`;
     list.replaceChildren(
       ...items.map((tr, i) => {
         const done = visitedTreasures.has(tr.id);
@@ -1560,7 +1558,7 @@
     });
 
     if ($('treasurepins')) {
-      const showTr = pinsVisible && selected === 0 && mode !== 'guide' && ($('compareCurtain')?.hidden !== false);
+      const showTr = pinsVisible && mode !== 'guide' && ($('compareCurtain')?.hidden !== false);
       [...$('treasurepins').children].forEach((b, i) => {
         const p = state.treasurePins && state.treasurePins[i];
         const ok =
@@ -1829,7 +1827,7 @@
         });
 
         /* U1: Draw inner-bay tour boat route + live boat dot on original painting minimap */
-        const bmOrig = selected === 0 ? landscape.getBoatMapState?.() : null;
+        const bmOrig = landscape.getBoatMapState();
         if (bmOrig && bmOrig.route?.length > 1) {
           ctx.save();
           ctx.strokeStyle = 'rgba(130, 214, 190, 0.72)';
@@ -1890,7 +1888,7 @@
         ctx.stroke();
       });
       /* U1: Draw inner-bay tour boat dashed route & live moving boat icon on 3D terrain map */
-      const bmTerr = selected === 0 ? landscape.getBoatMapState?.() : null;
+      const bmTerr = landscape.getBoatMapState();
       if (bmTerr && bmTerr.route?.length > 1) {
         ctx.save();
         ctx.strokeStyle = 'rgba(116, 210, 184, 0.80)';
@@ -2055,8 +2053,8 @@
       setTimeout(() => { landscape?.toggleBoatCamera?.(); }, 180);
       return;
     }
-    if (selected === 0 && /卷帘|原画对比|对比原画/.test(query)) { $('curtainBtn')?.click(); return; }
-    if (selected === 0 && /印谱|印章|纪念卡|打卡/.test(query)) { $('passportBtn')?.click(); return; }
+    if (/卷帘|原画对比|对比原画/.test(query)) { $('curtainBtn')?.click(); return; }
+    if (/印谱|印章|纪念卡|打卡/.test(query)) { $('passportBtn')?.click(); return; }
     if (/清屏|隐藏界面|纯粹观画/.test(query)) { setCleanHud(true); return; }
     if (selected === 0 && /西峡|飞瀑|瀑布|听瀑/.test(query)) { landscape?.inspectTreasure?.(3); return; }
     if (selected === 0 && /水榭|西岸小榭/.test(query)) { landscape?.setWalkPose?.(-27.15, -10.65, 0.25, -0.04); return; }
@@ -2113,10 +2111,8 @@
         })
       );
       const isQ = selected === 0;
-      if ($('curtainBtn')) $('curtainBtn').hidden = !isQ;
-      if ($('storyGuideBtn')) $('storyGuideBtn').hidden = !isQ;
-      if ($('passportBtn')) $('passportBtn').hidden = !isQ;
-      if ($('cinemaBtn')) $('cinemaBtn').hidden = !isQ;
+      renderStorySteps();
+      renderTreasurePins();
       if ($('riverLanternBtn')) $('riverLanternBtn').hidden = !isQ;
       if ($('feedKoiBtn')) $('feedKoiBtn').hidden = !isQ;
       if ($('touchLanternBtn')) $('touchLanternBtn').hidden = !isQ;
@@ -2443,9 +2439,18 @@
     { name: '④ 西峡听瀑', run: () => { landscape?.inspectTreasure?.(3); showPoeticToast('第四幕 · 西峡听瀑', '云气断山势，白练落幽潭', '遥观西峡双峰立体飞瀑，体会王希孟“云气断山”的深远空间法。', false, 8000); } },
     { name: '⑤ 仰瞻青峰', run: () => { setActiveSanYuanUI('gaoyuan'); landscape?.setSanYuan?.('gaoyuan'); showPoeticToast('第五幕 · 仰瞻青峰', '三矾九染就，万里大宋青', '自山下仰观石青主峰与重峦叠翠，尽览《千里江山图》高远清明气象。', false, 8000); } }
   ];
-  if ($('storyGuideBtn') && $('storyBar') && $('storySteps')) {
+  function renderStorySteps() {
+    const chapters = selected === 0 ? STORY_CHAPTERS : landscape.getTreasuresInfo().map((tr, i) => ({
+      name: `${i + 1} ${tr.name}`,
+      run() {
+        if (i === 0) landscape.enterWalk();
+        else if (i === 1 && selected === 1) landscape.enterBoat();
+        else landscape.inspectTreasure(i);
+        showPoeticToast(tr.name, tr.technique, tr.text, false, 8000);
+      }
+    }));
     $('storySteps').replaceChildren(
-      ...STORY_CHAPTERS.map((ch, idx) => {
+      ...chapters.map((ch, idx) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = ch.name;
@@ -2457,6 +2462,8 @@
         return b;
       })
     );
+  }
+  if ($('storyGuideBtn') && $('storyBar') && $('storySteps')) {
     $('storyGuideBtn').onclick = () => {
       closeToolsMenu();
       const opening = $('storyBar').hidden;
@@ -2621,9 +2628,8 @@
     const figs = (landscape?.getFiguresInfo?.() || []).map((f) => f.label);
     const trs = (landscape?.getTreasuresInfo?.() || []).map((t) => ({ id: t.id, name: t.name }));
     const stops = (landscape?.getBoatStops?.() || []).map((s) => s.name);
-    const doneCnt = visitedFigures.size + visitedTreasures.size + visitedBoatStops.size;
-    const totalCnt = figs.length + trs.length + stops.length;
-    if ($('passportProgressText')) $('passportProgressText').textContent = `已集宋印 ${doneCnt} / ${totalCnt}`;
+    $('passportTitle').textContent = WORKS[selected].title + ' · 卧游印谱';
+    $('passportProgressText').textContent = stampProgress();
     const secEl = $('passportSections');
     if (!secEl) return;
     const mkSec = (title, items) => {
@@ -2643,9 +2649,9 @@
       return div;
     };
     secEl.replaceChildren(
-      mkSec(`六位高士结缘 (${visitedFigures.size}/${figs.length})`, figs.map((l) => ({ label: l, done: visitedFigures.has(l) }))),
-      mkSec(`五处原画寻珍 (${visitedTreasures.size}/${trs.length})`, trs.map((t) => ({ label: t.name, done: visitedTreasures.has(t.id) }))),
-      mkSec(`六站画舫航程 (${visitedBoatStops.size}/${stops.length})`, stops.map((s) => ({ label: s, done: visitedBoatStops.has(s) })))
+      ...(selected === 0 ? [mkSec('高士结缘', figs.map(l => ({ label:l, done:visitedFigures.has(l) })))] : []),
+      mkSec('原画寻珍', trs.map(t => ({ label:t.name, done:visitedTreasures.has(t.id) }))),
+      mkSec('泛舟行迹', stops.map(s => ({ label:s, done:visitedBoatStops.has(s) })))
     );
   }
   function exportPassportPng() {
@@ -2657,15 +2663,14 @@
     ctx.strokeStyle = '#243d34'; ctx.lineWidth = 2; ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
     ctx.strokeStyle = '#b9a882'; ctx.lineWidth = 1; ctx.strokeRect(26, 26, c.width - 52, c.height - 52);
     ctx.fillStyle = '#243d34'; ctx.font = 'bold 28px "Songti SC","SimSun",serif';
-    ctx.fillText('《千里江山图》卧 游 印 谱', 52, 78);
+    ctx.fillText(`《${WORKS[selected].title}》卧 游 印 谱`, 52, 78);
     ctx.fillStyle = '#944432'; ctx.font = '15px "Songti SC","SimSun",serif';
-    const doneCnt = visitedFigures.size + visitedTreasures.size + visitedBoatStops.size;
-    ctx.fillText(`已集宋印 ${doneCnt} / 17  ·  ${new Date().toLocaleDateString('zh-CN')}`, 52, 110);
+    ctx.fillText(`${stampProgress()}  ·  ${new Date().toLocaleDateString('zh-CN')}`, 52, 110);
     const groups = [
       ['六位高士结缘', (landscape?.getFiguresInfo?.() || []).map((f) => [f.label, visitedFigures.has(f.label)])],
       ['五处原画寻珍', (landscape?.getTreasuresInfo?.() || []).map((t) => [t.name, visitedTreasures.has(t.id)])],
-      ['六站画舫航程', (landscape?.getBoatStops?.() || []).map((s) => [s.name, visitedBoatStops.has(s.name)])]
-    ];
+      ['泛舟行迹', landscape.getBoatStops().map(s => [s.name, visitedBoatStops.has(s.name)])]
+    ].slice(selected === 0 ? 0 : 1);
     let y = 165;
     groups.forEach(([title, arr]) => {
       ctx.fillStyle = '#3c4a42'; ctx.font = 'bold 17px "Songti SC","SimSun",serif';
@@ -2686,7 +2691,7 @@
     });
     const a = document.createElement('a');
     a.href = c.toDataURL('image/png');
-    a.download = `山河游观-千里江山卧游印谱-${Date.now()}.png`;
+    a.download = `山河游观-${WORKS[selected].title}卧游印谱-${Date.now()}.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -2742,6 +2747,13 @@
     }
   }
   if ($('curtainBtn') && $('compareCurtain')) {
+    const pan = $('curtainPan');
+    function framePainting() {
+      const horizontal = landscape.enterCompareView(pan.valueAsNumber / 100);
+      $('curtainImg').style.objectPosition = `${pan.value}% ${pan.value}%`;
+      $('panLabel').textContent = horizontal ? '左右移卷' : '上下移卷';
+    }
+    pan.oninput = framePainting;
     $('curtainBtn').onclick = () => {
       closeToolsMenu();
       const opening = $('compareCurtain').hidden;
@@ -2753,12 +2765,17 @@
         $('curtainBtn').classList.add('active');
         $('curtainHandle').focus();
         setCurtainPercent(50);
-        landscape?.enterCompareView?.();
+        const img = $('curtainImg');
+        img.src = ['hybrid/qianli/reference.webp', 'hybrid/fuchun/reference.webp', 'art/zaochun.webp'][selected];
+        img.alt = $('curtainTitle').textContent = ['《千里江山图》局部', '《富春山居图》中段', '《早春图》局部'][selected];
+        pan.value = 50;
+        framePainting();
       } else {
         closeCompareCurtain();
       }
     };
-    window.addEventListener('resize', () => { if (!$('compareCurtain').hidden) landscape?.enterCompareView(); });
+    window.addEventListener('resize', () => { if (!$('compareCurtain').hidden) framePainting(); });
+    pan.onkeydown = e => { if (e.key === 'Escape') closeCompareCurtain(); };
     if ($('exitCurtainBtn')) $('exitCurtainBtn').onclick = closeCompareCurtain;
     let draggingCurtain = false;
     const moveCurtain = (clientX) => {
@@ -2766,7 +2783,7 @@
       if (r.width > 0) setCurtainPercent(((clientX - r.left) / r.width) * 100);
     };
     $('compareCurtain').addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('.curtain-bar')) return;
       draggingCurtain = true;
       $('compareCurtain').setPointerCapture(e.pointerId);
       moveCurtain(e.clientX);

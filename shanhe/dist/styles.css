@@ -941,6 +941,17 @@ a {
   letter-spacing: 0.08em;
 }
 
+.curtain-bar {
+  width: max-content;
+  max-width: 96vw;
+  white-space: nowrap;
+}
+.curtain-bar input {
+  width: min(24vw, 240px);
+  accent-color: #dfc994;
+  cursor: ew-resize;
+}
+
 .curtain-bar button {
   padding: 4px 10px;
   background: var(--cinnabar);

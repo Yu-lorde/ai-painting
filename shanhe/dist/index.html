@@ -50,15 +50,16 @@
       <!-- H4: 3D vs Original Painting Split-Curtain Comparator -->
       <div id="compareCurtain" class="compare-curtain" hidden>
         <div id="curtainClip" class="curtain-clip">
-          <img id="curtainImg" src="hybrid/qianli/reference.webp" alt="王希孟《千里江山图》原画局部" draggable="false">
-          <span class="curtain-badge left">《千里江山图》局部</span>
+          <img id="curtainImg" alt="" draggable="false">
+          <span id="curtainTitle" class="curtain-badge left"></span>
         </div>
         <span class="curtain-badge right">实时三维重构画境</span>
         <div id="curtainHandle" class="curtain-handle" role="slider" aria-label="左右拖动对比原画与三维画境" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" tabindex="0">
           <i>⇆</i>
         </div>
         <div class="curtain-bar">
-          <span>左右拖动卷轴对比原画与三维重构</span>
+          <label for="curtainPan" id="panLabel">左右移卷</label>
+          <input type="range" id="curtainPan" min="0" max="100" value="50">
           <button id="exitCurtainBtn" type="button">退出对比 ×</button>
         </div>
       </div>
@@ -617,8 +618,8 @@
   <dialog id="passportDialog" class="paper-dialog passport-dialog">
     <div class="dialoghead compact">
       <div>
-        <small>QIANLI JIANGSHAN · TRAVEL STAMPS</small>
-        <h2>千里江山 · 卧游印谱</h2>
+        <small>SHANHE · TRAVEL STAMPS</small>
+        <h2 id="passportTitle">卧游印谱</h2>
       </div>
       <button id="passportClose" class="close" aria-label="关闭卧游印谱">×</button>
     </div>

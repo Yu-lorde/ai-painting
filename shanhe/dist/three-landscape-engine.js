@@ -10,16 +10,20 @@
  */
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { rebuildBank, ridgeHeight } from './near15.js';
+import {
+  makeCunTexture13,
+  SCROLL_BACKGROUND_13,
+  VOL_MOUNTAIN_FRAG_13,
+  installShore13
+} from './art13.js';
 
 const THEME_CONFIGS = [
   {
     id: 0,
     name: '千里江山图',
     hybridDir: 'hybrid/qianli',
-    terrainModel: 'models/ridge_q5.glb',
-    terrainMetaFile: 'ridge_q5.json',
-    surroundModel: 'models/terrain_qianli_surround.glb',
-    surroundMap: 'hybrid/qianli/canvas_surround.webp',
+    terrainModel: 'models/ridge21_qianli.glb',
     heroModels: [
       'models/hero_qianli.glb',
       'models/arch_qianli.glb',
@@ -65,8 +69,8 @@ const THEME_CONFIGS = [
     heroPlacements: [
       /* 1. Authentic Wang Ximeng Open-Arm Trestle Bridge + Central Cruciform Double-Eave Daiwa Pavilion (u=0.335..0.495) */
       { match: /SongBridge/i, pos: [-5.50, -0.12, -15.0], scale: 0.45, rotY: 0.03, kind: 'arch', ground: 'water' },
-      /* 2. Authentic Bottom-Left Riverside Stilt Pavilion shifted clear of western hillside onto shallow water! */
-      { match: /WaterPavilion/i, pos: [-27.15, -0.04, -10.65], scale: 0.33, rotY: 0.14, kind: 'arch', ground: 'water' },
+      /* 2. Authentic Bottom-Left Riverside Stilt Pavilion standing cleanly over shallow water (zero bank clip!) */
+      { match: /WaterPavilion/i, pos: [-26.25, -0.04, -9.85], scale: 0.33, rotY: 0.08, kind: 'arch', ground: 'water' },
       /* 3. Authentic Moored & Gliding Northern Song River Cargo & Arched-Canopy Boats (buoyant waterline y=+0.052/+0.048, zero sinking!) */
       { match: /Boat_Lugsail/i, pos: [-5.20, 0.050, -7.20], scale: 0.28, rotY: 0.18, kind: 'boat', ground: 'water',
         cruise: { cx: -5.2, cz: -7.2, rx: 5.0, rz: 1.0, speed: 0.11, phase: 1.2, slotIdx: 0 },
@@ -88,20 +92,17 @@ const THEME_CONFIGS = [
       /* 5. Authentic Iconic 2-Story Double-Eave Right Valley Manor (1:1 painted pos + smooth terrain terrace grading!) */
       { match: /Arch_ValleyManor/i, pos: [10.65, 0.0, -20.00], scale: 0.27, rotY: -0.14, kind: 'arch', ground: 'terrain', sink: 0.04 },
       /* 6. Authentic Grand Far-Right Mountain-Valley Enclosed Compound (1:1 painted pos + smooth terrain terrace!) */
-      { match: /Arch_MountainCompound/i, pos: [30.80, 0.0, -22.20], scale: 0.25, rotY: -0.18, kind: 'arch', ground: 'terrain', sink: 0.04 },
+      { match: /Arch_MountainCompound/i, pos: [37.944, 0.0, -29.401], scale: 0.25, rotY: -0.18, kind: 'arch', ground: 'terrain', sink: 0.04 },
       /* 7. Authentic Low-Slung Dark-Slate & Thatch Riverside/Cliff Hamlets (1:1 painted pos + smooth terrain terraces!) */
-      { match: /Arch_MeadowHamlet/i, pos: [2.00, 0.0, -34.20], scale: 0.27, rotY: -0.16, kind: 'arch', ground: 'terrain', sink: 0.04,
+      { match: /Arch_MeadowHamlet/i, pos: [0.819, 0.0, -33.969], scale: 0.27, rotY: -0.16, kind: 'arch', ground: 'terrain', sink: 0.04,
         clones: [
           { pos: [-29.78, 0.0, -23.16], scale: 0.24, rotY: 0.22 },
-          { pos: [-33.04, 0.0, -21.90], scale: 0.22, rotY: 0.14 },
-          { pos: [-7.52, 0.0, -46.85], scale: 0.27, rotY: 0.08 }
+          { pos: [-33.04, 0.0, -21.90], scale: 0.22, rotY: 0.14 }
         ] },
-      /* 8. Authentic Delicate Open Timber/Daiwa Resting Pavilions & Shore Huts (1:1 painted pos + smooth terrain terraces!) */
-      { match: /Arch_WatersideKiosk/i, pos: [5.64, 0.0, -14.85], scale: 0.23, rotY: -0.25, kind: 'arch', ground: 'terrain', sink: 0.04,
+      /* 8. Authentic Delicate Open Timber/Daiwa Resting Pavilions & Shore Huts (1:1 painted pos + flat ridge21 terraces!) */
+      { match: /Arch_WatersideKiosk/i, pos: [5.64, 0.0, -14.85], scale: 0.23, rotY: -0.25, kind: 'arch', ground: 'terrain', sink: 0.12,
         clones: [
-          { pos: [-8.75, 0.0, -43.85], scale: 0.26, rotY: 0.20 },
-          { pos: [13.55, 0.0, -20.45], scale: 0.22, rotY: -0.18 },
-          { pos: [28.70, 0.0, -14.99], scale: 0.22, rotY: -0.32 }
+          { pos: [28.70, 0.0, -14.99], scale: 0.22, rotY: -0.32, sink: 0.12 }
         ] },
       /* 9. Airy Gongbi Weeping Willows framing BOTH bridgeheads & willow shore (zero bridge/village/water overlap!) */
       { match: /^Liuting_SongWillow$/i, pos: [-12.15, 0.0, -16.65], scale: 0.32, rotY: -0.9, kind: 'tree', ground: 'terrain', sink: 0.22 },
@@ -115,9 +116,9 @@ const THEME_CONFIGS = [
           { pos: [0.95, 0.0, -16.0], scale: 0.28, rotY: 2.7 }
         ] },
       /* 10. Gnarled Calligraphic Song Mountain Pines (车轮松针) perched on crags, ridges & central island */
-      { match: /SongPine/i, pos: [-14.8, 0.0, -15.6], scale: 0.35, rotY: 0.3, kind: 'tree', ground: 'terrain', sink: 0.32,
+      { match: /SongPine/i, pos: [-14.8, 0.0, -15.6], scale: 0.35, rotY: 0.3, kind: 'tree', ground: 'terrain', sink: 0.42,
         clones: [
-          { pos: [-16.5, 0.0, -14.0], scale: 0.33, rotY: 1.8 },
+          { pos: [-14.9, 0.0, -14.6], scale: 0.31, rotY: 1.8 },
           { pos: [-21.5, 0.0, -18.5], scale: 0.38, rotY: -0.4 },
           { pos: [6.9, 0.0, -17.2], scale: 0.35, rotY: -0.7 },
           { pos: [9.2, 0.0, -19.8], scale: 0.36, rotY: 0.9 },
@@ -182,12 +183,12 @@ const THEME_CONFIGS = [
       { pos: [-11.85, 0.0, -12.45], scale: 0.60, ground: 'terrain', sink: 0.018, terraceRad: 0.72, label: '桥头临风高士', spriteKey: 'scholar_elder' },
       { pos: [-5.50, 0.722, -15.62], scale: 0.60, ground: 'arch', rayStartY: 1.25, label: '桥亭执扇雅士', spriteKey: 'scholar_fan' },
       { pos: [-3.55, 0.710, -15.10], scale: 0.60, ground: 'arch', rayStartY: 1.25, label: '桥东展卷雅士', spriteKey: 'scholar_scroll' },
-      { pos: [-11.80, 0.0, -17.30], scale: 0.60, ground: 'terrain', sink: 0.020, terraceRad: 0.85, label: '柳汀候舟雅士', spriteKey: 'scholar_willow' },
-      { pos: [-26.92, 0.270, -10.68], scale: 0.48, ground: 'arch', rayStartY: 0.68, label: '水榭凭栏雅士', spriteKey: 'scholar_tea' }
+      { pos: [-13.45, 0.0, -14.85], scale: 0.56, ground: 'terrain', sink: 0.025, terraceRad: 0.85, label: '柳汀候舟雅士', spriteKey: 'scholar_willow' },
+      { pos: [-26.02, 0.270, -9.88], scale: 0.48, ground: 'arch', rayStartY: 0.68, label: '水榭凭栏雅士', spriteKey: 'scholar_tea' }
     ],
     defaultEye: [0.0, 10.6, 20.0],
-    defaultTarget: [0.0, 6.0, -10.0],
-    defaultFov: 42,
+    defaultTarget: [0.0, 6.4, -10.0],
+    defaultFov: 34,
     overviewEye: [-24.0, 17.5, 22.0],
     overviewTarget: [4.0, 6.2, -30.0],
     inkColor: new THREE.Color(0x162225),
@@ -229,11 +230,11 @@ const THEME_CONFIGS = [
     },
     /* Layered volumetric silk-mist bands weaving physically through the canyons, peaks & distant horizon! */
     cloudBands: [
-      { pos: [-24, 4.4, -21.5], scale: [22, 3.2, 1], op: 0.17, speed: 0.18 },
-      { pos: [-12, 3.3, -29.0], scale: [24, 2.8, 1], op: 0.15, speed: 0.14 },
-      { pos: [17, 5.0, -22.5], scale: [24, 3.4, 1], op: 0.17, speed: -0.15 },
-      { pos: [28, 4.2, -31.0], scale: [26, 3.2, 1], op: 0.19, speed: 0.11 },
-      { pos: [26, 7.6, -42.5], scale: [36, 4.8, 1], op: 0.25, speed: 0.12 },
+      { pos: [-24, 4.4, -21.5], scale: [22, 3.2, 1], op: 0.07, speed: 0.18 },
+      { pos: [-12, 3.3, -29.0], scale: [24, 2.8, 1], op: 0.06, speed: 0.14 },
+      { pos: [17, 5.0, -22.5], scale: [24, 3.4, 1], op: 0.07, speed: -0.15 },
+      { pos: [28, 4.2, -31.0], scale: [26, 3.2, 1], op: 0.08, speed: 0.11 },
+      { pos: [26, 7.6, -42.5], scale: [36, 4.8, 1], op: 0.11, speed: 0.12 },
       { pos: [44, 8.8, -43.5], scale: [32, 4.5, 1], op: 0.23, speed: -0.14 },
       { pos: [-34, 6.4, -38.0], scale: [32, 4.2, 1], op: 0.22, speed: 0.13 },
       { pos: [-8, 5.4, -56.0], scale: [44, 4.4, 1], op: 0.22, speed: 0.10 },
@@ -257,8 +258,8 @@ const THEME_CONFIGS = [
     id: 1,
     name: '富春山居图',
     hybridDir: 'hybrid/fuchun',
-    terrainModel: 'models/terrain_fuchun.glb',
-    heroModels: ['models/hero_fuchun.glb', 'models/props_fuchun.glb'],
+    terrainModel: 'models/ridge22_fuchun.glb',
+    heroModels: ['models/hero_fuchun.glb', 'models/props_fuchun.glb', 'models/shore_props_fuchun.glb', 'models/shore_props_qianli.glb', 'models/liuting.glb', 'models/props_qianli.glb'],
     walkSpawn: { pos: [5.4, 0.36, -11.0], yaw: -0.68, pitch: 0.02 },
     waterFlow: { dir: [0.94, 0.34], speed: 0.85 },
     riverZone: { minX: -30, maxX: 26, minZ: -24, maxZ: 6 },
@@ -278,41 +279,166 @@ const THEME_CONFIGS = [
       stops: [
         { t: 0.00, name: '草堂启舟', slow: 0.8, poem: '沙洲辞草堂\n一水涵天光', note: '乌篷游船自临水草堂沙洲启行，驶向开阔留白江面。' },
         { t: 0.24, name: '一水留白', slow: 0.72, poem: '江流天地外\n山色有无中', note: '穿行两岸坡脚之间的阔水留白，回望披麻山脊与独钓渔舟。' },
+        { t: 0.42, name: '疏林回望', slow: 0.72, poem: '疏林横远岸\n一棹入秋声', note: '回身看岸上松林，树干之间透出的浅色正是山脚小径。' },
+        { t: 0.56, name: '沙嘴听潮', slow: 0.76, poem: '沙明波影细\n舟过水痕轻', note: '把视线放低，找出浅滩伸向江心的几处转折。' },
         { t: 0.68, name: '平远归汀', slow: 0.82, poem: '淡墨推远岫\n清波送归舟', note: '沿平远江面东行，尽览无用师卷疏密相生的水墨气度。' }
       ]
     },
     proj: { eRef: [0.0, 7.2, 24.0], zRef: -24.0, wRef: 86.0, hRef: 18.0, yBase: -0.30 },
-    skyVeil: { W: 124.0, H: 26.0, yCenter: 10.2, zPos: -49.5, op: 0.56 },
     heroPlacements: [
       /* Waterside Thatched Scholar's Retreat + Solitary Fisherman & Wupeng Boats */
-      { match: /FuchunCottage/i, pos: [6.6, -0.14, -12.2], scale: 0.48, rotY: -0.24, kind: 'arch', ground: 'water' },
-      { match: /Boat_Fisherman/i, pos: [-9.8, -0.05, -9.8], scale: 0.46, rotY: 0.24, kind: 'boat', ground: 'water',
-        clones: [{ pos: [-3.2, -0.05, -16.8], scale: 0.34, rotY: 0.08 }] },
-      { match: /Boat_Wupeng/i, pos: [1.2, -0.05, -9.2], scale: 0.45, rotY: -0.36, kind: 'boat', ground: 'water',
-        clones: [{ pos: [-16.4, -0.05, -11.2], scale: 0.36, rotY: 0.32 }] },
-      /* Expanded Deep-Valley Scholar Manor, Hillside Pavilions & Dry-Brush Yuan Pines/Trees (auto-grounded!) */
-      { match: /ValleyManor/i, pos: [-4.8, 0.0, -21.5], scale: 0.40, rotY: 0.14, kind: 'arch', ground: 'terrain', sink: 0.25 },
-      { match: /HillPavilion/i, pos: [14.5, 0.0, -14.2], scale: 0.44, rotY: -0.28, kind: 'arch', ground: 'terrain', sink: 0.22,
-        clones: [{ pos: [-22.6, 0.0, -14.8], scale: 0.40, rotY: 0.30 }] },
-      { match: /YuanPine/i, pos: [-26.2, 0.0, -13.2], scale: 0.60, rotY: 0.15, kind: 'tree', ground: 'terrain', sink: 0.25,
+      { match: /^Shore_MooringPost$/, pos: [4.37, 0, -12.07], scale: 0.52, rotY: 0.45, kind: 'pier', ground: 'terrain', sink: 0.04, label: '沙洲系舟桩' },
+      { match: /^Prop_ReedClump$/, pos: [3.49, -0.03, -12.07], scale: 0.39, rotY: 0.4, kind: 'tree', ground: 'water', label: '江渚芦花', clones: [
+        { pos: [3.06, -0.03, -12.32], scale: 0.29, rotY: -1.2 },
+        { pos: [8.95, -0.03, -13.55], scale: 0.34, rotY: 1.6 }
+      ] },
+      { match: /^Prop_MossyRock$/, pos: [4.15, 0, -12.07], scale: 0.29, rotY: -0.6, kind: 'decor', ground: 'terrain', sink: 0.07, label: '沙洲苔石' },
+      { match: /FuchunCottage/i, pos: [-34.52, 0.0, -18.63], scale: 0.46, rotY: 0.18, kind: 'arch', ground: 'terrain', sink: 0.10 },
+      { match: /Boat_Fisherman/i, pos: [-15.2, -0.04, -10.2], scale: 0.46, rotY: 0.24, kind: 'boat', ground: 'water' },
+      { match: /Boat_Wupeng/i, pos: [1.2, -0.05, -9.2], scale: 0.45, rotY: -0.36, kind: 'boat', ground: 'water' },
+      /* Expanded Deep-Valley Scholar Manor, Hillside Pavilions & Dry-Brush Yuan Pines/Trees (flat ridge22 terraces!) */
+      { match: /ValleyManor/i, pos: [-5.14, 0.0, -25.49], scale: 0.46, rotY: 0.10, kind: 'arch', ground: 'terrain', sink: 0.10 },
+      { match: /HillPavilion/i, source: 'models/props_fuchun.glb', pos: [3.922, 0.0, -18.891], scale: 0.32, rotY: -0.18, kind: 'arch', ground: 'terrain', sink: 0.10 },
+      { match: /^Liuting_SongWillow$/, pos: [4.68, 0, -12.45], scale: 0.44, rotY: -0.55, kind: 'tree', ground: 'terrain', sink: 0.24 },
+      { match: /^Prop_SongGrove$/, pos: [8.54, 0, -13.93], scale: 0.52, rotY: 0.68, kind: 'tree', ground: 'terrain', sink: 0.12,
+        clones: [{ pos: [16.88, 0, -13.8], scale: 0.51, rotY: -0.48 }, { pos: [20.4, 0, -14.2], scale: 0.37, rotY: 1.2 }] },
+      { match: /^Liuting_MossyRock$/, pos: [4.67, -0.13, -11.78], scale: 0.68, rotY: 0.4, kind: 'decor', ground: 'water', label: '江岸卧石', clones: [
+        { pos: [5.21, -0.12, -11.64], scale: 0.4, rotY: 2.2 }, { pos: [7.83, -0.18, -11.36], scale: 0.76, rotY: -0.3 },
+        { pos: [8.43, -0.1, -11.46], scale: 0.44, rotY: 1.1 }
+      ] },
+      /* v15 Museum-Grade Fuchun Close-Up Props (137 instances: terraces, wooden piers, steps, bamboo fences, pines, ink groves, bamboo, reeds, boulders, lanterns) */
+      { match: /^Fuchun_StoneTerrace$/i, pos: [-5.14, 0.000, -25.49], scale: 0.72, rotY: -0.060, kind: 'arch', ground: 'terrain', sink: 0.48, noTerrace: true, label: '临山石台',
         clones: [
-          { pos: [-23.6, 0.0, -14.2], scale: 0.52, rotY: 1.5 },
-          { pos: [-20.4, 0.0, -13.2], scale: 0.46, rotY: -0.8 },
-          { pos: [9.4, 0.0, -14.2], scale: 0.52, rotY: 0.6 },
-          { pos: [12.4, 0.0, -13.8], scale: 0.48, rotY: 2.2 },
-          { pos: [-7.4, 0.0, -21.0], scale: 0.44, rotY: -0.5 }
+          { pos: [3.922, 0.000, -18.891], scale: 0.46, rotY: -0.18, sink: 0.44 }
         ] },
-      { match: /YuanBankTree/i, pos: [-17.8, 0.0, -12.8], scale: 0.48, rotY: 0.3, kind: 'tree', ground: 'terrain', sink: 0.22,
+      { match: /^Fuchun_WoodenPier$/i, pos: [8.15, -0.020, -11.15], scale: 0.76, rotY: 0.140, kind: 'pier', ground: 'water', sink: 0.00, noTerrace: true, label: '富春渔渡' },
+      { match: /^Fuchun_BambooFence$/i, pos: [-7.05, 0.000, -25.60], scale: 0.72, rotY: 1.300, kind: 'decor', ground: 'terrain', sink: 0.16, noTerrace: true, label: '元代竹篱',
         clones: [
-          { pos: [4.2, 0.0, -13.2], scale: 0.42, rotY: -0.4 },
-          { pos: [16.8, 0.0, -13.2], scale: 0.46, rotY: 1.2 },
-          { pos: [21.4, 0.0, -13.8], scale: 0.50, rotY: -1.1 },
-          { pos: [-1.5, 0.0, -20.5], scale: 0.42, rotY: 0.8 }
+          { pos: [-3.15, 0.000, -25.55], scale: 0.70, rotY: -1.300 },
+          { pos: [-5.10, 0.000, -26.85], scale: 0.80, rotY: -0.100 },
+          { pos: [1.85, 0.000, -19.60], scale: 0.54, rotY: 1.150 },
+          { pos: [4.55, 0.000, -19.65], scale: 0.54, rotY: -1.120 },
+          { pos: [-36.10, 0.000, -19.20], scale: 0.62, rotY: 1.250 },
+          { pos: [-32.95, 0.000, -19.15], scale: 0.60, rotY: -1.200 }
+        ] },
+      { match: /^Fuchun_YuanPine$/i, pos: [4.84, 0.000, -13.85], scale: 0.57, rotY: 0.559, kind: 'pine', ground: 'terrain', sink: 0.34, noTerrace: true, label: '富春古松',
+        clones: [
+          { pos: [8.88, 0.000, -14.42], scale: 0.62, rotY: 2.496 },
+          { pos: [-36.60, 0.000, -19.40], scale: 0.66, rotY: 0.850 },
+          { pos: [-32.45, 0.000, -19.20], scale: 0.62, rotY: 2.350 },
+          { pos: [-35.20, 0.000, -20.50], scale: 0.70, rotY: 4.100 },
+          { pos: [4.85, 0.000, -20.15], scale: 0.64, rotY: 1.420 },
+          { pos: [-6.80, 0.000, -26.20], scale: 0.74, rotY: 0.450 },
+          { pos: [-3.35, 0.000, -26.15], scale: 0.70, rotY: 2.150 },
+          { pos: [12.12, 0.000, -15.49], scale: 0.67, rotY: 1.344 },
+          { pos: [16.83, 0.000, -15.21], scale: 0.72, rotY: 3.630 },
+          { pos: [18.22, 0.000, -15.58], scale: 0.55, rotY: 5.603 },
+          { pos: [21.20, 0.000, -14.42], scale: 0.54, rotY: 1.955 },
+          { pos: [23.57, 0.000, -14.56], scale: 0.60, rotY: 4.294 },
+          { pos: [-8.22, 0.000, -21.34], scale: 0.81, rotY: 0.314 },
+          { pos: [-7.48, 0.000, -22.79], scale: 0.72, rotY: 3.089 },
+          { pos: [-6.19, 0.000, -23.85], scale: 0.68, rotY: 5.131 },
+          { pos: [-2.01, 0.000, -22.81], scale: 0.75, rotY: 1.588 },
+          { pos: [-1.41, 0.000, -21.10], scale: 0.60, rotY: 3.683 },
+          { pos: [-25.52, 0.000, -15.35], scale: 0.70, rotY: 1.902 },
+          { pos: [-24.25, 0.000, -16.08], scale: 0.64, rotY: 0.489 }
+        ] },
+      { match: /^Fuchun_InkGrove$/i, pos: [3.94, 0.000, -14.63], scale: 0.51, rotY: 0.262, kind: 'tree', ground: 'terrain', sink: 0.34, noTerrace: true, label: '横点疏林',
+        clones: [
+          { pos: [5.55, 0.000, -14.66], scale: 0.54, rotY: 1.902 },
+          { pos: [8.29, 0.000, -14.92], scale: 0.57, rotY: 4.328 },
+          { pos: [9.61, 0.000, -13.88], scale: 0.48, rotY: 5.550 },
+          { pos: [11.56, 0.000, -14.75], scale: 0.58, rotY: 2.601 },
+          { pos: [13.48, 0.000, -15.95], scale: 0.54, rotY: 1.065 },
+          { pos: [15.84, 0.000, -15.85], scale: 0.59, rotY: 4.939 },
+          { pos: [17.58, 0.000, -14.32], scale: 0.47, rotY: 3.368 },
+          { pos: [20.34, 0.000, -15.02], scale: 0.51, rotY: 0.681 },
+          { pos: [22.57, 0.000, -14.20], scale: 0.54, rotY: 2.182 },
+          { pos: [-8.76, 0.000, -20.32], scale: 0.60, rotY: 1.292 },
+          { pos: [-7.91, 0.000, -22.15], scale: 0.58, rotY: 3.299 },
+          { pos: [-6.79, 0.000, -23.49], scale: 0.63, rotY: 5.323 },
+          { pos: [-2.86, 0.000, -23.55], scale: 0.56, rotY: 1.798 },
+          { pos: [-0.93, 0.000, -22.19], scale: 0.60, rotY: 4.485 },
+          { pos: [-25.96, 0.000, -14.07], scale: 0.57, rotY: 0.733 },
+          { pos: [-23.45, 0.000, -16.24], scale: 0.56, rotY: 2.635 }
+        ] },
+      { match: /^Fuchun_BambooCluster$/i, pos: [5.23, 0.000, -13.91], scale: 0.54, rotY: 0.436, kind: 'tree', ground: 'terrain', sink: 0.26, noTerrace: true, label: '水墨翠竹',
+        clones: [
+          { pos: [5.08, 0.000, -13.44], scale: 0.62, rotY: 2.304 },
+          { pos: [-36.15, 0.000, -18.25], scale: 0.54, rotY: 1.200 },
+          { pos: [-32.85, 0.000, -18.40], scale: 0.52, rotY: 3.100 },
+          { pos: [1.95, 0.000, -19.20], scale: 0.50, rotY: 0.750 },
+          { pos: [4.55, 0.000, -19.35], scale: 0.50, rotY: 2.400 },
+          { pos: [-6.45, 0.000, -25.15], scale: 0.56, rotY: 1.100 },
+          { pos: [-3.75, 0.000, -25.25], scale: 0.54, rotY: 3.600 },
+          { pos: [7.99, 0.000, -14.85], scale: 0.52, rotY: 4.765 },
+          { pos: [7.56, 0.000, -14.46], scale: 0.65, rotY: 6.074 },
+          { pos: [9.28, 0.000, -13.87], scale: 0.43, rotY: 3.683 },
+          { pos: [12.73, 0.000, -14.32], scale: 0.46, rotY: 1.344 },
+          { pos: [13.36, 0.000, -15.32], scale: 0.49, rotY: 2.810 },
+          { pos: [16.04, 0.000, -14.49], scale: 0.48, rotY: 4.573 },
+          { pos: [18.97, 0.000, -14.18], scale: 0.44, rotY: 0.611 },
+          { pos: [-7.07, 0.000, -21.22], scale: 0.65, rotY: 1.990 },
+          { pos: [-6.52, 0.000, -22.85], scale: 0.71, rotY: 4.189 },
+          { pos: [-3.28, 0.000, -22.93], scale: 0.65, rotY: 5.690 },
+          { pos: [-2.57, 0.000, -21.41], scale: 0.56, rotY: 0.908 },
+          { pos: [-7.48, 0.000, -20.57], scale: 0.51, rotY: 3.124 },
+          { pos: [-6.05, 0.000, -20.65], scale: 0.46, rotY: 1.050 },
+          { pos: [-3.55, 0.000, -20.65], scale: 0.46, rotY: -1.150 },
+          { pos: [-24.12, 0.000, -14.52], scale: 0.50, rotY: 1.518 },
+          { pos: [0.49, 0.000, -14.54], scale: 0.42, rotY: 5.096 }
+        ] },
+      { match: /^Fuchun_ReedClump$/i, pos: [4.83, -0.040, -11.57], scale: 0.73, rotY: 0.332, kind: 'decor', ground: 'water', sink: 0.00, noTerrace: true, label: '江汀芦苇',
+        clones: [
+          { pos: [5.43, -0.040, -11.29], scale: 0.62, rotY: 2.478 },
+          { pos: [6.10, -0.040, -11.15], scale: 0.54, rotY: 4.590 },
+          { pos: [6.92, -0.040, -11.43], scale: 0.64, rotY: 5.777 },
+          { pos: [8.49, -0.040, -11.25], scale: 0.74, rotY: 1.257 },
+          { pos: [9.28, -0.040, -11.60], scale: 0.58, rotY: 3.456 },
+          { pos: [10.09, -0.040, -11.74], scale: 0.68, rotY: 5.358 },
+          { pos: [11.70, 0.080, -11.93], scale: 0.59, rotY: 0.698 },
+          { pos: [13.12, -0.040, -11.00], scale: 0.57, rotY: 2.670 },
+          { pos: [16.68, 0.080, -12.01], scale: 0.66, rotY: 4.869 },
+          { pos: [18.05, -0.040, -11.83], scale: 0.62, rotY: 1.658 },
+          { pos: [19.54, -0.040, -10.85], scale: 0.69, rotY: 3.735 },
+          { pos: [21.51, -0.040, -10.95], scale: 0.72, rotY: 5.969 },
+          { pos: [23.75, 0.052, -11.84], scale: 0.64, rotY: 2.234 },
+          { pos: [-25.83, 0.080, -12.26], scale: 0.76, rotY: 0.471 },
+          { pos: [-24.08, -0.040, -10.84], scale: 0.69, rotY: 2.374 },
+          { pos: [-23.12, 0.080, -12.19], scale: 0.57, rotY: 4.259 },
+          { pos: [-21.67, 0.033, -12.54], scale: 0.70, rotY: 5.498 },
+          { pos: [0.34, -0.040, -12.45], scale: 0.53, rotY: 1.117 },
+          { pos: [1.39, 0.016, -12.31], scale: 0.68, rotY: 3.072 },
+          { pos: [2.58, -0.040, -12.34], scale: 0.59, rotY: 4.922 },
+          { pos: [4.20, 0.040, -12.13], scale: 0.65, rotY: 6.266 }
+        ] },
+      { match: /^Fuchun_HempBoulder$/i, pos: [4.75, 0.000, -12.84], scale: 0.49, rotY: 0.646, kind: 'decor', ground: 'terrain', sink: 0.40, noTerrace: true, label: '披麻苔石',
+        clones: [
+          { pos: [5.62, 0.000, -14.05], scale: 0.35, rotY: 2.286 },
+          { pos: [7.05, 0.000, -14.68], scale: 0.40, rotY: 3.944 },
+          { pos: [8.73, 0.000, -14.72], scale: 0.43, rotY: 5.603 },
+          { pos: [10.93, 0.000, -12.28], scale: 0.48, rotY: 1.134 },
+          { pos: [17.51, 0.000, -13.74], scale: 0.60, rotY: 2.094 },
+          { pos: [20.85, 0.000, -12.94], scale: 0.51, rotY: 3.822 },
+          { pos: [23.51, 0.000, -13.44], scale: 0.54, rotY: 5.445 },
+          { pos: [-25.34, 0.000, -13.09], scale: 0.54, rotY: 0.942 },
+          { pos: [-23.68, 0.000, -13.83], scale: 0.48, rotY: 2.845 },
+          { pos: [-21.51, 0.000, -13.61], scale: 0.53, rotY: 4.695 },
+          { pos: [0.88, 0.000, -13.80], scale: 0.38, rotY: 1.763 },
+          { pos: [3.44, 0.000, -12.69], scale: 0.43, rotY: 5.323 }
+        ] },
+      { match: /^Fuchun_StoneLantern$/i, pos: [-6.10, 0.000, -24.65], scale: 0.64, rotY: 0.140, kind: 'decor', ground: 'terrain', sink: 0.16, noTerrace: true, label: '古石庭灯',
+        clones: [
+          { pos: [-4.10, 0.000, -24.65], scale: 0.62, rotY: -0.240 },
+          { pos: [2.40, 0.000, -18.55], scale: 0.58, rotY: 0.200 },
+          { pos: [4.15, 0.000, -18.60], scale: 0.56, rotY: -0.180 },
+          { pos: [-33.60, 0.000, -17.85], scale: 0.60, rotY: -0.220 },
+          { pos: [7.45, 0.000, -12.15], scale: 0.56, rotY: -0.290 }
         ] }
     ],
     defaultEye: [0.0, 7.2, 24.0],
-    defaultTarget: [0.0, 7.2, -24.0],
-    defaultFov: 42,
+    defaultTarget: [0.0, 8.7, -24.0],
+    defaultFov: 26,
     overviewEye: [-16.0, 14.0, 26.0],
     overviewTarget: [0.0, 7.2, -22.0],
     inkColor: new THREE.Color(0x181714),
@@ -352,10 +478,10 @@ const THEME_CONFIGS = [
       }
     },
     cloudBands: [
-      { pos: [-20, 5.4, -17.0], scale: [20, 3.2, 1], op: 0.24, speed: 0.14 },
-      { pos: [6, 8.2, -26.5], scale: [26, 3.8, 1], op: 0.26, speed: -0.11 },
-      { pos: [22, 6.6, -26.8], scale: [22, 3.6, 1], op: 0.24, speed: 0.13 },
-      { pos: [-4, 10.6, -37.0], scale: [30, 4.4, 1], op: 0.28, speed: 0.10 }
+      { pos: [-20, 5.4, -17.0], scale: [20, 3.2, 1], op: 0.08, speed: 0.14 },
+      { pos: [6, 8.2, -26.5], scale: [26, 3.8, 1], op: 0.09, speed: -0.11 },
+      { pos: [22, 6.6, -26.8], scale: [22, 3.6, 1], op: 0.08, speed: 0.13 },
+      { pos: [-4, 10.6, -37.0], scale: [30, 4.4, 1], op: 0.11, speed: 0.10 }
     ],
     route: [
       { eye: [-20.0, 4.8, 10.0], target: [-22.0, 5.4, -16.0] },
@@ -372,8 +498,8 @@ const THEME_CONFIGS = [
     id: 2,
     name: '早春图',
     hybridDir: 'hybrid/zaochun',
-    terrainModel: 'models/terrain_zaochun.glb',
-    heroModels: ['models/hero_zaochun.glb', 'models/props_zaochun.glb'],
+    terrainModel: 'models/ridge22_zaochun.glb',
+    heroModels: ['models/hero_zaochun.glb', 'models/props_zaochun.glb', 'models/shore_props_zaochun.glb', 'models/shore_props_qianli.glb', 'models/liuting.glb'],
     walkSpawn: { pos: [-1.4, 0.52, -8.8], yaw: 0.14, pitch: 0.24 },
     waterFlow: { dir: [-0.28, 0.96], speed: 1.25 },
     riverZone: { minX: -11, maxX: 11, minZ: -22, maxZ: 6 },
@@ -391,35 +517,145 @@ const THEME_CONFIGS = [
       ],
       stops: [
         { t: 0.00, name: '溪桥泊岸', slow: 0.8, poem: '烟岚初动处\n扁舟泊早春', note: '自早春溪桥泊岸启航，仰观蟹爪古松与卷云岩嶂。' },
-        { t: 0.35, name: '仰望主峰', slow: 0.72, poem: '危峰破春雾\n飞瀑落幽潭', note: '行至溪潭南岸开阔处，仰览高远主峰与曲涧飞瀑。' }
+        { t: 0.18, name: '东壁听泉', slow: 0.74, poem: '石隙一线白\n松外数声泉', note: '抬头沿岩壁找瀑布的折点，水声从上游传来。' },
+        { t: 0.35, name: '仰望主峰', slow: 0.72, poem: '危峰破春雾\n飞瀑落幽潭', note: '行至溪潭南岸开阔处，仰览高远主峰与曲涧飞瀑。' },
+        { t: 0.63, name: '西谷寻亭', slow: 0.75, poem: '山腰云忽散\n林下见檐牙', note: '向左侧山腰望去，辨认藏在树枝与岩台之间的亭檐。' },
+        { t: 0.86, name: '松影归桥', slow: 0.70, poem: '一溪收树影\n舟近小桥横', note: '从西边绕回桥下，在古松的空隙间再看一次主峰。' }
       ]
     },
     proj: { eRef: [0.0, 16.5, 28.0], zRef: -24.0, wRef: 26.8, hRef: 39.0, yBase: -0.25 },
     /* Distant antique-silk scroll veil preserving Qianlong top-right calligraphy & imperial seals! */
-    skyVeil: { W: 39.2, H: 57.0, yCenter: 20.4, zPos: -46.5, op: 0.72 },
     heroPlacements: [
-      { match: /CliffTemple/i, pos: [6.8, 0.0, -21.5], scale: 0.40, rotY: -0.22, kind: 'arch', ground: 'terrain', sink: 0.35 },
-      { match: /CrabClawPines/i, pos: [0.4, 0.0, -13.2], scale: 0.68, rotY: 0.08, kind: 'pine', ground: 'terrain', sink: 0.35 },
+      { match: /^Prop_MossyRock$/, pos: [-3.10, 0, -10.45], scale: 0.58, rotY: 0.75, kind: 'decor', ground: 'terrain', sink: 0.14, label: '溪岸叠石', clones: [
+        { pos: [-2.45, 0, -10.56], scale: 0.31, rotY: -0.8, sink: 0.07 },
+        { pos: [1.68, -0.075, -9.13], scale: 0.47, rotY: 2.2, ground: 'water' },
+        { pos: [1.99, -0.04, -9.07], scale: 0.26, rotY: 0.2, ground: 'water' }
+      ] },
+      { match: /^Liuting_MossyRock$/, pos: [-3.48, -0.29, -9.3], scale: 1.21, rotY: 0.4, kind: 'decor', ground: 'water', label: '桥畔溪石', clones: [
+        { pos: [-3.85, -0.26, -8.6], scale: 0.74, rotY: 2.5 }, { pos: [-3.08, -0.21, -8.63], scale: 0.44, rotY: 1.2 },
+        { pos: [-3.7, -0.18, -10.02], scale: 1.14, rotY: -0.5 }, { pos: [0.91, -0.32, -9.2], scale: 0.88, rotY: 1.6 },
+        { pos: [1.39, -0.26, -9.76], scale: 1.25, rotY: 2.7 }, { pos: [0.66, -0.18, -8.48], scale: 0.48, rotY: 0.4 }
+      ] },
+      { match: /CliffTemple/i, pos: [8.48, 0.0, -29.85], scale: 0.46, rotY: -0.16, kind: 'arch', ground: 'terrain', sink: 0.95 },
+      { match: /CrabClawPines/i, pos: [0.83, 0.0, -17.98], scale: 0.48, rotY: -0.16, kind: 'pine', ground: 'terrain', sink: 0.38 },
       { match: /CreekBridgeBoat/i, pos: [-1.4, -0.02, -8.8], scale: 0.54, rotY: 0.05, kind: 'arch', ground: 'water' },
-      /* Expanded Left-Valley Misty Pavilion, Crab-Claw Winter Trees & Cliff Pines (auto-grounded onto 3D cliffs!) */
-      { match: /ValleyPavilion/i, pos: [-8.4, 0.0, -22.8], scale: 0.38, rotY: 0.36, kind: 'arch', ground: 'terrain', sink: 0.25 },
-      { match: /CrabClawBareTree/i, pos: [-6.6, 0.0, -13.6], scale: 0.48, rotY: 0.4, kind: 'pine', ground: 'terrain', sink: 0.25,
+      { match: /ValleyPavilion/i, pos: [13.80, 0.0, -34.50], scale: 0.26, rotY: -0.24, kind: 'arch', ground: 'terrain', sink: 0.12 },
+      { match: /CrabClawBareTree/i, pos: [-6.6, 0.0, -13.6], scale: 0.48, rotY: 0.4, kind: 'pine', ground: 'terrain', sink: 0.68,
         clones: [
           { pos: [6.0, 0.0, -13.4], scale: 0.44, rotY: -0.5 },
+          { pos: [-0.68, 0, -13.35], scale: 0.38, rotY: -0.72, sink: 0.16 },
+          { pos: [1.21, 0, -13.48], scale: 0.27, rotY: 1.38, sink: 0.12 },
           { pos: [0.6, 0.0, -20.5], scale: 0.46, rotY: -0.2 },
           { pos: [-7.0, 0.0, -26.5], scale: 0.44, rotY: 0.35 },
           { pos: [9.4, 0.0, -21.0], scale: 0.42, rotY: -0.6 }
         ] },
-      { match: /CliffPine/i, pos: [-5.0, 0.0, -19.5], scale: 0.46, rotY: 0.55, kind: 'pine', ground: 'terrain', sink: 0.25,
+      { match: /CliffPine/i, pos: [-5.0, 0.0, -19.5], scale: 0.46, rotY: 0.55, kind: 'pine', ground: 'terrain', sink: 0.68,
         clones: [
           { pos: [8.2, 0.0, -19.2], scale: 0.42, rotY: -0.8 },
           { pos: [3.2, 0.0, -33.5], scale: 0.44, rotY: -0.3 },
-          { pos: [-4.2, 0.0, -28.0], scale: 0.42, rotY: 0.7 }
+          { pos: [-4.2, 0.0, -28.0], scale: 0.42, rotY: 0.7 },
+          { pos: [-11.2, 0, -24.6], scale: .41, rotY: 1.4 },
+          { pos: [-10.3, 0, -24], scale: .31, rotY: -.2 },
+          { pos: [-2, 0, -26], scale: .36, rotY: -.9 },
+          { pos: [11.1, 0, -22], scale: .43, rotY: 1.3 },
+          { pos: [12.2, 0, -22.7], scale: .32, rotY: -.5 },
+          { pos: [-2.80, 0, -40.35], scale: .24, rotY: -1.24, sink: .14, noTerrace: true },
+          { pos: [-0.10, 0, -41.45], scale: .28, rotY: -.72, sink: .14, noTerrace: true },
+          { pos: [ 1.30, 0, -40.90], scale: .31, rotY: 1.16, sink: .14, noTerrace: true },
+          { pos: [ 2.70, 0, -42.15], scale: .23, rotY: -2.18, sink: .14, noTerrace: true },
+          // Companion crest on the separate left secondary peak.
+          { pos: [-9.38, 0, -32.48], scale: .69, rotY:  -.64, sink: .39, noTerrace: true },
+          { pos: [-8.43, 0, -33.17], scale: .62, rotY:  1.38, sink: .35, noTerrace: true }
+        ] },
+      /* v24 Grounded Zaochun Deep-Rooted Pines, Crab-Claw Trees, Reeds & Shrubs (removed boxy concrete TempleTerrace + cliffside lantern) */
+      { match: /^Zaochun_GnarledPine$/i, pos: [-4.91, 0.000, -11.79], scale: 0.57, rotY: 0.981, kind: 'pine', ground: 'terrain', sink: 0.36, noTerrace: true, label: '苍崖虬松',
+        clones: [
+          { pos: [-2.86, 0.000, -13.22], scale: 0.48, rotY: -1.175 },
+          { pos: [0.82, 0.000, -13.81], scale: 0.54, rotY: -0.174 },
+          { pos: [2.95, 0.000, -11.64], scale: 0.49, rotY: -1.233 },
+          { pos: [3.41, 0.000, -13.47], scale: 0.57, rotY: 2.521 },
+          { pos: [6.85, 0.000, -30.40], scale: 0.52, rotY: 0.350 },
+          { pos: [9.95, 0.000, -30.65], scale: 0.48, rotY: -0.420 },
+          { pos: [12.45, 0.000, -30.45], scale: 0.46, rotY: -0.680 },
+          { pos: [10.87, 0.000, -13.76], scale: 0.53, rotY: 1.496 },
+          { pos: [4.52, 0.000, -22.02], scale: 0.45, rotY: 1.038 },
+          { pos: [5.18, 0.000, -22.85], scale: 0.45, rotY: 0.560 },
+          { pos: [8.45, 0.000, -22.10], scale: 0.64, rotY: -1.274 },
+          { pos: [9.44, 0.000, -21.78], scale: 0.53, rotY: 2.114 },
+          { pos: [3.13, 0.000, -19.67], scale: 0.58, rotY: -0.530 },
+          { pos: [10.87, 0.000, -18.02], scale: 0.60, rotY: -0.124 },
+          { pos: [-8.79, 0.000, -20.27], scale: 0.66, rotY: -1.500 },
+          { pos: [-7.72, 0.000, -21.12], scale: 0.53, rotY: 1.149 },
+          { pos: [-5.43, 0.000, -21.35], scale: 0.55, rotY: -0.810 },
+          { pos: [-4.22, 0.000, -19.78], scale: 0.56, rotY: -1.278 },
+          { pos: [-8.37, 0.000, -17.82], scale: 0.58, rotY: 0.132 },
+          { pos: [-6.78, 0.000, -17.48], scale: 0.49, rotY: -0.301 },
+          { pos: [-4.94, 0.000, -16.92], scale: 0.54, rotY: 0.185 },
+          { pos: [-7.70, 0.000, -15.38], scale: 0.62, rotY: -0.842 },
+          { pos: [-6.29, 0.000, -13.66], scale: 0.51, rotY: -2.153 }
+        ] },
+      { match: /^Zaochun_CrabClawTree$/i, pos: [-3.87, 0.000, -11.61], scale: 0.53, rotY: -0.735, kind: 'pine', ground: 'terrain', sink: 0.36, noTerrace: true, label: '郭熙蟹爪木',
+        clones: [
+          { pos: [-1.95, 0.000, -12.51], scale: 0.46, rotY: 3.302 },
+          { pos: [0.17, 0.000, -13.23], scale: 0.61, rotY: 0.592 },
+          { pos: [1.82, 0.000, -12.89], scale: 0.44, rotY: -0.026 },
+          { pos: [3.68, 0.000, -10.94], scale: 0.38, rotY: 0.116 },
+          { pos: [3.80, 0.000, -12.96], scale: 0.39, rotY: 0.731 },
+          { pos: [3.58, 0.000, -14.66], scale: 0.46, rotY: -2.502 },
+          { pos: [8.05, 0.000, -22.71], scale: 0.43, rotY: -0.394 },
+          { pos: [-8.00, 0.000, -18.72], scale: 0.48, rotY: -0.757 },
+          { pos: [-5.63, 0.000, -18.15], scale: 0.44, rotY: 0.384 },
+          { pos: [-3.71, 0.000, -17.42], scale: 0.48, rotY: -0.565 },
+          { pos: [-7.32, 0.000, -16.14], scale: 0.47, rotY: -0.076 },
+          { pos: [-5.68, 0.000, -15.58], scale: 0.41, rotY: -1.585 },
+          { pos: [-4.46, 0.000, -13.83], scale: 0.45, rotY: -1.958 }
+        ] },
+      { match: /^Zaochun_CloudBoulder$/i, pos: [9.88, 0.000, -10.89], scale: 0.46, rotY: -0.367, kind: 'decor', ground: 'terrain', sink: 0.36, noTerrace: true, label: '卷云叠岩' },
+      { match: /^Zaochun_CreekReeds$/i, pos: [-4.12, -0.040, -9.25], scale: 0.66, rotY: 0.262, kind: 'decor', ground: 'water', sink: 0.00, noTerrace: true, label: '早春溪芦',
+        clones: [
+          { pos: [-3.13, -0.040, -9.62], scale: 0.48, rotY: 0.140 },
+          { pos: [-2.02, -0.040, -9.97], scale: 0.43, rotY: -0.244 },
+          { pos: [-0.91, -0.040, -9.93], scale: 0.54, rotY: -0.384 },
+          { pos: [0.24, -0.040, -9.58], scale: 0.51, rotY: -0.279 },
+          { pos: [1.31, -0.040, -9.57], scale: 0.64, rotY: -0.454 },
+          { pos: [2.39, 0.180, -9.85], scale: 0.47, rotY: 0.297 },
+          { pos: [3.23, -0.040, -9.38], scale: 0.53, rotY: -0.332 },
+          { pos: [4.48, -0.040, -9.15], scale: 0.50, rotY: -0.297 },
+          { pos: [5.42, -0.040, -8.98], scale: 0.38, rotY: -0.227 },
+          { pos: [9.49, -0.040, -9.61], scale: 0.44, rotY: 0.349 }
+        ] },
+      { match: /^Zaochun_CliffShrub$/i, pos: [-3.70, 0.000, -10.66], scale: 0.74, rotY: -0.234, kind: 'tree', ground: 'terrain', sink: 0.36, noTerrace: true, label: '崖隙墨灌',
+        clones: [
+          { pos: [-2.29, 0.000, -11.39], scale: 0.65, rotY: -0.307 },
+          { pos: [0.84, 0.000, -10.76], scale: 0.52, rotY: -0.699 },
+          { pos: [2.12, 0.000, -11.49], scale: 0.66, rotY: -0.379 },
+          { pos: [2.83, 0.000, -10.19], scale: 0.58, rotY: 0.534 },
+          { pos: [4.24, 0.000, -10.27], scale: 0.52, rotY: 0.934 },
+          { pos: [3.89, 0.000, -12.18], scale: 0.62, rotY: 1.836 },
+          { pos: [4.31, 0.000, -13.49], scale: 0.51, rotY: -1.186 },
+          { pos: [9.69, 0.000, -11.65], scale: 0.44, rotY: 2.053 },
+          { pos: [10.12, 0.000, -14.15], scale: 0.57, rotY: 0.868 },
+          { pos: [4.85, 0.000, -20.39], scale: 0.58, rotY: -0.159 },
+          { pos: [5.99, 0.000, -22.49], scale: 0.49, rotY: 0.785 },
+          { pos: [7.63, 0.000, -22.54], scale: 0.51, rotY: -0.656 },
+          { pos: [8.91, 0.000, -20.94], scale: 0.50, rotY: -0.773 },
+          { pos: [4.23, 0.000, -18.76], scale: 0.60, rotY: 0.884 },
+          { pos: [-8.61, 0.000, -19.11], scale: 0.60, rotY: -0.826 },
+          { pos: [-6.92, 0.000, -18.17], scale: 0.51, rotY: 0.282 },
+          { pos: [-5.11, 0.000, -18.06], scale: 0.55, rotY: 0.657 },
+          { pos: [-8.03, 0.000, -17.34], scale: 0.62, rotY: 0.166 },
+          { pos: [-6.29, 0.000, -16.76], scale: 0.64, rotY: 0.375 },
+          { pos: [-4.67, 0.000, -16.36], scale: 0.59, rotY: 0.754 }
+        ] },
+      { match: /^Zaochun_MountainGate$/i, pos: [7.55, 0.000, -29.25], scale: 0.44, rotY: -0.140, kind: 'arch', ground: 'terrain', sink: 0.28, noTerrace: true, label: '山道石木山门' },
+      { match: /^Zaochun_StoneLantern$/i, pos: [-2.85, -0.020, -9.35], scale: 0.46, rotY: 0.180, kind: 'decor', ground: 'water', sink: 0.00, noTerrace: true, label: '山道古石灯',
+        clones: [
+          { pos: [0.95, -0.020, -9.25], scale: 0.46, rotY: -0.220, ground: 'water' }
         ] }
     ],
     defaultEye: [0.0, 16.5, 28.0],
-    defaultTarget: [0.0, 16.5, -24.0],
-    defaultFov: 48,
+    defaultTarget: [0.0, 19.0, -24.0],
+    defaultFov: 42.5,
     overviewEye: [-18.5, 19.5, 24.0],
     overviewTarget: [0.5, 17.5, -22.0],
     inkColor: new THREE.Color(0x1b1812),
@@ -460,11 +696,11 @@ const THEME_CONFIGS = [
     },
     /* Volumetric clouds physically slicing BETWEEN Tier 0 (-13), Tier 1 (-20), Tier 2 (-28.5) and Tier 3 Sovereign Peak (-36)! */
     cloudBands: [
-      { pos: [-4.5, 22.0, -24.5], scale: [18, 3.8, 1], op: 0.38, speed: 0.18 },
-      { pos: [5.5, 20.4, -24.8], scale: [16, 3.4, 1], op: 0.34, speed: -0.14 },
-      { pos: [-7.5, 11.8, -15.5], scale: [14, 3.0, 1], op: 0.26, speed: 0.16 },
-      { pos: [7.0, 9.2, -15.8], scale: [9.0, 2.4, 1], op: 0.30, speed: 0.10 },
-      { pos: [0.0, 25.0, -32.2], scale: [22, 4.2, 1], op: 0.32, speed: 0.12 }
+      { pos: [-4.5, 22.0, -24.5], scale: [18, 3.8, 1], op: 0.12, speed: 0.18 },
+      { pos: [5.5, 20.4, -24.8], scale: [16, 3.4, 1], op: 0.11, speed: -0.14 },
+      { pos: [-7.5, 11.8, -15.5], scale: [14, 3.0, 1], op: 0.09, speed: 0.16 },
+      { pos: [7.0, 9.2, -15.8], scale: [9.0, 2.4, 1], op: 0.10, speed: 0.10 },
+      { pos: [0.0, 25.0, -32.2], scale: [22, 4.2, 1], op: 0.12, speed: 0.12 }
     ],
     route: [
       { eye: [-2.6, 4.4, 4.5], target: [-1.4, 1.8, -9.8] },
@@ -474,7 +710,7 @@ const THEME_CONFIGS = [
       { eye: [0.0, 16.5, 28.0], target: [0.0, 16.5, -24.0] }
     ],
     uvBounds: { minX: -18.0, maxX: 18.0, minZ: -38.0, maxZ: 28.0 },
-    waterfallPos: [6.8, 11.8, -17.6],
+    waterfallPos: [7.68, 11.2, -16.9],
     peakPos: [0.8, 31.0, -34.0]
   }
 ];
@@ -618,6 +854,8 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
   varying float vViewDist;
 
   uniform sampler2D uCanvasMap;
+  uniform sampler2D uInkTrace;
+  uniform bool uCompare;
   uniform sampler2D uReliefNormalMap;
   uniform sampler2D uRockCunfaMap;
   uniform sampler2D uRockCunfaNormal;
@@ -752,9 +990,11 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
       vec3 harmSide = mix(pureCunfa, cunfaCol * (paintRgb / pLuma) * 0.78, 0.48 * vFrontVis * scrollFit);
       sideCol = mix(harmSide, malachite * (0.5 + cLuma), 0.24 * nearAmt * slopeSteep);
     } else {
-      float pLuma = max(0.16, c0);
-      sideCol = mix(cunfaCol, cunfaCol * (paintRgb / pLuma) * 0.74, 0.46);
-      sideCol = mix(sideCol, paintRgb * (0.64 + 0.56 * cLuma), 0.36);
+      vec3 wash = uThemeId < 1.5 ? vec3(.36,.32,.24) : vec3(.23,.18,.095);
+      float relief = .24 + .67*vCavityAO + .16*vElevNorm - .25*slopeSteep;
+      float ink = smoothstep(.08,.42,1.0-vCavityAO) * (.42+.58*microGran);
+      sideCol = mix(mix(wash, cunfaCol, .53)*relief, uInkColor, ink*.58);
+      scrollFit = 0.0;
     }
 
     /* Smooth front-painting vs oblique/occluded-Cunfa transition (authentic brushwork, zero zebra banding!) */
@@ -810,6 +1050,10 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
       vec3 glaze = mix(vec3(0.54, 0.84, 0.88), vec3(0.81, 1.06, 0.89), smoothstep(0.30, 0.65, luma(cMed)));
       albedo = mix(albedo, albedo * glaze, cliff * 0.86);
     }
+    if (uThemeId > 1.5) {
+      detailN = .22 * paintNrm * paintNrmW;
+      albedo *= .76 + 1.34 * luma(cMed);
+    }
     vec3 N = normalize(geoN + vec3(detailN.x, detailN.y * 0.56, detailN.z * 0.48));
 
     /* Sculptural museum-grade warm sunlit key + cool luminous azurite sky shadow + rich cavity AO */
@@ -855,6 +1099,14 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
       lit = mix(lit, autCol * uPaintGrade * shade, greenMask * uSeasonAutumn * 0.52);
     }
 
+    if (uThemeId > .5) {
+      float vertical = smoothstep(.52,.95,slopeSteep);
+      float ink = mix(vFrontVis,.29,vertical*.64+.20*nearAmt);
+      vec3 paper = uThemeId < 1.5 ? vec3(.68,.56,.40) : vec3(.29,.20,.09);
+      vec3 wash = mix(paper,uInkColor, .68*ink+.26*(1.-vCavityAO));
+      float dry = smoothstep(.56,.88,ink) * slopeSteep;
+      lit = mix(wash*uPaintGrade*(.16+.78*shade)*(.86+.27*microGran),lit,.42*dry);
+    }
     /* Wet-ink deepening during rain */
     lit = mix(lit, lit * (0.76 + 0.36 * lit), uWet * 0.42);
 
@@ -876,7 +1128,7 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
     float distFog = clamp(1.0 - exp(-max(vViewDist - 20.0, 0.0) * uFogDensity * (0.68 + 0.65 * uMistStrength)), 0.0, 0.74);
     float valleyWave = 0.78 + 0.22 * sin(vWorldPos.x * 0.09 + vWorldPos.z * 0.06);
     float valleyMist = exp(-max(vWorldPos.y, 0.0) * 0.30) * 0.22 * valleyWave * clamp(uMistStrength - 0.3, 0.0, 1.6) * smoothstep(0.10, 0.62, vDepthNorm);
-    float edgeFade = (1.0 - inBounds) * 0.38;
+    float edgeFade = uThemeId < 0.5 ? (1.0 - inBounds) * 0.38 : 0.0;
     float sunGlowHaze = pow(max(dot(-V, L), 0.0), 4.0) * 0.16;
     float dayVisA = clamp(dot(uPaintGrade, vec3(0.33)), 0.25, 1.0);
     vec3 jadeAerial = abs(uThemeId - 0.0) < 0.2
@@ -885,7 +1137,18 @@ const VOL_MOUNTAIN_FRAG = /* glsl */`
     vec3 mistTint = mix(jadeAerial, uSunColor * 0.92, sunGlowHaze * dayVisA);
     vec3 col = mix(lit, mistTint, clamp(depthMist + distFog * 0.50 + valleyMist + edgeFade, 0.0, 0.80));
 
-    if (uThemeId < 0.5) {
+    if (uThemeId > .5) {
+      bool fu = uThemeId < 1.5;
+      vec3 eye = fu ? vec3(0.,6.4,24.) : vec3(0.,16.5,28.);
+      vec2 uv = (vWorldPos.xy-eye.xy)*(fu ? 500. : 816.) / max(1.,eye.z-vWorldPos.z);
+      uv = fu ? (uv+vec2(460.,120.))/vec2(1100.,240.) : uv/vec2(420.,612.)+.5;
+      float lines = texture2D(uInkTrace,clamp(uv,0.,1.)).r;
+      float border = smoothstep(0.,.045,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
+      float facing = smoothstep(.15,.65,dot(geoN,normalize(eye-vWorldPos)));
+      float align = smoothstep(.72,.99,dot(V,normalize(eye-vWorldPos)));
+      col *= 1.-.94*lines*border*mix(.45,1.,facing)*align*(1.-nearAmt);
+    }
+    if (uThemeId < 0.5 || uCompare) {
       float alignment = 1.0 - smoothstep(0.0, 8.0, distance(cameraPosition, uProjEye));
       float daylight = 1.0 - smoothstep(0.015, 0.12, length(uPaintGrade - vec3(1.0)));
       float clearDay = daylight * (1.0 - max(max(uSnow, uWet), uSeasonAutumn));
@@ -1136,6 +1399,7 @@ const HERO_VERT = /* glsl */`
 `;
 
 const HERO_FRAG = /* glsl */`
+  uniform sampler2D uBankInk;
   varying vec3 vWorldPos;
   varying vec3 vWorldNormal;
   varying vec2 vUv;
@@ -1177,14 +1441,20 @@ const HERO_FRAG = /* glsl */`
   uniform mat4 uSunShadowMatrix;
   uniform float uHasSunShadow;
 
-  float decodeSunDepthH(vec4 c) { return dot(c, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }
+  float decodeSunDepthH(vec4 c) {
+    return dot(c, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0));
+  }
+
   float sampleSunShadowH(vec3 wp, vec3 n, vec3 l) {
     if (uHasSunShadow < 0.5) return 0.0;
     vec4 sp = uSunShadowMatrix * vec4(wp, 1.0);
     vec3 sc = sp.xyz / max(sp.w, 0.0001) * 0.5 + 0.5;
-    if (sc.x <= 0.01 || sc.x >= 0.99 || sc.y <= 0.01 || sc.y >= 0.99 || sc.z >= 0.995) return 0.0;
-    float edge = smoothstep(0.01, 0.09, sc.x) * smoothstep(0.99, 0.91, sc.x)
-               * smoothstep(0.01, 0.09, sc.y) * smoothstep(0.99, 0.91, sc.y);
+    if (sc.x <= 0.01 || sc.x >= 0.99 ||
+        sc.y <= 0.01 || sc.y >= 0.99 ||
+        sc.z >= 0.995 || sc.z <= 0.0) return 0.0;
+
+    float edge = smoothstep(0.01, 0.09, sc.x) * (1.0 - smoothstep(0.91, 0.99, sc.x))
+               * smoothstep(0.01, 0.09, sc.y) * (1.0 - smoothstep(0.91, 0.99, sc.y));
     float bias = 0.0026 + 0.0030 * (1.0 - max(dot(n, l), 0.0));
     float d = sc.z - bias;
     float tx = 1.0 / 1024.0 * 1.45;
@@ -1193,7 +1463,7 @@ const HERO_FRAG = /* glsl */`
     s += step(decodeSunDepthH(texture2D(uSunShadowMap, sc.xy + vec2( tx, -tx))), d);
     s += step(decodeSunDepthH(texture2D(uSunShadowMap, sc.xy + vec2(-tx,  tx))), d);
     s += step(decodeSunDepthH(texture2D(uSunShadowMap, sc.xy + vec2( tx,  tx))), d);
-    return (s * 0.25) * edge;
+    return s * 0.25 * edge;
   }
 
   vec3 perturbNormal(vec3 eyePos, vec3 surfNorm, vec2 uv, vec3 mapN, float scale) {
@@ -1210,80 +1480,256 @@ const HERO_FRAG = /* glsl */`
     return normalize(S * n.x + T * n.y + N * n.z);
   }
 
+  /* v17 R1B: stable world-space canopy mass noise, independent of camera motion */
+  float heroHashH(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  float heroNoiseH(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = heroHashH(i);
+    float b = heroHashH(i + vec2(1.0, 0.0));
+    float c = heroHashH(i + vec2(0.0, 1.0));
+    float d = heroHashH(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
   void main() {
     if (uClipBelowWater > 0.5 && vWorldPos.y < -0.03) discard;
+
     vec3 geoN = normalize(vWorldNormal) * (gl_FrontFacing ? 1.0 : -1.0);
     vec3 V = normalize(cameraPosition - vWorldPos);
     vec3 L = normalize(uSunDir);
+    float nearHero = 1.0 - smoothstep(4.0, 22.0, vViewDist);
 
+    /* v17 R1B-1: five-tap distance-adaptive RGB unsharp mask.
+       Alpha-weighted neighbours suppress transparent-border colour halos. */
     vec3 albedo = uBaseColor;
     float alpha = 1.0;
     if (uHasMap > 0.5) {
       vec4 tex = texture2D(uMap, vUv);
-      albedo *= tex.rgb;
       alpha = tex.a;
+
+      if (uIsFigure < 0.5 && vViewDist < 22.0) {
+        const float sharpStep = 0.0018;
+        vec2 dx = vec2(sharpStep, 0.0);
+        vec2 dy = vec2(0.0, sharpStep);
+        vec4 tL = texture2D(uMap, vUv - dx);
+        vec4 tR = texture2D(uMap, vUv + dx);
+        vec4 tD = texture2D(uMap, vUv - dy);
+        vec4 tU = texture2D(uMap, vUv + dy);
+
+        vec3 blurRGB;
+        if (uAlphaCutout > 0.5) {
+          vec4 weights = smoothstep(vec4(0.12), vec4(0.58),
+                                    vec4(tL.a, tR.a, tD.a, tU.a));
+          float weightSum = dot(weights, vec4(1.0));
+          blurRGB = (tL.rgb * weights.x + tR.rgb * weights.y
+                   + tD.rgb * weights.z + tU.rgb * weights.w
+                   + tex.rgb * (4.0 - weightSum)) * 0.25;
+        } else {
+          blurRGB = (tL.rgb + tR.rgb + tD.rgb + tU.rgb) * 0.25;
+        }
+
+        float gain = mix(0.45, 0.0, smoothstep(4.0, 22.0, vViewDist));
+        vec3 detailRGB = clamp(tex.rgb - blurRGB, vec3(-0.24), vec3(0.24));
+        tex.rgb = clamp(tex.rgb + detailRGB * gain, 0.0, 1.0);
+      }
+
+      albedo *= tex.rgb;
       float cut = uIsFigure > 0.5 ? 0.10 : 0.24;
       if (uAlphaCutout > 0.5 && alpha < cut) discard;
     }
 
     albedo *= mix(vec3(1.0), clamp(vVColor, 0.35, 1.0), 0.72);
 
-    /* Painting Substrate Color-Temperature Unification */
+    #ifdef BANK_ROCK
+      vec2 bankUV = vec2(vWorldPos.x + 0.64 * vWorldPos.z,
+                         vWorldPos.y - 0.38 * vWorldPos.z);
+      vec3 pigment = texture2D(uBankInk, bankUV * 0.34).rgb;
+      albedo = mix(albedo, pigment, 0.82) * (0.42 + 0.55 * max(geoN.y, 0.0));
+    #endif
+
+    #ifdef XUAN_TIMBER
+      vec2 woodUV = vec2(vWorldPos.x + vWorldPos.z, vWorldPos.y);
+      float fiber = texture2D(uBrushTex, woodUV * vec2(3.5, 0.42)).r;
+      float tone = dot(albedo, vec3(0.3, 0.6, 0.1));
+      vec3 timber = vec3(0.135, 0.105, 0.073) * (0.62 + fiber);
+      albedo = mix(timber, albedo, 0.12 + 0.82 * smoothstep(0.42, 0.64, tone));
+    #endif
+
+    /* Painting substrate colour-temperature unification (strict Yuan monochrome for Fuchun & warm Song silk-ink for Zaochun!) */
     if (abs(uThemeId - 2.0) < 0.2 && uIsLantern < 0.5) {
-      float l = dot(albedo, vec3(0.36, 0.46, 0.18));
-      vec3 sepiaInk = vec3(l * 1.12, l * 0.98, l * 0.68);
-      albedo = mix(albedo, sepiaInk, 0.62);
+      float l = max(dot(albedo, vec3(0.34, 0.46, 0.20)), uAlphaCutout > 0.5 ? 0.12 : 0.05);
+      // Break up smooth pine canopy discs into Song ink needle-dapple brushwork (kills flat blue-gray paper discs!)
+      float isCoolFoliage = smoothstep(0.015, 0.085, albedo.b - albedo.r * 0.85) + smoothstep(0.015, 0.085, albedo.g - albedo.r * 0.92);
+      float stipple1 = heroNoiseH(vWorldPos.xz * 7.8 + vWorldPos.y * 5.2);
+      float stipple2 = heroNoiseH(vWorldPos.xy * 18.5 - vWorldPos.z * 11.3);
+      float needleDapple = mix(1.0, 0.56 + 0.62 * (stipple1 * 0.60 + stipple2 * 0.40), clamp(isCoolFoliage, 0.0, 1.0));
+      float lAdj = l * mix(1.0, 0.72 * needleDapple, clamp(isCoolFoliage, 0.0, 1.0));
+      vec3 sepiaInk = vec3(lAdj * 1.06, lAdj * 0.93, lAdj * 0.68);
+      albedo = mix(albedo, sepiaInk, 0.97);
     } else if (abs(uThemeId - 0.0) < 0.2 && uIsLantern < 0.5) {
-      albedo = mix(albedo, albedo * vec3(0.88, 0.94, 0.84) + vec3(0.032, 0.030, 0.015), 0.24);
+      albedo = mix(albedo, albedo * vec3(0.88, 0.94, 0.84)
+                         + vec3(0.032, 0.030, 0.015), 0.24);
     } else if (abs(uThemeId - 1.0) < 0.2 && uIsLantern < 0.5) {
-      float l = dot(albedo, vec3(0.34, 0.48, 0.18));
-      vec3 xuanInk = vec3(l * 1.06, l * 1.00, l * 0.87);
-      albedo = mix(albedo, xuanInk, 0.65);
+      float l = dot(albedo, vec3(0.32, 0.52, 0.16));
+      vec3 xuanInk = vec3(l * 1.05, l * 0.99, l * 0.86);
+      albedo = mix(albedo, xuanInk, 0.96);
     }
 
-    if (uIsLantern < 0.5 && uIsFigure < 0.5 && vWorldPos.y < 0.16 && vWorldPos.y > -0.6) {
-      float wetBase = smoothstep(0.16, -0.05, vWorldPos.y);
+    /* Waterline pigment absorption on bridge piers, hulls and stone banks */
+    if (uIsLantern < 0.5 && uIsFigure < 0.5 &&
+        vWorldPos.y < 0.16 && vWorldPos.y > -0.6) {
+      float wetBase = 1.0 - smoothstep(-0.05, 0.16, vWorldPos.y);
       albedo *= mix(1.0, 0.74, wetBase * 0.65);
     }
 
+    /* v17 R1B-2: stronger near-field relief for tiles, cedar, stone and boats */
     vec3 N = geoN;
     if (uHasNormalMap > 0.5 && uAlphaCutout < 0.5) {
       vec3 mapN = texture2D(uNormalMap, vUv).xyz * 2.0 - 1.0;
-      N = perturbNormal(vWorldPos, geoN, vUv, mapN, 0.95);
+      if (uIsFigure > 0.5) {
+        N = perturbNormal(vWorldPos, geoN, vUv, mapN, 0.95);
+      } else {
+        N = perturbNormal(vWorldPos, geoN, vUv, mapN, mix(1.05, 1.38, nearHero));
+      }
     }
 
-    float weave = texture2D(uBrushTex, vWorldPos.xy * 0.45 + vWorldPos.zy * 0.35).r;
-    float grainMod = mix(1.0 - uPaperGain * 0.52, 1.0 + uPaperGain * 0.32, weave);
+    /* Dual-scale world-anchored silk weave and fine Xuan-paper fibres */
+    vec2 weaveUV = vWorldPos.xy * 0.45 + vWorldPos.zy * 0.35;
+    float weave = texture2D(uBrushTex, weaveUV).r;
+    float grainMod = mix(1.0 - uPaperGain * 0.52,
+                         1.0 + uPaperGain * 0.32, weave);
+    float silkFine = 0.5;
+    float paperDetail = 0.0;
 
+    if (uIsFigure < 0.5 && uIsLantern < 0.5) {
+      vec2 silkUV = vec2(
+        vWorldPos.x * 3.72 - vWorldPos.z * 2.18 + vWorldPos.y * 0.83,
+        vWorldPos.y * 5.26 + vWorldPos.z * 1.61 + vWorldPos.x * 0.67
+      );
+      silkFine = texture2D(uBrushTex, silkUV + vec2(0.173, 0.619)).r;
+      float coarseFiber = (weave - 0.5) * 0.84;
+      float fineFiber = (silkFine - 0.5) * mix(0.10, 0.54, nearHero);
+      paperDetail = coarseFiber + fineFiber;
+      grainMod = clamp(1.0 + uPaperGain * (paperDetail - 0.055), 0.72, 1.22);
+    }
+
+    /* Directional volume lighting: deep eaves, sheltered undersides,
+       restrained sky fill and preserved warm reflected river light. */
     float ndotl = dot(N, L);
     float halfLam = clamp(ndotl * 0.45 + 0.62, 0.0, 1.0);
     float skyFill = clamp(N.y * 0.28 + 0.76, 0.45, 1.0);
-    float hShadow = (uIsLantern < 0.5 && (uIsFigure < 0.5 || uThemeId < 0.5))
-      ? sampleSunShadowH(vWorldPos, geoN, L) * smoothstep(0.14, 0.38, L.y) * (1.0 - smoothstep(1.2, 2.2, uLanternBoost))
-      : 0.0;
-    vec3 lit = albedo * (uAmbientColor * skyFill * 0.54 + uSunColor * halfLam * 0.68 * mix(1.0, 0.52, hShadow)) * uPaintGrade;
-    lit *= grainMod;
 
-    /* PBR roughness-driven specular sheen (glazed celadon/brass vs. matte cedar/stone/silk) + river bounce light */
+    float hShadow = (uIsLantern < 0.5 && (uIsFigure < 0.5 || uThemeId < 0.5))
+      ? sampleSunShadowH(vWorldPos, geoN, L)
+        * smoothstep(0.14, 0.38, L.y)
+        * (1.0 - smoothstep(1.2, 2.2, uLanternBoost))
+      : 0.0;
+
+    float underShade = 0.0;
+    float shadeWeight = 0.0;
+    float dayVis = clamp(dot(uPaintGrade, vec3(0.33)), 0.25, 1.0);
+    vec3 lit;
+
+    if (uIsFigure > 0.5 || uIsLantern > 0.5) {
+      /* Preserve original figure and lantern lighting response */
+      lit = albedo * (uAmbientColor * skyFill * 0.54
+                    + uSunColor * halfLam * 0.68 * mix(1.0, 0.52, hShadow))
+                    * uPaintGrade;
+      lit *= grainMod;
+    } else {
+      float downFacing = smoothstep(0.0, 0.88, max(-N.y, 0.0));
+      float geoUnder = smoothstep(0.0, 0.92, max(-geoN.y, 0.0));
+      underShade = mix(downFacing, geoUnder, 0.58);
+
+      float upFacing = smoothstep(-0.18, 0.92, N.y);
+      float backFacing = 1.0 - smoothstep(-0.62, 0.32, ndotl);
+      float sunFacing = max(ndotl, 0.0);
+
+      skyFill = clamp(0.57 + N.y * 0.40, 0.19, 0.98);
+      skyFill *= 1.0 - 0.32 * underShade;
+      skyFill *= 1.0 - 0.12 * backFacing;
+
+      float wrapLight = smoothstep(-0.46, 0.84, ndotl);
+      halfLam = clamp(0.095 + 0.38 * wrapLight + 0.525 * sunFacing, 0.0, 1.0);
+      halfLam *= 1.0 - 0.48 * underShade;
+
+      float directVis = mix(1.0, 0.23, hShadow);
+      float ambientVis = 1.0 - 0.19 * hShadow;
+      float cavity = clamp(0.52 * underShade + 0.23 * backFacing
+                         + 0.25 * hShadow, 0.0, 1.0);
+      shadeWeight = cavity;
+
+      vec3 skyLight = uAmbientColor * skyFill * 0.60 * ambientVis;
+      vec3 sunLight = uSunColor * halfLam * 0.79 * directVis;
+      vec3 softSky = uAmbientColor * (0.055 + 0.045 * upFacing)
+                   * (1.0 - 0.52 * underShade);
+
+      lit = albedo * (skyLight + sunLight + softSky) * uPaintGrade;
+
+      /* Layered ink pooling beneath roofs and between structural beams (warm sepia for Fuchun/Zaochun) */
+      vec3 shadowTint = (uThemeId > 0.5) ? vec3(0.84, 0.79, 0.69) : vec3(0.78, 0.83, 0.87);
+      vec3 shadowInk = mix(vec3(1.0), shadowTint, cavity * 0.78);
+      lit *= shadowInk;
+      lit *= 1.0 - 0.16 * underShade;
+      lit *= grainMod;
+
+      float pigmentPool = max(-paperDetail, 0.0) * uPaperGain;
+      lit *= 1.0 - clamp(pigmentPool * (0.13 + 0.24 * cavity), 0.0, 0.14);
+
+      /* Preserve delicate chromatic separation in the deepest ink */
+      vec3 deepInk = uInkColor * uPaintGrade * (0.32 + 0.18 * dayVis);
+      lit = mix(lit, min(lit, deepInk), cavity * 0.12);
+    }
+
+    /* Roughness-driven sheen: glazed roof tile, wet stone, brass and timber */
     if (uAlphaCutout < 0.5 && uIsLantern < 0.5) {
       vec3 H = normalize(L + V);
       float rClamped = clamp(uRoughness, 0.18, 1.0);
       float shininess = mix(64.0, 14.0, rClamped);
       float specAmt = mix(0.36, 0.05, rClamped) + 0.16 * uWet;
-      float specTile = pow(max(dot(N, H), 0.0), shininess) * smoothstep(-0.05, 0.65, ndotl);
-      float rimLight = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 3.0) * max(N.y * 0.6 + 0.4, 0.0);
-      float dayVis = clamp(dot(uPaintGrade, vec3(0.33)), 0.25, 1.0);
-      float riverBounce = clamp(-N.y, 0.0, 1.0) * exp(-max(vWorldPos.y, 0.0) * 0.35);
-      lit += uSunColor * specTile * specAmt * dayVis;
-      lit += uAmbientColor * rimLight * (uIsFigure > 0.5 ? 0.14 : 0.10) * dayVis;
-      if (abs(uThemeId - 0.0) < 0.2) {
-        lit += albedo * vec3(0.24, 0.44, 0.36) * riverBounce * 0.22 * dayVis;
+      float specTile = pow(max(dot(N, H), 0.0), shininess)
+                     * smoothstep(-0.05, 0.65, ndotl);
+      float rimLight = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 3.0)
+                     * max(N.y * 0.6 + 0.4, 0.0);
+      float riverBounce = clamp(-N.y, 0.0, 1.0)
+                        * exp(-max(vWorldPos.y, 0.0) * 0.35);
+
+      if (uIsFigure > 0.5) {
+        lit += uSunColor * specTile * specAmt * dayVis;
+        lit += uAmbientColor * rimLight * 0.14 * dayVis;
+        if (abs(uThemeId - 0.0) < 0.2) {
+          lit += albedo * vec3(0.24, 0.44, 0.36) * riverBounce * 0.22 * dayVis;
+        }
+      } else {
+        float specVis = (1.0 - 0.88 * hShadow) * (1.0 - 0.82 * underShade);
+        float silkSheen = 1.0 + (silkFine - 0.5) * 0.12 * nearHero;
+        lit += uSunColor * specTile * specAmt * specVis * silkSheen * dayVis;
+        lit += uAmbientColor * rimLight * 0.085 * dayVis
+             * (1.0 - 0.64 * shadeWeight);
+
+        /* Warm secondary bounce near water, fading rapidly under high eaves */
+        float lowWall = (1.0 - smoothstep(0.0, 2.8, max(vWorldPos.y, 0.0)))
+                      * (1.0 - abs(geoN.y));
+        vec3 bounceTint = vec3(0.48, 0.39, 0.26);
+        if (abs(uThemeId - 0.0) < 0.2) {
+          bounceTint = mix(bounceTint, vec3(0.32, 0.43, 0.34), 0.34);
+        }
+        lit += albedo * bounceTint * (riverBounce * 0.24 + lowWall * 0.065)
+             * dayVis * (1.0 - 0.24 * hShadow);
       }
     }
 
     if (uAlphaCutout > 0.5) {
       if (uIsFigure > 0.5) {
-        /* Authentic 2.5D Northern Song Gongbi figure: gentle cylindrical volume shading + warm silk response */
+        /* Authentic 2.5D Northern Song Gongbi figure:
+           gentle cylindrical volume shading and warm silk response */
         float cylShd = mix(0.84, 1.08, clamp(halfLam, 0.0, 1.0));
         float volCurve = mix(0.90, 1.04, clamp(abs(dot(geoN, V)), 0.0, 1.0));
         vec3 silk = albedo * uPaintGrade * cylShd * volCurve;
@@ -1296,20 +1742,100 @@ const HERO_FRAG = /* glsl */`
         float nightLan = smoothstep(0.45, 2.2, uLanternBoost);
         lit += albedo * vec3(1.0, 0.74, 0.38) * nightLan * 0.24;
       } else {
-        /* Warm backlit leaf translucency for willows & Song mountain pines + E4 Autumn maple tint */
-        float backLight = pow(clamp(dot(-V, L), 0.0, 1.0), 3.0) * 0.26;
+        /* v17 R1B-3: layered canopy mass, needle clusters, bamboo,
+           willow leaves and translucent reed plumes */
+        vec2 crownUV = vec2(
+          vWorldPos.x + 0.43 * vWorldPos.z + 0.21 * vWorldPos.y,
+          vWorldPos.z - 0.36 * vWorldPos.x + 0.72 * vWorldPos.y
+        );
+        float crownMass = heroNoiseH(crownUV * 0.86 + vec2(3.17, 8.43));
+        float leafCluster = heroNoiseH(crownUV * 3.75 + vec2(7.21, 1.83));
+        float leafNoise = mix(crownMass, leafCluster, 0.34);
+        leafNoise += (silkFine - 0.5) * 0.12 * nearHero;
+        leafNoise = clamp(leafNoise, 0.0, 1.0);
+
+        float leafUp = smoothstep(-0.42, 0.88, geoN.y);
+        float leafDown = smoothstep(0.0, 0.86, -geoN.y);
+        float leafSun = smoothstep(-0.36, 0.91, ndotl);
+        float leafBack = 1.0 - smoothstep(-0.78, 0.23, ndotl);
+        float leafCore = smoothstep(0.42, 0.96, alpha);
+
+        /* Correlated world-space tonal masses avoid uniformly lit cards */
+        float crownExposure = 0.34 * leafUp + 0.37 * leafSun
+                            + 0.29 * leafNoise;
+        crownExposure += (crownMass - 0.5) * 0.18;
+        crownExposure = smoothstep(0.09, 0.94, crownExposure);
+
+        float crownCavity = 0.30 * leafDown + 0.24 * leafBack
+                          + 0.25 * (1.0 - crownMass)
+                          + 0.12 * (1.0 - leafCluster)
+                          + 0.09 * leafCore;
+        crownCavity = clamp(crownCavity + 0.34 * hShadow, 0.0, 1.0);
+
         vec3 leafAlb = albedo;
+
+        /* Autumn maple pigments follow coherent branches rather than UV seams */
         if (uSeasonAutumn > 0.01 && abs(uThemeId - 0.0) < 0.2) {
-          float autMix = smoothstep(0.01, 0.12, leafAlb.g - leafAlb.r * 0.78) * uSeasonAutumn;
-          vec3 maple = mix(vec3(0.76, 0.46, 0.18), vec3(0.74, 0.24, 0.14), fract(vWorldPos.x * 0.37 + vWorldPos.z * 0.29));
+          float autMix = smoothstep(0.01, 0.12, leafAlb.g - leafAlb.r * 0.78)
+                       * uSeasonAutumn;
+          float mapleVar = clamp(crownMass * 0.68 + leafCluster * 0.32, 0.0, 1.0);
+          vec3 maple = mix(vec3(0.76, 0.46, 0.18),
+                           vec3(0.74, 0.24, 0.14), mapleVar);
           leafAlb = mix(leafAlb, maple, autMix * 0.68);
         }
-        lit = leafAlb * uPaintGrade * mix(0.84, 1.10, clamp(halfLam, 0.0, 1.0));
-        lit += leafAlb * uSunColor * backLight * 0.85;
+
+        float crownLight = mix(0.57, 1.13, crownExposure);
+        crownLight *= 1.0 - 0.30 * crownCavity;
+        crownLight *= 1.0 - 0.30 * hShadow;
+
+        vec3 leafShadeTint = mix(vec3(1.0), vec3(0.72, 0.82, 0.79),
+                                 crownCavity * 0.72);
+        vec3 leafLightTint = mix(vec3(1.0), vec3(1.075, 1.045, 0.94),
+                                 leafSun * leafUp * 0.72);
+        vec3 leafBase = leafAlb * uPaintGrade * crownLight
+                      * leafShadeTint * leafLightTint;
+        vec3 leafSky = leafAlb * uAmbientColor
+                     * (0.055 + 0.085 * leafUp)
+                     * (1.0 - 0.55 * crownCavity);
+        lit = leafBase + leafSky * uPaintGrade;
+
+        /* Sunlit tips and clustered needle highlights */
+        float tipLight = leafSun * leafUp * (1.0 - hShadow)
+                       * smoothstep(0.38, 0.91, leafNoise);
+        lit += leafAlb * uSunColor * vec3(1.0, 0.96, 0.80)
+             * tipLight * 0.16 * dayVis;
+
+        /* Soft transmitted light through thin leaves, never white specular */
+        float sunBehind = pow(clamp(dot(-V, L), 0.0, 1.0), 3.0);
+        float thinLeaf = 1.0 - smoothstep(0.40, 0.96, alpha);
+        float transmission = sunBehind * (0.18 + 0.12 * thinLeaf)
+                           * (0.58 + 0.42 * leafBack)
+                           * (1.0 - 0.74 * hShadow)
+                           * (1.0 - 0.35 * crownCavity);
+        vec3 transmitted = leafAlb * vec3(1.12, 1.04, 0.76);
+        lit += transmitted * uSunColor * transmission * dayVis;
+
+        /* Fine ink broken by silk fibres, with restrained distance response */
+        float leafGrain = 1.0 + uPaperGain * (
+          (weave - 0.5) * 0.42
+          + (silkFine - 0.5) * 0.29 * nearHero
+        );
+        lit *= clamp(leafGrain, 0.85, 1.14);
+
+        /* Soft pigment edge over the original 0.24..0.52 alpha transition.
+           Keep coverage opaque for Canvas2D postcard compositing. */
+        float leafEdge = 1.0 - smoothstep(0.24, 0.52, alpha);
+        float edgeStrength = leafEdge * mix(0.20, 0.34, nearHero)
+                           * (0.88 + 0.12 * leafCluster)
+                           * (0.82 + 0.18 * clamp(uInkOutline, 0.0, 1.0));
+        vec3 edgeInk = mix(lit * vec3(0.63, 0.70, 0.67),
+                           uInkColor * uPaintGrade, 0.32);
+        lit = mix(lit, edgeInk, edgeStrength);
       }
     }
 
-    /* G3: Warm multi-point local lantern illumination onto Song bridge deck, pavilion timber & nearby scholars at dusk/night */
+    /* G3: warm multi-point local lantern illumination onto Song bridge,
+       pavilion timber, foliage and nearby scholars at dusk/night */
     if (uIsLantern < 0.5 && uLanternBoost > 0.40 && abs(uThemeId - 0.0) < 0.2) {
       float nW = smoothstep(0.40, 2.20, uLanternBoost);
       float dC = length(vWorldPos - vec3(-5.50, 1.45, -15.00));
@@ -1324,58 +1850,82 @@ const HERO_FRAG = /* glsl */`
       lit += albedo * vec3(1.0, 0.68, 0.28) * localLan * nW;
     }
 
+    /* Rain-darkened pigment and wet-surface contrast */
     lit = mix(lit, lit * (0.76 + 0.36 * lit), uWet * 0.42);
 
     if (uAlphaCutout < 0.5 && uIsLantern < 0.5) {
       float ndotv = clamp(abs(dot(geoN, V)), 0.0, 1.0);
       float rim = pow(1.0 - ndotv, 2.8);
-      /* Distance-adaptive calligraphic ink rim (Tie-Xian-Miao 铁线描) so figures & carvings stay painterly */
-      float closeSoft = uIsFigure > 0.5 ? 0.72 : mix(0.56, 1.0, smoothstep(1.5, 6.5, vViewDist));
+      /* Distance-adaptive calligraphic ink rim: Tie-Xian-Miao */
+      float closeSoft = uIsFigure > 0.5 ? 0.72
+                      : mix(0.56, 1.0, smoothstep(1.5, 6.5, vViewDist));
       float inkEdge = smoothstep(0.42, 0.90, rim) * uInkOutline * closeSoft;
       lit = mix(lit, uInkColor, clamp(inkEdge, 0.0, 0.48));
     }
 
+    /* Snow accumulation preserves upward surfaces and fine foliage masks */
     if (uSnow > 0.01 && uIsLantern < 0.5) {
-      float sMask = smoothstep(0.54 - uSnow * 0.24, 0.86, N.y + weave * 0.24 * uSnow);
+      float sMask = smoothstep(0.54 - uSnow * 0.24, 0.86,
+                               N.y + weave * 0.24 * uSnow);
       if (uAlphaCutout > 0.5) sMask *= 0.48;
       vec3 snowCol = mix(vec3(0.88, 0.89, 0.91), uSunColor * 0.95, 0.25);
       lit = mix(lit, snowCol, sMask * uSnow * 0.86);
     }
 
+    /* Lantern silk, bamboo ribs and nocturnal emission */
     if (uIsLantern > 0.5) {
       float flicker = 0.92 + 0.08 * sin(uTime * 3.1 + vWorldPos.x * 2.0 + vWorldPos.z);
       float nightW = smoothstep(0.22, 1.15, uLanternBoost);
       vec3 daySilk = vec3(0.22, 0.14, 0.07) * uPaintGrade;
-      vec3 nightGlow = max(uEmissive, vec3(1.0, 0.68, 0.24)) * (0.95 + uLanternBoost * 1.05) * flicker;
+      vec3 nightGlow = max(uEmissive, vec3(1.0, 0.68, 0.24))
+                     * (0.95 + uLanternBoost * 1.05) * flicker;
       lit = mix(daySilk, nightGlow, nightW);
+
       if (uThemeId < 0.5) {
         float facing = abs(dot(geoN, V));
         float ribs = 0.5 + 0.5 * cos(vWorldPos.y * 190.0);
         float close = 1.0 - smoothstep(1.6, 4.0, vViewDist);
-        vec3 paper = mix(vec3(0.54, 0.17, 0.055) * uPaintGrade, vec3(1.15, 0.56, 0.14) * flicker, nightW);
-        lit = mix(lit, paper * (0.62 + 0.38 * facing) * (1.0 - 0.22 * ribs), close);
+        vec3 paper = mix(vec3(0.54, 0.17, 0.055) * uPaintGrade,
+                         vec3(1.15, 0.56, 0.14) * flicker, nightW);
+        lit = mix(lit, paper * (0.62 + 0.38 * facing)
+                     * (1.0 - 0.22 * ribs), close);
       }
     } else if (uIsWindow > 0.5 && uLanternBoost > 0.45 && abs(N.y) < 0.45) {
-      /* Q3: Warm glowing Song timber-lattice cottage & valley manor windows at dusk/night */
+      /* Q3: warm glowing Song timber-lattice cottage and manor windows */
       float nWinW = smoothstep(0.45, 2.0, uLanternBoost);
-      vec2 wCell = fract(vec2((vWorldPos.x + vWorldPos.z) * 1.45, vWorldPos.y * 2.15));
-      float pane = smoothstep(0.18, 0.28, wCell.x) * smoothstep(0.82, 0.72, wCell.x)
-                 * smoothstep(0.22, 0.34, wCell.y) * smoothstep(0.76, 0.64, wCell.y);
-      float hBand = smoothstep(0.35, 0.75, vWorldPos.y) * smoothstep(5.8, 3.8, vWorldPos.y);
-      float rndOn = step(0.42, fract(sin(floor((vWorldPos.x + vWorldPos.z) * 1.45) * 37.2 + floor(vWorldPos.y * 2.15) * 17.9) * 43758.5));
-      float warmWin = pane * hBand * rndOn * nWinW * (0.88 + 0.12 * sin(uTime * 2.3 + vWorldPos.x));
+      vec2 wCell = fract(vec2((vWorldPos.x + vWorldPos.z) * 1.45,
+                              vWorldPos.y * 2.15));
+      float pane = smoothstep(0.18, 0.28, wCell.x)
+                 * (1.0 - smoothstep(0.72, 0.82, wCell.x))
+                 * smoothstep(0.22, 0.34, wCell.y)
+                 * (1.0 - smoothstep(0.64, 0.76, wCell.y));
+      float hBand = smoothstep(0.35, 0.75, vWorldPos.y)
+                  * (1.0 - smoothstep(3.8, 5.8, vWorldPos.y));
+      float rndOn = step(0.42, fract(sin(
+        floor((vWorldPos.x + vWorldPos.z) * 1.45) * 37.2
+        + floor(vWorldPos.y * 2.15) * 17.9
+      ) * 43758.5));
+      float warmWin = pane * hBand * rndOn * nWinW
+                    * (0.88 + 0.12 * sin(uTime * 2.3 + vWorldPos.x));
       lit += vec3(1.15, 0.72, 0.28) * warmWin * 0.95;
     }
 
-    float distFog = 1.0 - exp(-max(vViewDist - 12.0, 0.0) * uFogDensity * (0.65 + 0.55 * uMistStrength));
+    /* v17 R1B-4: retain dense architectural and foliage pigments to 26 m.
+       Apply distant ink grading before atmospheric scattering. */
+    float distFog = 1.0 - exp(-max(vViewDist - 26.0, 0.0)
+                              * uFogDensity * (0.58 + 0.55 * uMistStrength));
     float totalFog = clamp(distFog, 0.0, 0.75);
     if (uIsLantern > 0.5) totalFog *= 0.28;
-    vec3 col = mix(lit, uFogColor, totalFog);
+
+    vec3 col = lit;
     if (uThemeId < 0.5 && uIsLantern < 0.5) {
-      float ink = smoothstep(14.0, 34.0, vViewDist) * (1.0 - smoothstep(0.2, 0.9, uLanternBoost));
+      float ink = smoothstep(26.0, 46.0, vViewDist)
+                * (1.0 - smoothstep(0.2, 0.9, uLanternBoost));
       col = mix(col, lit * vec3(0.62, 0.64, 0.67), ink * 0.82);
     }
+    col = mix(col, uFogColor, totalFog);
 
+    /* Blueprint mode */
     if (uBlueprint > 0.01 && (uAlphaCutout < 0.5 || uIsFigure > 0.5)) {
       float ndotv = clamp(abs(dot(geoN, V)), 0.0, 1.0);
       float rim = pow(1.0 - ndotv, 2.2);
@@ -1384,7 +1934,8 @@ const HERO_FRAG = /* glsl */`
       col = mix(col, bp, uBlueprint * 0.88);
     }
 
-    /* Opaque / alpha-cutout foliage must output alpha=1.0 so Canvas2D postcard capture never bleeds cream paper through leaves! */
+    /* Opaque / alpha-cutout foliage retains alpha=1.0 to prevent cream-paper
+       bleed during Canvas2D postcard capture. Gongbi figure alpha is original. */
     gl_FragColor = vec4(col, uIsFigure > 0.5 ? alpha : 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -1397,22 +1948,7 @@ const SKY_VERT = /* glsl */`
   void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
 `;
 
-const SCROLL_BACKGROUND = /* glsl */`
-  uniform sampler2D uQianliMap;
-  uniform vec3 uProjEye;
-  uniform vec2 uProjWH;
-  uniform float uProjZRef, uProjYBase;
-  vec3 scrollBackground(vec3 color, vec3 dir, float strength) {
-    float aligned = 1.0 - smoothstep(0.0, 8.0, distance(cameraPosition, uProjEye));
-    float day = 1.0 - smoothstep(0.015, 0.12, length(uPaintGrade - vec3(1.0)));
-    if (uThemeId > 0.5 || aligned * day == 0.0 || dir.z >= -0.1) return color;
-    vec2 ref = uProjEye.xy + dir.xy * ((uProjZRef - uProjEye.z) / dir.z);
-    vec2 uv = (ref - vec2(0.0, uProjYBase)) / uProjWH + vec2(0.5, 0.0);
-    vec2 edge = min(uv, 1.0 - uv);
-    float cover = smoothstep(0.0, 0.025, min(edge.x, edge.y));
-    return mix(color, texture2D(uQianliMap, uv).rgb, cover * aligned * day * strength);
-  }
-`;
+const SCROLL_BACKGROUND = SCROLL_BACKGROUND_13;
 const SKY_FRAG = /* glsl */`
   varying vec3 vDir;
   uniform vec3 uSkyTop; uniform vec3 uSkyMid; uniform vec3 uSkyBot;
@@ -1428,98 +1964,304 @@ const SKY_FRAG = /* glsl */`
     return fract(p.x * p.y);
   }
 
+  float skyNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+      mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0)), f.x),
+      f.y
+    );
+  }
+
+  /* Circular direction-domain sampling keeps all mountain layers continuous at 360 degrees. */
+  float ridgeFBM(vec2 p) {
+    mat2 rot = mat2(0.798636, 0.601815, -0.601815, 0.798636);
+    float sum = 0.0;
+    float amp = 0.535;
+    for (int i = 0; i < 5; i++) {
+      float brush = texture2D(uBrushTex, p * 0.137 + vec2(0.173, 0.419)).r;
+      float n = mix(skyNoise(p), brush, 0.32);
+      sum += n * amp;
+      p = rot * p * 2.073 + vec2(3.713, 5.197);
+      amp *= 0.485;
+    }
+    return clamp((sum - 0.493) * 1.72 + 0.50, 0.0, 1.0);
+  }
+
+  float skyRidge(vec2 circle, float layer, float theme) {
+    vec2 seed = vec2(7.31 + layer * 13.17, 4.83 + layer * 8.49);
+    float breadth = 2.36 + layer * 0.88;
+    if (theme > 0.5 && theme < 1.5) breadth *= 0.76;
+    if (theme >= 1.5) breadth *= 1.23;
+
+    vec2 q = circle * breadth + seed;
+    float broad = skyNoise(q * 0.69 + vec2(1.83, 3.71));
+    float twist = texture2D(uBrushTex, q * 0.093 + vec2(0.17, 0.63)).r;
+    q += vec2(broad - 0.5, twist - 0.5) * 0.74;
+    float n = ridgeFBM(q);
+    float profile = clamp(n * 0.81 + broad * 0.19, 0.0, 1.0);
+
+    if (theme < 0.5) {
+      float high = 0.146 - layer * 0.037;
+      float low = 0.043 - layer * 0.014;
+      return mix(low, high, pow(profile, 1.16));
+    }
+    if (theme < 1.5) {
+      float high = 0.135 - layer * 0.036;
+      float low = 0.038 - layer * 0.013;
+      float brow = smoothstep(0.04, 0.97, profile);
+      return mix(low, high, mix(profile, brow, 0.44));
+    }
+
+    float high = 0.288 - layer * 0.055;
+    float low = 0.101 - layer * 0.035;
+    float crest = 1.0 - abs(2.0 * n - 1.0);
+    float massif = clamp(profile * 1.13 + crest * 0.12 - 0.075, 0.0, 1.0);
+    return mix(low, high, pow(massif, 1.18));
+  }
+
+  /* Wash, broken ink edges, atmospheric separation and dry-brush mountain folds. */
+  vec3 paintSkyRange(
+    vec3 under, vec2 circle, float h, float ridge, float layer,
+    float dayVis, float nightW, float mist, float sunSide
+  ) {
+    float t = layer * 0.5;
+    float rel = clamp(h / max(ridge, 0.006), 0.0, 1.0);
+    vec2 seed = vec2(0.273, 0.671) + layer * vec2(0.317, 0.193);
+    vec2 field = circle * (1.08 + layer * 0.43) + seed;
+    float wash = texture2D(uBrushTex, field + vec2(h * 0.67, h * 2.81)).r;
+    float broken = texture2D(uBrushTex, field * 3.81 + vec2(h * 2.4, h * 10.2)).r;
+    float folds = texture2D(uBrushTex, field * 1.93 + vec2(h * 0.48, h * 5.62)).r;
+
+    float softness = mix(0.0082, 0.0032, t);
+    if (uThemeId >= 1.5) softness *= 1.28;
+    if (uThemeId >= 0.5 && uThemeId < 1.5) softness *= 0.82;
+    softness *= 0.82 + 0.42 * mist;
+
+    float edge = ridge + (broken - 0.5) * softness * 0.72;
+    float silhouette = 1.0 - smoothstep(edge - softness, edge + softness, h);
+    float foot = smoothstep(-0.012, ridge * 0.47 + 0.008, h);
+    float waist = 1.0 - smoothstep(0.08, 0.29, abs(rel - 0.38 - (wash - 0.5) * 0.24));
+    float rim = 1.0 - smoothstep(softness * 0.18, softness * 1.85, abs(h - edge));
+    float pigment = clamp(0.52 + (wash - 0.5) * 0.69 + (folds - 0.5) * 0.38, 0.0, 1.0);
+
+    vec3 ink;
+    float opacity;
+    float dry = smoothstep(0.49, 0.79, broken * 0.63 + folds * 0.37);
+
+    if (uThemeId < 0.5) {
+      vec3 farInk = mix(vec3(0.285, 0.432, 0.512), vec3(0.355, 0.510, 0.544), pigment);
+      vec3 midInk = mix(vec3(0.245, 0.412, 0.405), vec3(0.405, 0.532, 0.437), pigment);
+      vec3 nearInk = mix(vec3(0.218, 0.365, 0.354), vec3(0.425, 0.451, 0.321), pigment);
+      ink = mix(farInk, midInk, min(layer, 1.0));
+      ink = mix(ink, nearInk, max(layer - 1.0, 0.0));
+      ink *= 0.94 + 0.09 * rel + 0.045 * sunSide;
+      ink *= 1.0 - dry * t * 0.058;
+      opacity = mix(0.46, 0.68, t);
+    } else if (uThemeId < 1.5) {
+      vec3 paperInk = mix(vec3(0.510, 0.485, 0.412), vec3(0.285, 0.302, 0.268), t);
+      ink = mix(paperInk, vec3(0.585, 0.557, 0.478), pigment * 0.31);
+      ink *= 1.0 - dry * (0.025 + 0.105 * t) * smoothstep(0.12, 0.78, rel);
+      ink *= 0.975 + 0.048 * sunSide;
+      opacity = mix(0.32, 0.57, t);
+      opacity *= 0.90 + 0.15 * wash;
+    } else {
+      vec3 farInk = vec3(0.475, 0.453, 0.366);
+      vec3 nearInk = vec3(0.249, 0.284, 0.240);
+      ink = mix(farInk, nearInk, t);
+      ink = mix(ink, vec3(0.532, 0.493, 0.371), pigment * 0.33);
+      float verticalFold = smoothstep(0.36, 0.77, folds * 0.72 + broken * 0.28);
+      ink *= 0.94 + verticalFold * 0.105 - dry * 0.082 * t;
+      ink *= 0.95 + 0.065 * sunSide + 0.035 * rel;
+      opacity = mix(0.43, 0.72, t);
+    }
+
+    // Keep distant washes below the silk's luminance in linear colour space.
+    if (uThemeId < 0.5) ink *= vec3(0.72, 0.49, 0.32);
+    if (uThemeId >= 1.5) ink *= vec3(0.60, 0.47, 0.27);
+    ink *= uPaintGrade;
+    ink = mix(ink, uFogColor * vec3(0.79, 0.87, 0.95), nightW * 0.23);
+    float air = clamp(0.17 + (1.0 - foot) * 0.51 + waist * (0.13 + 0.15 * mist), 0.0, 0.89);
+    air *= 1.0 - 0.19 * t;
+    vec3 mountain = mix(ink, uFogColor, air);
+    mountain *= 1.0 - rim * (0.025 + 0.034 * t) * (0.42 + 0.58 * broken);
+
+    float mask = silhouette * smoothstep(-0.023, 0.008, h);
+    mask *= opacity * mix(0.73, 1.0, dayVis);
+    mask *= (0.51 + 0.49 * foot) * (1.0 - waist * 0.13 * mist);
+    return mix(under, mountain, clamp(mask, 0.0, 0.84));
+  }
+
+  /* Antique double-layer silk weave or handmade Xuan paper laid lines and fibres. */
+  vec3 skySubstrate(vec3 col, vec3 d, float h, float az, float nightW) {
+    float a = az * 0.15915494309 + 0.5;
+    float latitude = asin(clamp(d.y, -1.0, 1.0)) * 0.31830988618;
+    vec2 sheet = vec2(a, latitude);
+    float poleFade = 1.0 - smoothstep(0.76, 0.98, abs(d.y));
+
+    float patina = texture2D(uBrushTex, sheet * vec2(3.0, 1.83) + vec2(0.37, 0.14)).r;
+    float mottling = texture2D(uBrushTex, sheet * vec2(7.0, 4.37) + vec2(0.64, 0.28)).r;
+    float grain = texture2D(uBrushTex, sheet * vec2(23.0, 13.7) + vec2(0.23, 0.41)).r;
+    float material = 0.0;
+
+    if (uThemeId >= 0.5 && uThemeId < 1.5) {
+      float laid = texture2D(uBrushTex, sheet * vec2(2.0, 24.0) + vec2(0.51, 0.17)).r;
+      float bamboo = texture2D(uBrushTex, sheet * vec2(31.0, 2.5) + vec2(0.19, 0.73)).r;
+      float hemp = texture2D(uBrushTex, sheet * vec2(8.0, 20.0) + vec2(0.35, 0.41)).r;
+      float fibreA = smoothstep(0.57, 0.78, bamboo * 0.74 + grain * 0.26);
+      float fibreB = smoothstep(0.59, 0.80, hemp * 0.72 + mottling * 0.28);
+      float laidPhase = latitude * 390.0 + (patina - 0.5) * 0.64;
+      float laidLine = 1.0 - smoothstep(0.035, 0.17, abs(fract(laidPhase) - 0.5));
+      material = (laid - 0.5) * 0.033 + (grain - 0.5) * 0.022;
+      material += (bamboo - 0.5) * 0.016 + (hemp - 0.5) * 0.012;
+      material += fibreA * 0.010 - fibreB * 0.011 - laidLine * 0.006;
+      col *= vec3(1.0 + material, 1.0 + material * 0.96, 1.0 + material * 0.87);
+      col *= 1.0 + (patina - 0.5) * 0.025;
+    } else {
+      float warpA = texture2D(uBrushTex, sheet * vec2(24.0, 1.70) + vec2(0.14, 0.37)).r;
+      float weftA = texture2D(uBrushTex, sheet * vec2(2.0, 19.0) + vec2(0.31, 0.59)).r;
+      float warpB = texture2D(uBrushTex, sheet * vec2(43.0, 3.12) + vec2(0.63, 0.17)).r;
+      float weftB = texture2D(uBrushTex, sheet * vec2(4.0, 33.0) + vec2(0.73, 0.23)).r;
+      float threadX = 1.0 - smoothstep(0.10, 0.44, abs(fract(a * 960.0 + (warpA - 0.5) * 0.24) - 0.5));
+      float threadY = 1.0 - smoothstep(0.10, 0.44, abs(fract(latitude * 580.0 + (weftA - 0.5) * 0.23) - 0.5));
+      float crossWeave = (threadX - 0.5) * (threadY - 0.5);
+      material = (warpA - 0.5) * 0.029 + (weftA - 0.5) * 0.025;
+      material += (warpB - 0.5) * 0.015 + (weftB - 0.5) * 0.014;
+      material += (threadX + threadY - 1.0) * 0.006 + crossWeave * 0.010;
+      material += (grain - 0.5) * 0.014;
+      material *= poleFade * (1.0 - nightW * 0.24);
+      col *= 1.0 + material;
+
+      float age = clamp((0.57 - patina) * 0.65 + (0.52 - mottling) * 0.35, -0.35, 0.45);
+      float edgeAge = smoothstep(0.26, 0.94, abs(d.x)) * 0.48 + smoothstep(0.40, 0.98, abs(h)) * 0.52;
+      float warmth = (0.016 + 0.020 * edgeAge) * (1.0 - nightW * 0.62);
+      col *= vec3(1.0 + age * 0.018, 1.0 - age * 0.011, 1.0 - age * 0.041);
+      col *= 1.0 - edgeAge * 0.032;
+      col = mix(col, col * vec3(1.045, 1.003, 0.917), warmth * (1.0 + age));
+    }
+    return col;
+  }
+
   void main() {
     vec3 d = normalize(vDir);
     vec3 L = normalize(uSunDir);
     float h = clamp(d.y, -0.18, 1.0);
-    float az = atan(d.z, d.x);
+    vec2 circle = d.xz / max(length(d.xz), 0.0001);
+    float az = atan(d.z, d.x + 0.000001);
+    float dayVis = clamp(dot(uPaintGrade, vec3(0.333333)), 0.30, 1.0);
+    float nightW = smoothstep(1.35, 2.35, uLanternBoost);
+    float mist = clamp(uMistStrength, 0.0, 1.65);
+    float sDot = clamp(dot(d, L), 0.0, 1.0);
+    float sunSide = clamp(dot(circle, L.xz) * 0.5 + 0.5, 0.0, 1.0);
 
-    /* Base sky vertical dome gradient + warm horizon scattering band */
-    vec3 col = mix(uSkyBot, uSkyMid, smoothstep(-0.04, 0.22, h));
-    col = mix(col, uSkyTop, smoothstep(0.18, 0.78, h));
+    /* Seasonal sky colours are supplied by the existing engine palette. */
+    vec3 col = mix(uSkyBot, uSkyMid, smoothstep(-0.045, 0.235, h));
+    col = mix(col, uSkyTop, smoothstep(0.18, 0.80, h));
 
-    /* Horizon atmospheric glow (warmer toward sun azimuth, airy silk mist all around) */
-    float sDot = max(dot(d, L), 0.0);
-    float horizonBand = exp(-abs(max(h, 0.0)) * 7.5);
-    float sunAzGlow = pow(sDot, 5.0) * (0.20 + 0.22 * horizonBand);
-    col = mix(col, mix(uFogColor, uSunDisc, 0.34), horizonBand * 0.42);
-    col += uSunDisc * (sunAzGlow * 0.34 + pow(sDot, 22.0) * 0.14 + smoothstep(0.9962, 0.9990, sDot) * 0.52);
+    float horizonBand = exp(-abs(max(h, 0.0)) * 7.35);
+    float glow = pow(sDot, 5.0) * (0.20 + 0.22 * horizonBand);
+    vec3 horizonLight = mix(uFogColor, uSunDisc, 0.29 + 0.065 * sunSide);
+    col = mix(col, horizonLight, horizonBand * (0.30 + 0.09 * mist));
+    col += uSunDisc * (glow * 0.31 + pow(sDot, 22.0) * 0.125);
+    col += uSunDisc * smoothstep(0.9962, 0.9990, sDot) * 0.49 * (1.0 - 0.65 * nightW);
 
-    /* Multi-layered drifting Song silk-wash high & mid cloud veils */
-    if (h > 0.005) {
-      vec2 skyPlane = d.xz / (h + 0.22);
+    /* Three independently advected atmospheric washes and long horizontal cloud ribbons. */
+    float cloudCover = 0.0;
+    if (h > -0.005) {
+      vec2 skyPlane = d.xz / (max(h, 0.0) + 0.235);
       float drift = uTime * 0.0065;
-      float c1 = texture2D(uBrushTex, skyPlane * 0.13 + vec2(drift, drift * 0.35)).r;
-      float c2 = texture2D(uBrushTex, skyPlane * 0.28 + vec2(-drift * 1.4, drift * 0.55) + vec2(0.37, 0.19)).r;
-      float c3 = texture2D(uBrushTex, vec2(az * 0.95 + drift * 0.6, h * 3.8)).r;
-      float cloudField = c1 * 0.50 + c2 * 0.32 + c3 * 0.18;
-      float cloudMask = smoothstep(0.46, 0.78, cloudField) * smoothstep(0.01, 0.16, h) * smoothstep(0.92, 0.32, h);
-      float wispyStreak = smoothstep(0.54, 0.84, c3 * 0.62 + c1 * 0.38) * smoothstep(0.02, 0.12, h) * smoothstep(0.55, 0.14, h);
-      vec3 cloudLit = mix(mix(uSkyBot, uSunDisc, 0.44), uSunDisc * 1.04, pow(sDot, 3.0) * 0.65);
-      vec3 cloudShd = mix(uSkyMid, uFogColor, 0.48);
-      vec3 cloudCol = mix(cloudShd, cloudLit, smoothstep(0.48, 0.76, c1 * 0.65 + c2 * 0.35));
-      float cloudAmt = clamp((cloudMask * 0.44 + wispyStreak * 0.24) * clamp(0.65 + 0.35 * uMistStrength, 0.45, 1.35), 0.0, 0.65);
-      col = mix(col, cloudCol, cloudAmt);
+      mat2 cloudRot = mat2(0.857167, 0.515038, -0.515038, 0.857167);
+
+      float c1 = texture2D(uBrushTex, skyPlane * 0.125 + vec2(drift, drift * 0.32)).r;
+      float c2 = texture2D(uBrushTex, cloudRot * skyPlane * 0.273 + vec2(0.37 - drift * 1.27, 0.19 + drift * 0.47)).r;
+      vec2 ribbonUv = circle * 0.73 + vec2(h * 0.57, h * 3.85);
+      float c3 = texture2D(uBrushTex, ribbonUv + vec2(drift * 0.54, -drift * 0.13)).r;
+      float c4 = texture2D(uBrushTex, cloudRot * ribbonUv * 2.13 + vec2(0.52 - drift * 0.41, 0.34)).r;
+
+      float field = c1 * 0.46 + c2 * 0.29 + c3 * 0.17 + c4 * 0.08;
+      float highCloud = smoothstep(0.455, 0.757, field);
+      highCloud *= smoothstep(0.012, 0.18, h) * (1.0 - smoothstep(0.38, 0.95, h));
+
+      float ribbon = smoothstep(0.51, 0.79, c3 * 0.61 + c1 * 0.25 + c4 * 0.14);
+      ribbon *= smoothstep(0.012, 0.105, h) * (1.0 - smoothstep(0.18, 0.56, h));
+
+      float lowCloud = smoothstep(0.44, 0.73, c1 * 0.32 + c3 * 0.48 + c4 * 0.20);
+      lowCloud *= smoothstep(0.003, 0.055, h) * (1.0 - smoothstep(0.09, 0.29, h));
+
+      vec3 cloudLit = mix(mix(uSkyBot, uSunDisc, 0.40), uSunDisc * 1.02, pow(sDot, 3.0) * 0.61);
+      vec3 cloudShade = mix(uSkyMid, uFogColor, 0.54);
+      vec3 cloudCol = mix(cloudShade, cloudLit, smoothstep(0.42, 0.76, c1 * 0.64 + c2 * 0.36));
+      float silverEdge = smoothstep(0.49, 0.66, field) * (1.0 - smoothstep(0.66, 0.78, field));
+      cloudCol += uSunDisc * silverEdge * pow(sDot, 4.0) * 0.047;
+
+      cloudCover = clamp((highCloud * 0.43 + ribbon * 0.23) * (0.66 + 0.32 * mist), 0.0, 0.64);
+      col = mix(col, cloudCol, cloudCover);
+      col = mix(col, mix(uFogColor, cloudLit, 0.22), lowCloud * (0.08 + 0.105 * mist));
     }
 
-    /* Subtle night stars & luminous full moon with silk halo when in night mood */
-    float nightW = smoothstep(1.35, 2.35, uLanternBoost);
+    /* Moon, silk halo and sparse twinkling stars behind the atmospheric veils. */
     if (nightW > 0.02 && h > 0.04) {
       float moonDisc = smoothstep(0.9974, 0.9988, sDot);
-      float moonHalo = pow(sDot, 42.0) * 0.48 + pow(sDot, 10.0) * 0.14;
-      col += vec3(0.94, 0.97, 1.00) * (moonDisc * 0.95 + moonHalo) * nightW;
+      float moonHalo = pow(sDot, 42.0) * 0.45 + pow(sDot, 10.0) * 0.13;
+      col += vec3(0.94, 0.97, 1.0) * (moonDisc * 0.93 + moonHalo) * nightW * (1.0 - cloudCover * 0.58);
     }
     if (nightW > 0.02 && h > 0.08) {
-      vec2 starUv = vec2(az * 24.0, h * 42.0);
+      vec2 starUv = vec2((az * 0.15915494309 + 0.5) * 151.0, h * 42.0);
       vec2 cell = floor(starUv);
       vec2 f = fract(starUv) - 0.5;
       float rnd = hash21(cell);
       if (rnd > 0.968) {
-        float dist = length(f - (vec2(hash21(cell + 13.1), hash21(cell + 29.7)) - 0.5) * 0.55);
+        vec2 jitter = vec2(hash21(cell + 13.1), hash21(cell + 29.7)) - 0.5;
+        float dist = length(f - jitter * 0.55);
         float twinkle = 0.68 + 0.32 * sin(uTime * (1.8 + rnd * 3.0) + rnd * 40.0);
-        float star = smoothstep(0.11, 0.015, dist) * twinkle * smoothstep(0.08, 0.34, h);
-        col += vec3(0.88, 0.94, 1.0) * star * nightW * 0.65;
+        float star = (1.0 - smoothstep(0.015, 0.11, dist)) * twinkle * smoothstep(0.08, 0.34, h);
+        col += vec3(0.88, 0.94, 1.0) * star * nightW * 0.65 * (1.0 - cloudCover * 0.83);
       }
     }
 
-    /* Ultra-distant Pingyuan (平远) layered azurite-malachite mountain silhouettes along horizon for Qianli! */
-    if (abs(uThemeId - 0.0) < 0.2) {
-      float dayVis = clamp(dot(uPaintGrade, vec3(0.33)), 0.32, 1.0);
-      /* Far faint azurite range (重岫远山) */
-      float ridgeFar = 0.048
-        + sin(az * 4.0 + 0.6) * 0.022
-        + sin(az * 9.0 - 1.3) * 0.013
-        + sin(az * 17.0 + 2.4) * 0.007
-        + cos(az * 29.0 - 0.7) * 0.0035;
-      float maskFar = smoothstep(ridgeFar + 0.006, ridgeFar - 0.004, h) * smoothstep(-0.08, 0.002, h);
-      vec3 farPeakCol = mix(vec3(0.24, 0.42, 0.52), vec3(0.38, 0.50, 0.46), smoothstep(0.0, ridgeFar, h)) * uPaintGrade;
-      farPeakCol = mix(uFogColor, farPeakCol, 0.42 * dayVis);
-      float farBaseMist = smoothstep(0.0, 0.036, h);
-      col = mix(col, mix(uFogColor, farPeakCol, 0.45 + 0.55 * farBaseMist), maskFar * 0.62);
+    /* Three non-sinusoidal, independently seeded ranges for all three paintings. */
+    float ridgeLimit = 0.165;
+    if (uThemeId >= 0.5 && uThemeId < 1.5) ridgeLimit = 0.150;
+    if (uThemeId >= 1.5) ridgeLimit = 0.315;
 
-      /* Closer soft malachite foothills veiled in horizon haze */
-      float ridgeNear = 0.028
-        + sin(az * 6.0 + 2.2) * 0.014
-        + cos(az * 13.0 + 0.4) * 0.009
-        + sin(az * 23.0 - 1.8) * 0.0045;
-      float maskNear = smoothstep(ridgeNear + 0.004, ridgeNear - 0.003, h) * smoothstep(-0.08, 0.001, h);
-      vec3 nearPeakCol = mix(vec3(0.34, 0.47, 0.38), vec3(0.22, 0.43, 0.44), smoothstep(0.0, ridgeNear, h)) * uPaintGrade;
-      nearPeakCol = mix(uFogColor, nearPeakCol, 0.56 * dayVis);
-      float nearBaseMist = smoothstep(-0.005, 0.022, h);
-      col = mix(col, mix(uFogColor, nearPeakCol, 0.38 + 0.62 * nearBaseMist), maskNear * 0.72);
-      col = mix(uFogColor, col, smoothstep(-0.036, 0.012, h));
+    if (h < ridgeLimit && h > -0.035) {
+      float farRidge = skyRidge(circle, 0.0, uThemeId);
+      float midRidge = skyRidge(circle, 1.0, uThemeId);
+      float nearRidge = skyRidge(circle, 2.0, uThemeId);
+
+      col = paintSkyRange(col, circle, h, farRidge, 0.0, dayVis, nightW, mist, sunSide);
+      col = paintSkyRange(col, circle, h, midRidge, 1.0, dayVis, nightW, mist, sunSide);
+      col = paintSkyRange(col, circle, h, nearRidge, 2.0, dayVis, nightW, mist, sunSide);
+
+      /* Broken horizontal mist floats between the feet rather than erasing entire mountain silhouettes. */
+      float drift = uTime * 0.0018;
+      float fogA = texture2D(uBrushTex, circle * 0.86 + vec2(drift, h * 7.4)).r;
+      float fogB = texture2D(uBrushTex, circle * 1.73 + vec2(h * 1.8, h * 13.5 - drift * 0.38)).r;
+      float mistHeight = 0.012 + (fogA - 0.5) * 0.017;
+      float mistWidth = 0.027;
+      if (uThemeId >= 1.5) {
+        mistHeight = 0.029 + (fogA - 0.5) * 0.037;
+        mistWidth = 0.051;
+      }
+      float floatingMist = 1.0 - smoothstep(0.0, mistWidth, abs(h - mistHeight));
+      floatingMist *= smoothstep(0.26, 0.75, fogA * 0.67 + fogB * 0.33);
+      vec3 mistTint = mix(uFogColor, uSkyBot, 0.19);
+      col = mix(col, mistTint, floatingMist * clamp(0.125 + 0.16 * mist, 0.0, 0.40));
     }
 
-    /* Authentic woven antique-silk scroll grain (fine vertical warp + subtle horizontal weft) */
-    float warp = texture2D(uBrushTex, vec2(az * 4.2, d.y * 0.85)).r;
-    float weft = texture2D(uBrushTex, vec2(az * 0.90, d.y * 3.8)).r;
-    float silk = warp * 0.56 + weft * 0.44;
-    col *= mix(0.955, 1.045, silk);
-    col = scrollBackground(col, d, 0.82);
-    /* U3: Subtle distant cloud lightning flash in mountain storm */
+    float footBlend = 1.0 - smoothstep(-0.034, 0.006, h);
+    col = mix(col, uFogColor, footBlend * 0.92);
+
+    /* Distant lightning remains behind the original scroll projection. */
     if (uLightning > 0.01 && h > 0.04) {
-      col += vec3(0.55, 0.62, 0.72) * uLightning * smoothstep(0.04, 0.45, h) * 0.42;
+      float flash = uLightning * smoothstep(0.04, 0.45, h);
+      col += vec3(0.55, 0.62, 0.72) * flash * (0.36 + 0.12 * cloudCover);
     }
+
+    col = skySubstrate(col, d, h, az, nightW);
+    col = scrollBackground(col, d, 0.82);
 
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
@@ -1560,67 +2302,226 @@ const WATER_FRAG = /* glsl */`
   uniform mat4 uSunShadowMatrix;
   uniform float uHasSunShadow;
 
-  float decodeSunDepthW(vec4 c) { return dot(c, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }
+  float decodeSunDepthW(vec4 c) {
+    return dot(c, vec4(1.0, 1.0 / 255.0, 1.0 / 65025.0, 1.0 / 16581375.0));
+  }
+
   float sampleSunShadowW(vec3 wp) {
     if (uHasSunShadow < 0.5) return 0.0;
     vec4 sp = uSunShadowMatrix * vec4(wp, 1.0);
     vec3 sc = sp.xyz / max(sp.w, 0.0001) * 0.5 + 0.5;
     if (sc.x <= 0.01 || sc.x >= 0.99 || sc.y <= 0.01 || sc.y >= 0.99 || sc.z >= 0.995) return 0.0;
-    float edge = smoothstep(0.01, 0.09, sc.x) * smoothstep(0.99, 0.91, sc.x)
-               * smoothstep(0.01, 0.09, sc.y) * smoothstep(0.99, 0.91, sc.y);
+    float edge = smoothstep(0.01, 0.09, sc.x) * (1.0 - smoothstep(0.91, 0.99, sc.x))
+               * smoothstep(0.01, 0.09, sc.y) * (1.0 - smoothstep(0.91, 0.99, sc.y));
     float d = sc.z - 0.0022;
-    float tx = 1.0 / 1024.0 * 1.5;
+    float tx = 1.5 / 1024.0;
     float s = 0.0;
     s += step(decodeSunDepthW(texture2D(uSunShadowMap, sc.xy + vec2(-tx, -tx))), d);
     s += step(decodeSunDepthW(texture2D(uSunShadowMap, sc.xy + vec2( tx, -tx))), d);
     s += step(decodeSunDepthW(texture2D(uSunShadowMap, sc.xy + vec2(-tx,  tx))), d);
     s += step(decodeSunDepthW(texture2D(uSunShadowMap, sc.xy + vec2( tx,  tx))), d);
-    return (s * 0.25) * edge;
+    return s * 0.25 * edge;
   }
 
-  /* Sample realistic multi-directional wave height & analytical gradient for crisp water normals */
+  float waterHash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float waterLuma(vec3 c) {
+    return dot(c, vec3(0.2126, 0.7152, 0.0722));
+  }
+
+  float waterShadow(vec2 p, vec2 center, vec2 radius, float density) {
+    vec2 q = (p - center) / radius;
+    return exp(-dot(q, q) * density);
+  }
+
+  /* Hue-preserving soft shoulder for concentrated glints before LinearToneMapping. */
+  vec3 waterShoulder(vec3 c, float threshold, float range) {
+    c = max(c, vec3(0.0));
+    float peak = max(c.r, max(c.g, c.b));
+    float excess = max(peak - threshold, 0.0);
+    float compressed = min(peak, threshold) + excess / (1.0 + excess / range);
+    return c * (compressed / max(peak, 0.00001));
+  }
+
+  /* Cross-propagating capillary waves with analytical world-space gradients. */
   vec3 evalWave(vec2 p, vec2 fDir, vec2 fPerp, float phase) {
     float along = dot(p, fDir);
     float across = dot(p, fPerp);
 
-    /* 4 cross-propagating capillary & swell waves */
     float a1 = along * 1.45 + across * 0.42 - phase * 1.35;
     float a2 = along * 2.65 - across * 1.15 - phase * 1.85;
     float a3 = along * 4.80 + across * 2.40 - phase * 2.45;
     float a4 = across * 3.50 - along * 1.10 + phase * 0.95;
 
     float h = sin(a1) * 0.34 + sin(a2) * 0.24 + sin(a3) * 0.14 + sin(a4) * 0.18;
-    float dAlong = cos(a1) * 1.45 * 0.34 + cos(a2) * 2.65 * 0.24 + cos(a3) * 4.80 * 0.14 - cos(a4) * 1.10 * 0.18;
-    float dAcross = cos(a1) * 0.42 * 0.34 - cos(a2) * 1.15 * 0.24 + cos(a3) * 2.40 * 0.14 + cos(a4) * 3.50 * 0.18;
-
-    vec2 gradXZ = fDir * dAlong + fPerp * dAcross;
-    return vec3(gradXZ, h);
+    float dAlong = cos(a1) * 1.45 * 0.34 + cos(a2) * 2.65 * 0.24
+                 + cos(a3) * 4.80 * 0.14 - cos(a4) * 1.10 * 0.18;
+    float dAcross = cos(a1) * 0.42 * 0.34 - cos(a2) * 1.15 * 0.24
+                  + cos(a3) * 2.40 * 0.14 + cos(a4) * 3.50 * 0.18;
+    return vec3(fDir * dAlong + fPerp * dAcross, h);
   }
 
   vec3 sampleSkyEnv(vec3 dir, vec3 sunDir) {
     float h = clamp(dir.y, 0.0, 1.0);
     vec3 sky = mix(uSkyBot, uSkyMid, smoothstep(0.0, 0.24, h));
     sky = mix(sky, uSkyTop, smoothstep(0.20, 0.78, h));
-    float sDot = max(dot(dir, sunDir), 0.0);
-    sky += uSunDisc * pow(sDot, 10.0) * 0.26;
+    float sDot = clamp(dot(dir, sunDir), 0.0, 1.0);
+    sky += uSunDisc * pow(sDot, 10.0) * 0.23;
     return sky;
+  }
+
+  /* Fuchun: broken horizontal ink strokes, irregular spacing and differentiated wet edges. */
+  vec3 fuchunStrokes(vec2 p, float phase, float nearDetail, float microDetail, float brush) {
+    vec2 q = p;
+    q.y += (texture2D(uBrushTex, p * vec2(0.028, 0.074)).r - 0.5) * 0.56;
+    q.y += (texture2D(uBrushTex, p * vec2(0.092, 0.155) + vec2(0.27, 0.43)).r - 0.5) * 0.17;
+    q.y -= phase * 0.052;
+
+    float wet = 0.0;
+    float dry = 0.0;
+    float light = 0.0;
+
+    for (int i = 0; i < 2; i++) {
+      float k = float(i);
+      float spacing = 2.04 + k * 1.53;
+      float y = q.y * spacing + k * 7.31;
+      float row = floor(y);
+      float rowSeed = waterHash(vec2(row, 17.13 + k * 9.57));
+      float x = q.x * (0.255 + k * 0.185) + rowSeed * 4.73 - phase * (0.017 + k * 0.009);
+      float cell = floor(x);
+      vec2 id = vec2(cell + k * 13.0, row);
+      float seed = waterHash(id + 3.47);
+      float lengthSeed = waterHash(id + 19.73);
+
+      float centerY = 0.36 + 0.28 * waterHash(id + 8.31);
+      float bend = (brush - 0.5) * 0.09 + (fract(x) - 0.5) * (seed - 0.5) * 0.15;
+      float dy = abs(fract(y) - centerY - bend);
+      float dx = abs(fract(x) - 0.5);
+      float halfLen = 0.19 + 0.275 * lengthSeed;
+      float ends = 1.0 - smoothstep(halfLen * 0.54, halfLen, dx);
+      float thickness = (0.025 + 0.026 * rowSeed) * (0.55 + 0.45 * ends);
+      float line = 1.0 - smoothstep(thickness * 0.37, thickness + 0.026, dy);
+      float shoulder = 1.0 - smoothstep(thickness * 0.9, thickness * 3.3 + 0.026, dy);
+      float breakup = texture2D(uBrushTex, vec2(q.x * 0.27, row * 0.137 + k * 0.41)).r;
+      float brushGate = smoothstep(0.24, 0.72, breakup * 0.68 + seed * 0.32);
+      float visibility = mix(nearDetail, microDetail, k) * (1.0 - 0.29 * k);
+      float mark = ends * brushGate * visibility;
+
+      wet += shoulder * mark * (0.28 + 0.27 * seed);
+      dry += line * mark * (0.46 + 0.54 * breakup);
+      float lip = 1.0 - smoothstep(0.018, 0.064, abs(fract(y) - centerY - bend - 0.083));
+      light += lip * mark * (0.25 + 0.48 * lengthSeed);
+    }
+
+    return clamp(vec3(wet, dry, light), 0.0, 1.0);
+  }
+
+  /* Fixed riverbed: irregular submerged stones, mineral rims and dark moss. */
+  vec3 creekBed(vec2 p, vec2 refraction, float nearDetail, float grain) {
+    vec2 q = (p + refraction) * vec2(1.83, 2.24);
+    q += (texture2D(uBrushTex, p * 0.19 + vec2(0.47, 0.23)).rg - 0.5) * 0.31;
+
+    vec2 cell = floor(q);
+    vec2 f = fract(q);
+    float nearest = 8.0;
+    float second = 8.0;
+    float stoneId = 0.0;
+    vec2 stoneDelta = vec2(0.0);
+
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec2 g = vec2(float(i), float(j));
+        vec2 id = cell + g;
+        vec2 randomPoint = vec2(waterHash(id + 1.73), waterHash(id + 7.91));
+        vec2 delta = g + 0.17 + randomPoint * 0.66 - f;
+        float dist = dot(delta, delta);
+        if (dist < nearest) {
+          second = nearest;
+          nearest = dist;
+          stoneId = waterHash(id + 12.37);
+          stoneDelta = delta;
+        } else {
+          second = min(second, dist);
+        }
+      }
+    }
+
+    float gap = sqrt(max(second, 0.0)) - sqrt(max(nearest, 0.0));
+    float pebble = smoothstep(0.022, 0.155, gap);
+    float rim = smoothstep(0.026, 0.13, gap) * (1.0 - smoothstep(0.13, 0.29, gap));
+    float slope = clamp(0.5 + dot(stoneDelta, vec2(-0.68, 0.81)), 0.0, 1.0);
+    float mossNoise = texture2D(uBrushTex, p * 0.49 + vec2(0.71, 0.23)).r;
+    float moss = smoothstep(0.45, 0.78, mossNoise * 0.61 + stoneId * 0.39);
+
+    vec3 sediment = vec3(0.155, 0.162, 0.125);
+    vec3 stone = mix(vec3(0.205, 0.223, 0.190), vec3(0.393, 0.354, 0.262), stoneId);
+    stone = mix(stone, vec3(0.126, 0.193, 0.133), moss * 0.69);
+    stone *= 0.80 + slope * 0.31 + (grain - 0.5) * 0.12;
+    stone += vec3(0.045, 0.043, 0.031) * rim * slope;
+    vec3 bed = mix(sediment, stone, pebble);
+    return mix(vec3(0.238, 0.254, 0.204), bed, 0.36 + nearDetail * 0.64);
+  }
+
+  /* Elongated silk-white rapids advect along the engine's actual flow direction. */
+  vec3 creekThreads(
+    float along, float across, float phase, float shallowW,
+    float shoreProx, float nearDetail, float microDetail, float speed
+  ) {
+    float travel = along - phase * 0.72;
+    float bendA = texture2D(uBrushTex, vec2(along * 0.074, across * 0.122) + vec2(0.37, 0.51)).r;
+    float bendB = texture2D(uBrushTex, vec2(travel * 0.156, across * 0.284) + vec2(0.17, 0.73)).r;
+    float lane = across + (bendA - 0.5) * 0.69 + (bendB - 0.5) * 0.16;
+    float current = texture2D(uBrushTex, vec2(travel * 0.105, lane * 0.82)).r;
+    float fine = texture2D(uBrushTex, vec2(travel * 0.213, lane * 1.67) + vec2(0.41, 0.19)).r;
+    float split = texture2D(uBrushTex, vec2(travel * 0.31, lane * 0.59) + vec2(0.67, 0.31)).r;
+
+    float laneA = lane * 4.35 + (fine - 0.5) * 0.39;
+    float laneB = lane * 7.23 + (current - 0.5) * 0.53 + 0.31;
+    float lineA = 1.0 - smoothstep(0.014, 0.093, abs(fract(laneA) - 0.5));
+    float lineB = 1.0 - smoothstep(0.012, 0.073, abs(fract(laneB) - 0.5));
+
+    float breakA = smoothstep(0.40, 0.72, current * 0.67 + split * 0.33);
+    float breakB = smoothstep(0.45, 0.76, fine * 0.73 + bendB * 0.27);
+    float fast = clamp(0.47 + speed * 0.22 + shallowW * 0.31, 0.0, 1.0);
+    float rapids = (lineA * breakA * 0.82 + lineB * breakB * 0.57) * fast;
+    rapids *= (0.23 + 0.77 * microDetail) * (1.0 - 0.29 * shoreProx);
+
+    float bubbles = smoothstep(0.62, 0.83, fine * 0.57 + split * 0.43);
+    bubbles *= smoothstep(0.20, 0.82, shallowW) * nearDetail * fast;
+    float wakeWash = smoothstep(0.45, 0.78, current * 0.59 + bendA * 0.41);
+    wakeWash *= (0.35 + 0.65 * shallowW) * nearDetail;
+
+    return clamp(vec3(rapids, bubbles, wakeWash), 0.0, 1.0);
   }
 
   void main() {
     vec2 p = vWorldPos.xz;
     vec3 V = normalize(cameraPosition - vWorldPos);
     vec3 L = normalize(uSunDir);
-    vec2 fDir = normalize(uFlowDir + vec2(0.0001, 0.0));
+    vec2 fDir = vec2(1.0, 0.0);
+    if (dot(uFlowDir, uFlowDir) > 0.000001) fDir = normalize(uFlowDir);
     vec2 fPerp = vec2(-fDir.y, fDir.x);
     float along = dot(p, fDir);
     float across = dot(p, fPerp);
 
-    /* Distance-adaptive anti-aliasing fade (crisp near, silky far without shimmer) */
+    bool qianli = uThemeId < 0.5;
+    bool fuchun = uThemeId >= 0.5 && uThemeId < 1.5;
+    bool earlySpring = uThemeId >= 1.5;
+
     float nearDetail = exp(-vViewDist * 0.020);
     float microDetail = exp(-vViewDist * 0.045);
+    float fineFade = 1.0 - smoothstep(19.0, 52.0, vViewDist);
+    float dayVis = clamp(dot(uPaintGrade, vec3(0.333333)), 0.30, 1.0);
+    float nightMoonW = smoothstep(1.35, 2.35, uLanternBoost);
+    float speed = clamp(uFlowSpeed, 0.0, 2.2);
 
-    /* Dual-scale advected brushwork water noise (zero phase jumps when adjusting water speed) */
-    vec2 uv1 = p * 0.062 - fDir * (uFlowPhase * 0.044) + fPerp * sin(uTime * 0.22 + along * 0.10) * 0.016;
+    /* Phase-integrated advection retains continuity when flow speed changes. */
+    vec2 uv1 = p * 0.062 - fDir * (uFlowPhase * 0.044)
+             + fPerp * sin(uTime * 0.22 + along * 0.10) * 0.016;
     vec2 uv2 = p * 0.145 - fDir * (uFlowPhase * 0.078) - fPerp * (uFlowPhase * 0.015);
     vec2 uv3 = p * 0.290 - fDir * (uFlowPhase * 0.110) + fPerp * (uFlowPhase * 0.022);
     float r1 = texture2D(uBrushTex, uv1).r;
@@ -1634,55 +2535,69 @@ const WATER_FRAG = /* glsl */`
     float ripple = r1 * 0.52 + r2 * 0.34 + r3 * 0.14;
     float silkGrain = texture2D(uBrushTex, p * 0.36).r;
 
-    /* Physical multi-wave surface gradient */
     vec3 wv = evalWave(p, fDir, fPerp, uFlowPhase);
-    vec2 waveGrad = wv.xy * (0.048 * nearDetail + 0.014) + vec2(r1x + r2x * 0.7, r1z + r2z * 0.7) * (1.85 * nearDetail + 0.45);
+    vec2 waveGrad = wv.xy * (0.048 * nearDetail + 0.014)
+                  + vec2(r1x + r2x * 0.7, r1z + r2z * 0.7) * (1.85 * nearDetail + 0.45);
+    if (fuchun) waveGrad *= 0.53;
+    if (earlySpring) waveGrad *= 0.79;
 
-    /* Flowing ink-wash current streaks + delicate Song 水波纹 / 网巾纹 wavelets */
+    /* Song net-pattern crests and subtle advected current washes. */
     float flowWave = sin(across * 2.8 + sin(along * 0.38 - uFlowPhase * 1.40) * 1.6 + r1 * 3.4) * 0.5 + 0.5;
     float flowTex = texture2D(uBrushTex, vec2(along * 0.068 - uFlowPhase * 0.095, across * 0.20)).r;
-    float flowStreak = smoothstep(0.74, 0.96, flowWave) * smoothstep(0.36, 0.78, flowTex) * (0.10 + 0.10 * min(uFlowSpeed, 2.2));
+    float flowStreak = smoothstep(0.74, 0.96, flowWave) * smoothstep(0.36, 0.78, flowTex) * (0.10 + 0.10 * speed);
     float songNet1 = sin(across * 4.4 + sin(along * 1.15 - uFlowPhase * 1.15) * 1.85 + r2 * 2.6) * 0.5 + 0.5;
     float songNet2 = sin(across * 4.4 - sin(along * 1.15 - uFlowPhase * 0.95) * 1.65 + r1 * 2.4 + 1.57) * 0.5 + 0.5;
     float songScalePattern = smoothstep(0.82, 0.97, max(songNet1, songNet2)) * microDetail;
     float wave1 = sin(p.y * 2.5 + p.x * 0.18 + ripple * 4.2 - uFlowPhase * 0.95) * 0.5 + 0.5;
     float wave2 = sin(p.y * 5.0 - p.x * 0.31 + r2 * 3.0 - uFlowPhase * 0.72) * 0.5 + 0.5;
-    float strokeThin = smoothstep(0.78, 0.96, wave1) * 0.10 + smoothstep(0.85, 0.98, wave2) * 0.06 + flowStreak + songScalePattern * 0.08;
+    float strokeThin = smoothstep(0.78, 0.96, wave1) * 0.10
+                     + smoothstep(0.85, 0.98, wave2) * 0.06 + flowStreak + songScalePattern * 0.08;
     float inkWave = smoothstep(0.86, 0.98, 1.0 - wave1) * 0.08 * nearDetail;
 
-    /* Real-time terrain height & shoreline depth map (from terrain_meta.json!) */
+    /* Terrain-derived depth, shoreline absorption, ambient occlusion and breathing foam. */
     float shoreProx = 0.0;
     float shallowW = 0.0;
     float hillAO = 0.0;
     float shoreFoam = 0.0;
+    float terrainValid = 0.0;
+
     if (uHasHeightMap > 0.5) {
       vec2 hUv = vec2(
         (p.x - uHeightBounds.x) / max(0.01, uHeightBounds.y - uHeightBounds.x),
         (p.y - uHeightBounds.z) / max(0.01, uHeightBounds.w - uHeightBounds.z)
       );
-      float inH = smoothstep(0.0, 0.03, hUv.x) * smoothstep(1.0, 0.97, hUv.x)
-                * smoothstep(0.0, 0.03, hUv.y) * smoothstep(1.0, 0.97, hUv.y);
+      float inH = smoothstep(0.0, 0.03, hUv.x) * (1.0 - smoothstep(0.97, 1.0, hUv.x))
+                * smoothstep(0.0, 0.03, hUv.y) * (1.0 - smoothstep(0.97, 1.0, hUv.y));
       if (inH > 0.001) {
-        vec4 hs = texture2D(uHeightMap, clamp(hUv, 0.002, 0.998));
+        vec4 hs = texture2D(uHeightMap, clamp(hUv, vec2(0.002), vec2(0.998)));
         float terrH = hs.r * 5.0 - 1.0;
-        /* Soft shoreline band where terrain slopes beneath y=0 (-0.92..0.05) */
+        terrainValid = inH;
         shallowW = smoothstep(-0.92, 0.04, terrH) * inH;
         shoreProx = smoothstep(-0.46, 0.04, terrH) * inH;
-        hillAO = hs.g * inH;
-        /* 2B: Breathing ebb-and-flow shoreline lapping micro-foam & wet-edge shimmer along banks & islands */
+        hillAO = clamp(hs.g * inH, 0.0, 1.0);
+
         float tideSurge = sin(uTime * 1.45 + p.x * 0.42 + p.y * 0.36) * 0.09;
         float spMod = clamp(shoreProx + tideSurge * shoreProx, 0.0, 1.0);
         float lapPhase = spMod * 16.0 - uTime * 2.35 + r1 * 4.8;
-        float lapLine = smoothstep(0.56, 0.95, sin(lapPhase) * 0.5 + 0.5) * spMod * (1.0 - smoothstep(0.90, 1.0, spMod));
+        float lapLine = smoothstep(0.56, 0.95, sin(lapPhase) * 0.5 + 0.5);
+        lapLine *= spMod * (1.0 - smoothstep(0.90, 1.0, spMod));
         float edgeKiss = smoothstep(0.58, 0.96, spMod) * (0.58 + 0.42 * r2);
         float fineLace = smoothstep(0.68, 0.95, r2 * 0.65 + r3 * 0.55) * smoothstep(0.35, 0.88, spMod);
-        shoreFoam = clamp((lapLine * 0.55 + edgeKiss * 0.52 + fineLace * 0.38) * (0.48 + 0.52 * nearDetail), 0.0, 0.92);
-        if (uThemeId < 0.5) shoreFoam *= 0.18 + 0.42 * smoothstep(0.32, 0.76, r2);
-        waveGrad += vec2(r1x, r1z) * shoreProx * 1.6;
+        shoreFoam = clamp((lapLine * 0.55 + edgeKiss * 0.52 + fineLace * 0.38)
+                        * (0.48 + 0.52 * nearDetail), 0.0, 0.92);
+
+        if (qianli) shoreFoam *= 0.18 + 0.42 * smoothstep(0.32, 0.76, r2);
+        if (fuchun) shoreFoam *= 0.09 + 0.19 * smoothstep(0.38, 0.77, r2);
+        if (earlySpring) shoreFoam *= 0.20 + 0.39 * smoothstep(0.40, 0.78, r2);
+
+        float bankRoughness = 1.6;
+        if (fuchun) bankRoughness = 0.65;
+        if (earlySpring) bankRoughness = 1.22;
+        waveGrad += vec2(r1x, r1z) * shoreProx * bankRoughness;
       }
     }
 
-    /* Universal Interactive Concentric Water Ripples (clicks, oars, wading, rain, waterfall!) */
+    /* All twelve interactive ripples: rain, oars, clicks, wading and waterfall impacts. */
     float intRipple = 0.0;
     vec2 intGrad = vec2(0.0);
     for (int i = 0; i < 12; i++) {
@@ -1694,15 +2609,15 @@ const WATER_FRAG = /* glsl */`
           float dist = length(diff);
           float rad = age * (1.75 + 0.28 * uFlowSpeed);
           float env = exp(-abs(dist - rad) * 1.55) * exp(-age * 0.80) * rp.w;
-          float ring = sin((dist - rad) * 8.6);
-          intRipple += ring * env;
+          float ringPhase = (dist - rad) * 8.6;
+          intRipple += sin(ringPhase) * env;
           vec2 dir = diff / max(dist, 0.001);
-          intGrad += dir * cos((dist - rad) * 8.6) * env * 0.42;
+          intGrad += dir * cos(ringPhase) * env * 0.42;
         }
       }
     }
 
-    /* Live Kelvin V-Wake trailing behind the active sailing boat */
+    /* Main boat Kelvin wake with speed-dependent foam and normal perturbation. */
     float wakeFoam = 0.0;
     if (uBoatWake.w > 0.12) {
       vec2 bFwd = vec2(sin(uBoatWake.z), cos(uBoatWake.z));
@@ -1717,11 +2632,14 @@ const WATER_FRAG = /* glsl */`
         float wakeOsc = 0.58 + 0.42 * sin(back * 5.2 - uTime * 5.4 + r1 * 2.5);
         float wakeSpd = clamp(uBoatWake.w * 0.44, 0.0, 1.0);
         wakeFoam = wakeEnv * wakeOsc * wakeSpd;
-        intGrad += bRight * (dot(rel, bRight) >= 0.0 ? 1.0 : -1.0) * wakeFoam * 0.48;
+        float sideSign = 1.0;
+        if (dot(rel, bRight) < 0.0) sideSign = -1.0;
+        intGrad += bRight * sideSign * wakeFoam * 0.48;
       }
     }
-    /* U2: Subtle trailing V-wakes behind the 3 cruising background Song vessels */
-    if (abs(uThemeId - 0.0) < 0.2) {
+
+    /* Three independently moving background Song vessels. */
+    if (qianli) {
       for (int i = 0; i < 3; i++) {
         vec4 bgb = uBgBoatPos[i];
         if (bgb.w > 0.1) {
@@ -1739,95 +2657,260 @@ const WATER_FRAG = /* glsl */`
       }
     }
 
-    /* Combined perturbed water surface normal */
     vec3 N = normalize(vec3(waveGrad.x + intGrad.x * 0.72, 1.0, waveGrad.y + intGrad.y * 0.72));
     float ndotv = clamp(dot(N, V), 0.02, 1.0);
-    /* Physically motivated Schlick Fresnel for clear reflective river water */
     float fresnel = 0.05 + 0.95 * pow(1.0 - ndotv, 3.6);
-    float dayVis = clamp(dot(uPaintGrade, vec3(0.33)), 0.30, 1.0);
-
-    /* Water body depth absorption: deep jade-celadon core -> warm mineral shallows near banks */
-    vec3 shallowTint = mix(uWaterShallow, vec3(0.68, 0.66, 0.45) * uPaintGrade, 0.32 * shoreProx);
-    vec3 waterBody = mix(uWaterDeep, shallowTint, clamp(shallowW * 0.68 + ripple * 0.20, 0.0, 1.0));
-    /* Subtle subsurface emerald-jade water translucency when sunlight penetrates waves */
-    float sss = pow(clamp(dot(V, -L + N * 0.45), 0.0, 1.0), 3.0) * (0.35 + 0.65 * max(0.0, wv.z));
-    waterBody += vec3(0.045, 0.115, 0.085) * sss * dayVis * (abs(uThemeId - 0.0) < 0.2 ? 1.0 : 0.25);
 
     vec3 R_env = reflect(-V, N);
-    vec3 skyRefl = sampleSkyEnv(vec3(R_env.x, max(0.01, R_env.y), R_env.z), L);
-    /* Gentle drifting cloud shimmer inside the sky reflection */
+    vec3 skyRefl = sampleSkyEnv(normalize(vec3(R_env.x, max(0.01, R_env.y), R_env.z)), L);
     float skyCloud = texture2D(uBrushTex, p * 0.016 + R_env.xz * 0.42 + vec2(uTime * 0.005, 0.0)).r;
-    skyRefl = mix(skyRefl, mix(skyRefl, uSunDisc, 0.30), smoothstep(0.50, 0.80, skyCloud) * 0.32 * dayVis);
+    skyRefl = mix(skyRefl, mix(skyRefl, uSunDisc, 0.28), smoothstep(0.50, 0.80, skyCloud) * 0.29 * dayVis);
 
-    vec3 baseCol = mix(waterBody, skyRefl, clamp(fresnel * 0.68, 0.08, 0.72));
-    baseCol *= mix(0.95, 1.05, silkGrain);
+    vec3 baseCol = vec3(0.0);
+    vec3 paperMarks = vec3(0.0);
+    vec3 creekMarks = vec3(0.0);
+    float blueprintStroke = strokeThin;
+    float sandWeight = 0.0;
+    float creekDepth = 0.0;
 
-    if (abs(uThemeId - 1.0) < 0.2) {
-      baseCol = mix(uWaterShallow, uWaterDeep, 0.20 + strokeThin * 1.20) * mix(0.96, 1.04, silkGrain);
-      baseCol = mix(baseCol, skyRefl, clamp(fresnel * 0.28, 0.04, 0.34));
-    } else if (abs(uThemeId - 2.0) < 0.2) {
-      float creekMask = exp(-pow(p.x / 10.5, 2.0)) * smoothstep(-25.0, -8.0, p.y) * smoothstep(3.0, -8.0, p.y);
-      baseCol = mix(uFogColor, baseCol + vec3(0.04, 0.04, 0.02) * strokeThin, creekMask * 0.58);
-    } else {
-      /* 《千里江山图》 Real-Time 3D Planar Mirror Reflection (bridge, mountains, willows, boats & lanterns!) + painting reflection fallback */
-      if (uHasPlanarRefl > 0.5) {
-        vec2 ndc = vClipPos.xy / max(0.001, vClipPos.w);
-        vec2 pUv = vec2(ndc.x * 0.5 + 0.5, 1.0 - (ndc.y * 0.5 + 0.5));
-        vec2 distort = N.xz * vec2(0.036, 0.062) * (0.45 + 0.55 * nearDetail) + intGrad * 0.015;
-        vec2 rUv = clamp(pUv + distort, vec2(0.004), vec2(0.996));
-        vec3 planarCol = texture2D(uPlanarRefl, rUv).rgb;
-        /* P3: Deep serene indigo-jade night water reflection (never brighter than the night sky!) */
-        float nightF = smoothstep(1.1, 2.4, uLanternBoost);
-        planarCol *= mix(vec3(0.76, 0.84, 0.82), vec3(0.38, 0.46, 0.58), nightF);
-        float planarAmt = clamp(0.16 + fresnel * mix(0.54, 0.26, nightF) + hillAO * 0.10, 0.12, mix(0.66, 0.34, nightF));
-        baseCol = mix(baseCol, planarCol, planarAmt);
-      } else {
-        float zShift = max(8.0, -p.y + 8.0);
-        float rawU = (p.x / (52.8 * (20.0 + zShift) / 30.0)) + 0.5;
-        float uEdgeFade = smoothstep(0.01, 0.10, rawU) * smoothstep(0.99, 0.90, rawU);
-        vec2 reflWarp = N.xz * vec2(0.095, 0.19) + intGrad * 0.018;
-        float uRefl = clamp(rawU + reflWarp.x, 0.03, 0.97);
-        float vRefl = clamp(0.45 + (p.y * 0.0085) + reflWarp.y + (r2 - 0.5) * 0.024, 0.14, 0.74);
-        vec3 reflCol = texture2D(uQianliMap, vec2(uRefl, vRefl)).rgb * uPaintGrade * mix(0.56, 1.02, dayVis);
-        reflCol *= vec3(0.84, 0.92, 0.90);
-        float hillReflBoost = 0.20 + hillAO * 0.24 + fresnel * 0.28;
-        float reflAmt = clamp(hillReflBoost, 0.14, 0.54) * smoothstep(16.0, -14.0, p.y) * uEdgeFade * dayVis;
-        baseCol = mix(baseCol, reflCol, reflAmt);
-      }
+    /* Qianli: clear azurite-celadon water with restrained mineral transmission. */
+    if (qianli) {
+      vec3 shallowTint = mix(uWaterShallow, vec3(0.625, 0.627, 0.419) * uPaintGrade, 0.29 * shoreProx);
+      float depthMix = clamp(shallowW * 0.71 + ripple * 0.16, 0.0, 1.0);
+      vec3 waterBody = mix(uWaterDeep, shallowTint, depthMix);
+      waterBody *= vec3(0.963, 0.995, 0.988);
 
-      /* Delicate Song brushwork water-crest highlights, sunlit shallow caustics & ink wave troughs */
-      float caustic = smoothstep(0.56, 0.90, r1 * r2 * 2.15) * shoreProx * nearDetail * dayVis;
-      baseCol += vec3(0.11, 0.14, 0.09) * caustic * 0.55;
-      baseCol += vec3(0.055, 0.062, 0.044) * strokeThin * dayVis;
-      baseCol += vec3(0.065, 0.072, 0.058) * songScalePattern * (0.35 + 0.65 * fresnel) * dayVis;
-      baseCol *= (1.0 - inkWave * 0.62);
+      float sss = pow(clamp(dot(V, -L + N * 0.45), 0.0, 1.0), 3.0);
+      sss *= (0.35 + 0.65 * max(0.0, wv.z)) * dayVis;
+      waterBody += vec3(0.032, 0.084, 0.064) * sss;
+
+      float skyAmt = clamp(fresnel * 0.59, 0.065, 0.61);
+      baseCol = mix(waterBody, skyRefl * vec3(0.91, 0.964, 0.976), skyAmt);
+      baseCol *= 1.0 + (silkGrain - 0.5) * 0.068;
     }
 
-    /* Ambient occlusion along mountain coastlines (soft water shadow under cliffs & banks) */
-    baseCol *= (1.0 - clamp(hillAO * 0.24 + shoreProx * 0.14, 0.0, 0.34));
+    /* Fuchun: warm unpainted paper water, deep ink washes and terrain-driven ochre shoals. */
+    if (fuchun) {
+      paperMarks = fuchunStrokes(p, uFlowPhase, nearDetail, microDetail, r2);
 
-    /* Apply interactive concentric ink-gold ripple highlights, boat wake foam & shoreline lapping foam */
-    float rippleVis = clamp(dot(uPaintGrade, vec3(0.33)), 0.45, 1.0);
-    baseCol += (vec3(0.16, 0.15, 0.11) * max(0.0, intRipple) - vec3(0.06, 0.06, 0.05) * max(0.0, -intRipple)) * rippleVis;
+      float laid = texture2D(uBrushTex, p * vec2(0.074, 0.69) + vec2(0.17, 0.43)).r;
+      float fibres = texture2D(uBrushTex, p * vec2(0.57, 0.081) + vec2(0.53, 0.11)).r;
+      float paperGrain = (silkGrain - 0.5) * 0.032 + (laid - 0.5) * 0.022 + (fibres - 0.5) * 0.014;
+
+      vec3 paper = vec3(0.758, 0.696, 0.563) * uPaintGrade;
+      vec3 whiteWater = mix(uWaterShallow, paper, 0.40);
+      whiteWater = mix(whiteWater, uSkyBot, 0.105);
+      vec3 deepWash = mix(uWaterDeep, vec3(0.322, 0.359, 0.313) * uPaintGrade, 0.27);
+
+      float pooling = texture2D(uBrushTex, p * vec2(0.039, 0.074) + vec2(0.36, 0.71)).r;
+      float deepW = clamp(0.20 + hillAO * 0.16 + (pooling - 0.5) * 0.15 - shallowW * 0.095, 0.08, 0.46);
+      baseCol = mix(whiteWater, deepWash, deepW);
+
+      float sandNoise = texture2D(uBrushTex, p * 0.172 + vec2(0.43, 0.27)).r;
+      float silt = texture2D(uBrushTex, p * vec2(0.083, 0.31) + vec2(0.17, 0.61)).r;
+      float shoal = smoothstep(0.18, 0.94, shallowW);
+      sandWeight = clamp(shoal * (0.43 + 0.22 * sandNoise) + shoreProx * 0.085, 0.0, 0.73);
+      sandWeight *= terrainValid;
+
+      vec3 ochre = mix(vec3(0.461, 0.392, 0.267), vec3(0.715, 0.603, 0.427), sandNoise);
+      ochre *= uPaintGrade * (0.945 + 0.11 * silt);
+      vec3 wetSand = mix(ochre, whiteWater, 0.32 + 0.14 * (1.0 - shoreProx));
+      baseCol = mix(baseCol, wetSand, sandWeight);
+
+      float waterline = smoothstep(0.64, 0.88, shallowW) * (1.0 - smoothstep(0.88, 1.0, shallowW));
+      baseCol *= 1.0 - waterline * (0.025 + 0.025 * silt) * nearDetail;
+      baseCol *= 1.0 + paperGrain * (0.38 + 0.62 * nearDetail);
+      baseCol = mix(baseCol, skyRefl, clamp(0.045 + fresnel * 0.20, 0.045, 0.245));
+      blueprintStroke = clamp(paperMarks.y * 0.26 + paperMarks.x * 0.16 + strokeThin * 0.18, 0.0, 0.40);
+    }
+
+    /* Early Spring: cool clear creek, deep ink pools and refracted moss-stone shallows. */
+    if (earlySpring) {
+      float valleyWash = texture2D(uBrushTex, p * vec2(0.082, 0.053) + vec2(0.37, 0.19)).r;
+      float basin = texture2D(uBrushTex, p * 0.137 + vec2(0.73, 0.23)).r;
+      float depth = clamp(0.69 + hillAO * 0.19 + (valleyWash - 0.5) * 0.21
+                        - shallowW * 0.74 + (basin - 0.5) * 0.085, 0.04, 1.0);
+      creekDepth = depth;
+
+      vec3 poolInk = mix(uWaterDeep, vec3(0.087, 0.154, 0.151) * uPaintGrade, 0.61);
+      vec3 creekJade = mix(uWaterShallow, vec3(0.291, 0.382, 0.327) * uPaintGrade, 0.54);
+      vec3 clearWater = mix(creekJade, poolInk, depth);
+      clearWater *= 0.958 + 0.067 * ripple;
+
+      float bottomW = smoothstep(0.16, 0.89, shallowW) * terrainValid;
+      bottomW *= (0.67 + 0.33 * ndotv) * (0.43 + 0.57 * nearDetail);
+      if (bottomW > 0.005 && vViewDist < 55.0) {
+        vec2 refraction = N.xz * (0.13 + 0.15 * (1.0 - shallowW)) + intGrad * 0.047;
+        vec3 stones = creekBed(p, refraction, nearDetail, silkGrain) * uPaintGrade;
+        vec3 transmitted = mix(stones, creekJade, 0.26 + 0.21 * depth);
+        clearWater = mix(clearWater, transmitted, bottomW * 0.74);
+      }
+
+      creekMarks = creekThreads(along, across, uFlowPhase, shallowW, shoreProx, nearDetail, microDetail, speed);
+      float coolLight = smoothstep(0.45, 0.82, r1 * 0.57 + r2 * 0.43);
+      clearWater += vec3(0.010, 0.025, 0.026) * coolLight * (0.30 + 0.70 * shallowW) * dayVis;
+      clearWater *= 1.0 + (silkGrain - 0.5) * 0.043;
+
+      vec3 coolSky = mix(skyRefl, skyRefl * vec3(0.84, 0.955, 1.035), 0.62);
+      baseCol = mix(clearWater, coolSky, clamp(0.065 + fresnel * 0.35, 0.065, 0.415));
+      blueprintStroke = clamp(creekMarks.x * 0.28 + creekMarks.y * 0.13 + strokeThin * 0.20, 0.0, 0.42);
+    }
+
+    /* Shared planar reflection projection with theme-specific optical distortion and ink absorption. */
+    if (uHasPlanarRefl > 0.5) {
+      vec2 ndc = vClipPos.xy / max(0.001, vClipPos.w);
+      vec2 pUv = ndc * vec2(0.5, -0.5) + vec2(0.5);
+      float edgeFade = smoothstep(0.0, 0.035, pUv.x) * (1.0 - smoothstep(0.965, 1.0, pUv.x))
+                     * smoothstep(0.0, 0.035, pUv.y) * (1.0 - smoothstep(0.965, 1.0, pUv.y));
+
+      vec2 distort = N.xz * vec2(0.033, 0.055) * (0.45 + 0.55 * nearDetail) + intGrad * 0.015;
+      if (fuchun) {
+        distort = N.xz * vec2(0.015, 0.031) * (0.59 + 0.41 * nearDetail);
+        distort += vec2((r2 - 0.5) * 0.0019, (r1 - 0.5) * 0.0031) * nearDetail;
+        distort += intGrad * vec2(0.009, 0.014);
+      }
+      if (earlySpring) {
+        distort = N.xz * vec2(0.018, 0.034) * (0.55 + 0.45 * nearDetail);
+        distort += vec2((flowTex - 0.5) * 0.003, (r2 - 0.5) * 0.004) * nearDetail;
+        distort += intGrad * vec2(0.012, 0.017);
+      }
+
+      vec2 rUv = clamp(pUv + distort, vec2(0.004), vec2(0.996));
+      vec3 mirror = texture2D(uPlanarRefl, rUv).rgb;
+      float nightF = smoothstep(1.1, 2.4, uLanternBoost);
+
+      if (qianli) {
+        mirror *= mix(vec3(0.755, 0.836, 0.817), vec3(0.38, 0.46, 0.58), nightF);
+        float reflection = clamp(0.155 + fresnel * mix(0.51, 0.26, nightF) + hillAO * 0.10,
+                                 0.12, mix(0.625, 0.34, nightF));
+        baseCol = mix(baseCol, mirror, reflection * edgeFade);
+      } else {
+        vec2 softOffset = vec2(0.0008, 0.0016) * (0.56 + 0.44 * nearDetail);
+        if (earlySpring) softOffset *= 0.76;
+        vec3 mirrorA = texture2D(uPlanarRefl, clamp(rUv + softOffset, vec2(0.004), vec2(0.996))).rgb;
+        vec3 mirrorB = texture2D(uPlanarRefl, clamp(rUv - softOffset, vec2(0.004), vec2(0.996))).rgb;
+        mirror = mirror * 0.66 + (mirrorA + mirrorB) * 0.17;
+
+        float sceneLum = waterLuma(mirror);
+        float skyLum = max(waterLuma(skyRefl), 0.065);
+        float relativeInk = 1.0 - smoothstep(0.39, 0.92, sceneLum / skyLum);
+
+        if (fuchun) {
+          vec3 muted = mix(mirror, vec3(sceneLum) * vec3(1.035, 1.004, 0.918), 0.24);
+          muted *= mix(vec3(0.924, 0.935, 0.912), vec3(0.67, 0.73, 0.79), nightF);
+          muted = mix(muted, baseCol, 0.10 + 0.06 * paperMarks.x);
+
+          float reflection = 0.235 + fresnel * 0.28 + relativeInk * 0.17 + hillAO * 0.055;
+          reflection *= 1.0 - sandWeight * 0.34;
+          reflection *= 0.94 + 0.06 * ripple;
+          reflection = clamp(reflection, 0.16, 0.64);
+          baseCol = mix(baseCol, muted, reflection * edgeFade);
+        } else {
+          vec3 cliffMirror = mirror * mix(vec3(0.834, 0.918, 0.925), vec3(0.56, 0.66, 0.75), nightF);
+          float bridgeInk = relativeInk * (1.0 - smoothstep(6.0, 19.0, vViewDist));
+          float reflection = 0.245 + fresnel * 0.28 + relativeInk * 0.16 + bridgeInk * 0.115;
+          reflection += hillAO * 0.055;
+          reflection *= 1.0 - shallowW * 0.20;
+          reflection *= 1.0 - creekMarks.x * 0.12;
+          baseCol = mix(baseCol, cliffMirror, clamp(reflection, 0.18, 0.73) * edgeFade);
+        }
+      }
+    } else if (qianli) {
+      /* Original painting reflection fallback when the realtime mirror is unavailable. */
+      float zShift = max(8.0, -p.y + 8.0);
+      float rawU = p.x / (52.8 * (20.0 + zShift) / 30.0) + 0.5;
+      float uEdgeFade = smoothstep(0.01, 0.10, rawU) * (1.0 - smoothstep(0.90, 0.99, rawU));
+      vec2 reflWarp = N.xz * vec2(0.095, 0.19) + intGrad * 0.018;
+      float uRefl = clamp(rawU + reflWarp.x, 0.03, 0.97);
+      float vRefl = clamp(0.45 + p.y * 0.0085 + reflWarp.y + (r2 - 0.5) * 0.024, 0.14, 0.74);
+      vec3 reflCol = texture2D(uQianliMap, vec2(uRefl, vRefl)).rgb * uPaintGrade * mix(0.56, 1.02, dayVis);
+      reflCol *= vec3(0.84, 0.92, 0.90);
+      float hillReflBoost = 0.20 + hillAO * 0.24 + fresnel * 0.28;
+      float reflAmt = clamp(hillReflBoost, 0.14, 0.54) * (1.0 - smoothstep(-14.0, 16.0, p.y)) * uEdgeFade * dayVis;
+      baseCol = mix(baseCol, reflCol, reflAmt);
+    } else {
+      /* Terrain-derived wash fallback: no fabricated geometry when planar reflection is disabled. */
+      float reflectedBank = smoothstep(0.08, 0.78, hillAO) * (0.71 + 0.29 * ripple);
+      vec3 bankInk = mix(uWaterDeep, uFogColor * vec3(0.51, 0.55, 0.49), 0.28);
+      float bankStrength = 0.18;
+      if (earlySpring) bankStrength = 0.28;
+      baseCol = mix(baseCol, bankInk, reflectedBank * bankStrength);
+    }
+
+    /* Painting-specific surface strokes remain above their reflected subjects. */
+    if (qianli) {
+      float caustic = smoothstep(0.56, 0.90, r1 * r2 * 2.15) * shoreProx * nearDetail * dayVis;
+      baseCol += vec3(0.080, 0.109, 0.071) * caustic * 0.51;
+      baseCol += vec3(0.044, 0.054, 0.039) * strokeThin * dayVis;
+      baseCol += vec3(0.049, 0.061, 0.049) * songScalePattern * (0.35 + 0.65 * fresnel) * dayVis;
+      baseCol *= 1.0 - inkWave * 0.67;
+    } else if (fuchun) {
+      vec3 wetInk = mix(baseCol, vec3(0.245, 0.251, 0.217) * uPaintGrade, 0.49);
+      vec3 dryInk = mix(baseCol, vec3(0.184, 0.203, 0.176) * uPaintGrade, 0.58);
+      float washStrength = 0.155 * paperMarks.x * (0.66 + 0.34 * fineFade);
+      float lineStrength = 0.245 * paperMarks.y * (0.50 + 0.50 * fineFade);
+      baseCol = mix(baseCol, wetInk, washStrength);
+      baseCol = mix(baseCol, dryInk, lineStrength);
+      vec3 paperLip = mix(uWaterShallow, vec3(0.835, 0.773, 0.646) * uPaintGrade, 0.46);
+      baseCol = mix(baseCol, paperLip, paperMarks.z * 0.105);
+      baseCol *= 1.0 - inkWave * 0.13;
+    } else {
+      vec3 whiteSilk = mix(vec3(0.762, 0.797, 0.723) * uPaintGrade, uSkyBot, 0.22);
+      vec3 foamSilk = mix(whiteSilk, vec3(0.859, 0.833, 0.715) * uPaintGrade, 0.28);
+      float threadW = creekMarks.x * (0.24 + 0.13 * dayVis) * (0.62 + 0.38 * fineFade);
+      float bubbleW = creekMarks.y * (0.12 + 0.12 * dayVis);
+      baseCol = mix(baseCol, whiteSilk, threadW);
+      baseCol = mix(baseCol, foamSilk, bubbleW);
+      baseCol += vec3(0.012, 0.021, 0.018) * creekMarks.z * dayVis;
+      baseCol *= 1.0 - 0.034 * creekDepth * (1.0 - r2);
+    }
+
+    /* Bank shadowing remains depth-sensitive, preserving translucent shallows. */
+    float ambientDark = hillAO * 0.24 + shoreProx * 0.14;
+    if (fuchun) ambientDark = hillAO * 0.145 + shoreProx * 0.063;
+    if (earlySpring) ambientDark = hillAO * 0.205 + shoreProx * 0.095;
+    baseCol *= 1.0 - clamp(ambientDark, 0.0, 0.34);
+
+    /* Interactive ring crests, troughs, active wakes and shoreline lace. */
+    float rippleVis = clamp(dot(uPaintGrade, vec3(0.333333)), 0.45, 1.0);
+    vec3 ringLight = vec3(0.16, 0.15, 0.11);
+    vec3 ringDark = vec3(0.06, 0.06, 0.05);
+    if (fuchun) {
+      ringLight = vec3(0.102, 0.096, 0.077);
+      ringDark = vec3(0.072, 0.070, 0.061);
+    }
+    if (earlySpring) {
+      ringLight = vec3(0.117, 0.143, 0.128);
+      ringDark = vec3(0.043, 0.059, 0.054);
+    }
+    baseCol += (ringLight * max(0.0, intRipple) - ringDark * max(0.0, -intRipple)) * rippleVis;
+
     vec3 foamCol = mix(uWaterShallow, vec3(0.95, 0.92, 0.84), 0.65) * uPaintGrade;
-    baseCol = mix(baseCol, foamCol, clamp(wakeFoam * 0.68 + flowStreak * 0.34 + shoreFoam * 0.42, 0.0, 0.72));
+    float flowFoam = flowStreak * 0.34;
+    if (fuchun) {
+      foamCol = mix(uWaterShallow, vec3(0.835, 0.777, 0.659) * uPaintGrade, 0.52);
+      flowFoam = flowStreak * 0.075;
+    }
+    if (earlySpring) {
+      foamCol = mix(uWaterShallow, vec3(0.792, 0.816, 0.728) * uPaintGrade, 0.69);
+      flowFoam = flowStreak * 0.15;
+    }
+    baseCol = mix(baseCol, foamCol, clamp(wakeFoam * 0.68 + flowFoam + shoreFoam * 0.42, 0.0, 0.72));
 
-    /* Bridge, waterside pavilion, kiosks & all moored/cruising boat soft contact shadows */
+    /* Architecture, bridge, moored craft and moving vessel contact shadows. */
     float contactDark = 0.0;
-    if (abs(uThemeId - 0.0) < 0.2) {
-      vec2 db  = (p - vec2(-5.50, -15.00)) / vec2(5.10, 1.25);
-      vec2 dp  = (p - vec2(-27.15, -10.65)) / vec2(1.65, 1.20);
-      vec2 d2  = (p - vec2(-1.40, -9.60)) / vec2(1.00, 0.44);
-      vec2 d3  = (p - vec2(-12.80, -9.20)) / vec2(1.05, 0.45);
-      vec2 d4  = (p - vec2(4.20, -8.80)) / vec2(1.00, 0.44);
-      vec2 d5  = (p - vec2(-11.50, -31.50)) / vec2(1.18, 0.50);
-      vec2 d6  = (p - vec2(-3.50, -39.50)) / vec2(1.15, 0.48);
-      vec2 dk0 = (p - vec2(5.64, -14.85)) / vec2(0.85, 0.72);
-      vec2 dk1 = (p - vec2(-8.75, -43.85)) / vec2(0.92, 0.78);
-      float cd = max(exp(-dot(db, db) * 1.45), exp(-dot(dp, dp) * 1.60));
-      cd = max(cd, max(exp(-dot(d2, d2) * 1.8), exp(-dot(d3, d3) * 1.8)));
-      cd = max(cd, max(exp(-dot(d4, d4) * 1.8), exp(-dot(d5, d5) * 1.7)));
-      cd = max(cd, max(exp(-dot(d6, d6) * 1.7), max(exp(-dot(dk0, dk0) * 1.6) * 0.7, exp(-dot(dk1, dk1) * 1.6) * 0.7)));
+
+    if (qianli) {
+      float cd = waterShadow(p, vec2(-5.50, -15.00), vec2(5.10, 1.25), 1.45);
+      cd = max(cd, waterShadow(p, vec2(-27.15, -10.65), vec2(1.65, 1.20), 1.60));
+      cd = max(cd, waterShadow(p, vec2(-1.40, -9.60), vec2(1.00, 0.44), 1.80));
+      cd = max(cd, waterShadow(p, vec2(-12.80, -9.20), vec2(1.05, 0.45), 1.80));
+      cd = max(cd, waterShadow(p, vec2(4.20, -8.80), vec2(1.00, 0.44), 1.80));
+      cd = max(cd, waterShadow(p, vec2(-11.50, -31.50), vec2(1.18, 0.50), 1.70));
+      cd = max(cd, waterShadow(p, vec2(-3.50, -39.50), vec2(1.15, 0.48), 1.70));
+      cd = max(cd, waterShadow(p, vec2(5.64, -14.85), vec2(0.85, 0.72), 1.60) * 0.70);
+      cd = max(cd, waterShadow(p, vec2(-8.75, -43.85), vec2(0.92, 0.78), 1.60) * 0.70);
+
       for (int i = 0; i < 3; i++) {
         vec4 bgb = uBgBoatPos[i];
         if (bgb.w > 0.1) {
@@ -1839,13 +2922,25 @@ const WATER_FRAG = /* glsl */`
         }
       }
       contactDark = cd * 0.34;
-    } else if (abs(uThemeId - 1.0) < 0.2) {
-      vec2 dc = (p - vec2(6.6, -12.4)) / vec2(2.4, 1.3);
-      vec2 df = (p - vec2(-9.8, -9.8)) / vec2(1.0, 0.40);
-      vec2 dw = (p - vec2(1.2, -9.2)) / vec2(1.2, 0.46);
-      contactDark = max(exp(-dot(dc, dc) * 1.6), max(exp(-dot(df, df) * 2.0), exp(-dot(dw, dw) * 1.8))) * 0.16;
+    } else if (fuchun) {
+      float ferry = waterShadow(p, vec2(8.15, -11.15), vec2(2.40, 1.30), 1.60);
+      float ferryCore = waterShadow(p, vec2(8.15, -11.15), vec2(1.48, 0.63), 1.85);
+      float fishing = waterShadow(p, vec2(-9.80, -9.80), vec2(1.00, 0.40), 2.00);
+      float awning = waterShadow(p, vec2(1.20, -9.20), vec2(1.20, 0.46), 1.80);
+      contactDark = max(ferry * 0.12 + ferryCore * 0.095, max(fishing * 0.205, awning * 0.225));
+      contactDark *= 0.94 + 0.06 * r2;
+    } else {
+      vec2 local = mat2(0.99875, 0.04998, -0.04998, 0.99875) * (p - vec2(-1.4, -8.8)) / 0.54;
+      vec2 span = vec2(abs(local.x + 1.6), local.y);
+      float deck = (1.0 - smoothstep(1.9, 2.65, span.x)) * exp(-span.y * span.y * 1.65);
+      vec2 foot = (span - vec2(2.2, 0.0)) / vec2(0.52, 0.94);
+      vec2 hull = (local - vec2(2.6, -0.45)) / vec2(1.35, 0.51);
+      float pierShadow = exp(-dot(foot, foot));
+      float skiffShadow = exp(-dot(hull, hull));
+      float bridgeCore = 0.28 * deck + 0.26 * pierShadow;
+      contactDark = max(bridgeCore, 0.38 * skiffShadow);
     }
-    /* Real-time rotated shadow beneath the sightseeing barge whether moored at bank or cruising! */
+
     if (length(uBoatWake.xy) > 0.1) {
       vec2 bFwd = vec2(sin(uBoatWake.z), cos(uBoatWake.z));
       vec2 bRight = vec2(-bFwd.y, bFwd.x);
@@ -1853,50 +2948,71 @@ const WATER_FRAG = /* glsl */`
       vec2 dBarge = vec2(dot(relB, bRight) / 0.42, dot(relB, bFwd) / 1.05);
       contactDark = max(contactDark, exp(-dot(dBarge, dBarge) * 1.75) * 0.34);
     }
-    /* G1: Real-time directional sun shadow projected onto river surface (bridge, pavilion, barge & willows shift with sun!) */
-    float watSunSh = sampleSunShadowW(vWorldPos) * smoothstep(0.14, 0.38, L.y) * (1.0 - smoothstep(1.1, 2.2, uLanternBoost));
-    baseCol *= (1.0 - clamp(contactDark + watSunSh * 0.22, 0.0, 0.48));
 
-    /* Dual-lobe solar/lunar water specular ("浮光跃金" & crisp restrained moonlit silver ribbon) */
-    vec3 H = normalize(L + V);
-    float nightMoonW = smoothstep(1.35, 2.35, uLanternBoost);
-    float specBroad = pow(max(dot(N, H), 0.0), 30.0) * mix(0.22, 0.06, nightMoonW);
-    float specGlint = pow(max(dot(N, H), 0.0), 170.0) * (0.75 + 0.55 * wave1 + abs(intRipple) * 0.85) * (0.35 + 0.65 * nearDetail);
-    float specScale = abs(uThemeId - 1.0) < 0.2 ? 0.26 : abs(uThemeId - 2.0) < 0.2 ? 0.22 : 0.62;
-    float moonPath = pow(max(dot(N, H), 0.0), 82.0) * (0.55 + 0.45 * sin(p.y * 4.5 + uFlowPhase * 2.2 + r1 * 5.0)) * nightMoonW * 0.24;
-    baseCol += uSunDisc * ((specBroad + specGlint) * specScale + moonPath);
+    /* Four-tap sun-shadow projection onto water. */
+    float watSunSh = sampleSunShadowW(vWorldPos) * smoothstep(0.14, 0.38, L.y)
+                   * (1.0 - smoothstep(1.1, 2.2, uLanternBoost));
+    float shadowScale = 0.22;
+    if (fuchun) shadowScale = 0.163;
+    if (earlySpring) shadowScale = 0.235;
+    baseCol *= 1.0 - clamp(contactDark + watSunSh * shadowScale, 0.0, 0.48);
 
-    /* Warm shimmering lantern reflection columns at dusk & moonlit night (focused columns, zero washout!) */
+    /* Restrained broad solar wash, capillary glints and moonlit silver path. */
+    vec3 halfVec = L + V;
+    vec3 H = halfVec / max(length(halfVec), 0.0001);
+    float nDotH = clamp(dot(N, H), 0.0, 1.0);
+    float specBroad = pow(nDotH, 30.0) * mix(0.19, 0.055, nightMoonW);
+    float specGlint = pow(nDotH, 170.0) * (0.68 + 0.48 * wave1 + abs(intRipple) * 0.78);
+    specGlint *= 0.35 + 0.65 * nearDetail;
+    float specScale = 0.485;
+    if (fuchun) {
+      specScale = 0.205;
+      specGlint *= 0.57;
+    }
+    if (earlySpring) {
+      specScale = 0.215;
+      specGlint *= 0.25;
+    }
+
+    float moonPath = pow(nDotH, 82.0) * (0.55 + 0.45 * sin(p.y * 4.5 + uFlowPhase * 2.2 + r1 * 5.0));
+    moonPath *= nightMoonW * 0.215;
+    float specVisibility = (1.0 - watSunSh * 0.67) * (1.0 - clamp(contactDark * 0.88, 0.0, 0.68));
+    vec3 specular = uSunDisc * ((specBroad + specGlint) * specScale + moonPath) * specVisibility;
+    baseCol += specular;
+
+    /* Focused warm lantern columns at dusk and at night. */
     if (uLanternBoost > 0.38) {
       float waveShimmer = 0.45 + 0.55 * pow(clamp(0.5 + N.z * 3.8 + N.x * 2.2, 0.0, 1.0), 1.6);
       float boost = clamp(uLanternBoost, 0.0, 2.5);
       float lanGlow = 0.0;
-      if (abs(uThemeId - 0.0) < 0.2) {
-        vec2 dBc = (p - vec2(-5.50, -15.00)) / vec2(1.15, 2.55);
-        vec2 dBw = (p - vec2(-8.35, -14.92)) / vec2(0.88, 2.10);
-        vec2 dBe = (p - vec2(-2.65, -15.08)) / vec2(0.88, 2.10);
-        vec2 dP  = (p - vec2(-27.15, -10.65)) / vec2(1.35, 1.95);
-        vec2 dV  = (p - vec2(-13.15, -13.95)) / vec2(1.65, 1.75);
-        lanGlow = (
-          exp(-dot(dBc, dBc) * 1.15) * 0.14 +
-          exp(-dot(dBw, dBw) * 1.25) * 0.09 +
-          exp(-dot(dBe, dBe) * 1.25) * 0.09 +
-          exp(-dot(dP,  dP)  * 1.15) * 0.10 +
-          exp(-dot(dV,  dV)  * 1.25) * 0.07
-        ) * waveShimmer * boost;
+
+      if (qianli) {
+        float bridgeCenter = waterShadow(p, vec2(-5.50, -15.00), vec2(1.15, 2.55), 1.15);
+        float bridgeWest = waterShadow(p, vec2(-8.35, -14.92), vec2(0.88, 2.10), 1.25);
+        float bridgeEast = waterShadow(p, vec2(-2.65, -15.08), vec2(0.88, 2.10), 1.25);
+        float pavilion = waterShadow(p, vec2(-27.15, -10.65), vec2(1.35, 1.95), 1.15);
+        float village = waterShadow(p, vec2(-13.15, -13.95), vec2(1.65, 1.75), 1.25);
+        lanGlow = (bridgeCenter * 0.14 + bridgeWest * 0.09 + bridgeEast * 0.09
+                 + pavilion * 0.10 + village * 0.07) * waveShimmer * boost;
+      } else if (fuchun) {
+        float ferryLight = waterShadow(p, vec2(8.15, -11.15), vec2(1.73, 2.60), 1.02);
+        float ferryHalo = waterShadow(p, vec2(8.15, -11.15), vec2(3.20, 2.60), 0.90);
+        lanGlow = (ferryLight * 0.102 + ferryHalo * 0.040) * waveShimmer * boost;
       } else {
-        vec2 glowCenter = abs(uThemeId - 1.0) < 0.2 ? vec2(6.6, -12.4) : vec2(-1.4, -9.8);
-        vec2 dL = (p - glowCenter) / vec2(3.2, 2.6);
-        lanGlow = exp(-dot(dL, dL) * 0.90) * waveShimmer * boost * 0.14;
+        float bridgeLight = waterShadow(p, vec2(-1.40, -9.80), vec2(2.05, 2.60), 0.95);
+        float bridgeHalo = waterShadow(p, vec2(-1.40, -9.80), vec2(3.20, 2.60), 0.90);
+        lanGlow = (bridgeLight * 0.108 + bridgeHalo * 0.032) * waveShimmer * boost;
       }
+
       if (length(uBoatWake.xy) > 0.1) {
-        vec2 dB = (p - uBoatWake.xy) / vec2(0.95, 1.45);
-        lanGlow += exp(-dot(dB, dB) * 1.45) * waveShimmer * boost * 0.12;
+        float boatLight = waterShadow(p, uBoatWake.xy, vec2(0.95, 1.45), 1.45);
+        lanGlow += boatLight * waveShimmer * boost * 0.12;
       }
       baseCol += vec3(1.0, 0.68, 0.28) * lanGlow;
     }
-    /* U2: Live floating Song lotus river lantern reflections on water (visible in all moods, luminous at dusk/night) */
-    if (abs(uThemeId - 0.0) < 0.2) {
+
+    /* Eight live floating lotus river lantern reflections, including daytime visibility. */
+    if (qianli) {
       float rlShimmer = 0.60 + 0.40 * pow(clamp(0.5 + N.z * 3.5 + N.x * 2.0, 0.0, 1.0), 1.4);
       float rlGain = mix(0.28, 0.68, smoothstep(0.3, 1.8, uLanternBoost));
       float rlSum = 0.0;
@@ -1910,16 +3026,45 @@ const WATER_FRAG = /* glsl */`
       baseCol += vec3(1.0, 0.72, 0.32) * rlSum * rlShimmer * rlGain;
     }
 
-    float fogF = clamp(1.0 - exp(-vViewDist * uFogDensity * (0.68 + 0.56 * uMistStrength)), 0.0, 0.92);
-    if (abs(uThemeId - 2.0) < 0.2) fogF = clamp(fogF + smoothstep(26.0, 62.0, vViewDist) * 0.85, 0.0, 1.0);
-    if (uThemeId < 0.5) fogF = mix(fogF, 1.0, smoothstep(105.0, 170.0, length(vWorldPos.xz - cameraPosition.xz)));
-    vec3 col = mix(baseCol, uFogColor, fogF);
+    /* Preserve mineral chroma by compressing only the brightest linear-light excursions. */
+    if (qianli) {
+      baseCol = waterShoulder(baseCol, 0.72, 0.31);
+    } else if (fuchun) {
+      baseCol = waterShoulder(baseCol, 0.805, 0.235);
+    } else {
+      baseCol = waterShoulder(baseCol, 0.735, 0.275);
+    }
 
+    /* Distance-aware atmospheric integration without a flat fog-coloured creek overlay. */
+    float fogF = clamp(1.0 - exp(-vViewDist * uFogDensity * (0.68 + 0.56 * uMistStrength)), 0.0, 0.92);
+
+    if (qianli) {
+      fogF = mix(fogF, 1.0, smoothstep(105.0, 170.0, length(vWorldPos.xz - cameraPosition.xz)));
+    } else if (fuchun) {
+      fogF = clamp(fogF * 0.92 + smoothstep(58.0, 125.0, vViewDist) * 0.23, 0.0, 0.96);
+    } else {
+      float valleyMist = smoothstep(30.0, 77.0, vViewDist);
+      fogF = clamp(fogF * 0.87 + valleyMist * (0.39 + 0.16 * clamp(uMistStrength, 0.0, 1.5)), 0.0, 0.95);
+    }
+
+    vec3 col = mix(baseCol, uFogColor, fogF);
     col = scrollBackground(col, -V, 0.72);
-    /* Clean Song Xuan-paper tone for water in Baimiao Deconstruction mode! */
+
+    /* Baimiao mode retains theme-specific water strokes and interactive rings. */
     if (uBlueprint > 0.01) {
-      vec3 bpWat = mix(vec3(0.90, 0.86, 0.78), vec3(0.76, 0.80, 0.77), strokeThin * 3.5);
-      col = mix(col, bpWat, uBlueprint * 0.88);
+      float bpLines = clamp(blueprintStroke * 3.5 + abs(intRipple) * 0.35 + wakeFoam * 0.17, 0.0, 1.0);
+      vec3 bpPaper = vec3(0.90, 0.86, 0.78);
+      vec3 bpInk = vec3(0.76, 0.80, 0.77);
+      if (fuchun) {
+        bpPaper = vec3(0.915, 0.877, 0.795);
+        bpInk = vec3(0.707, 0.716, 0.664);
+      }
+      if (earlySpring) {
+        bpPaper = vec3(0.891, 0.851, 0.767);
+        bpInk = vec3(0.699, 0.752, 0.712);
+      }
+      vec3 bpWat = mix(bpPaper, bpInk, bpLines);
+      col = mix(col, bpWat, clamp(uBlueprint * 0.88, 0.0, 1.0));
     }
 
     gl_FragColor = vec4(col, 1.0);
@@ -1932,19 +3077,26 @@ const WATERFALL_FRAG = /* glsl */`
   uniform float uFallOpacity;
   varying vec2 vUv;
   uniform float uFlowPhase; uniform vec3 uSunColor; uniform vec3 uPaintGrade; uniform sampler2D uBrushTex;
+  uniform float uThemeId; uniform vec3 uFogColor;
   void main() {
-    float s1 = texture2D(uBrushTex, vec2(vUv.x * 2.4, vUv.y * 1.3 + uFlowPhase * 0.82)).r;
-    float s2 = texture2D(uBrushTex, vec2(vUv.x * 5.2 + 0.31, vUv.y * 2.6 + uFlowPhase * 1.35)).r;
-    float s3 = texture2D(uBrushTex, vec2(vUv.x * 9.0 + 0.17, vUv.y * 4.2 + uFlowPhase * 1.95)).r;
-    float edgeX = smoothstep(0.0, 0.26, vUv.x) * smoothstep(1.0, 0.74, vUv.x);
-    float edgeY = smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.80, vUv.y);
-    float foam = smoothstep(0.22, 0.78, s1 * 0.45 + s2 * 0.38 + s3 * 0.25);
-    float splashMist = smoothstep(0.32, 0.0, vUv.y) * (0.45 + 0.55 * s1);
-    vec3 col = mix(vec3(0.66, 0.72, 0.68), vec3(0.96, 0.94, 0.88), clamp(foam + splashMist * 0.55, 0.0, 1.0)) * uPaintGrade * (0.82 + 0.22 * uSunColor);
-    float a = edgeX * (edgeY * (0.20 + 0.50 * foam) + splashMist * 0.32);
+    float s1 = texture2D(uBrushTex, vec2(vUv.x * 3.2, vUv.y * 1.4 + uFlowPhase * 0.85)).r;
+    float s2 = texture2D(uBrushTex, vec2(vUv.x * 7.4 + 0.31, vUv.y * 2.8 + uFlowPhase * 1.42)).r;
+    float s3 = texture2D(uBrushTex, vec2(vUv.x * 13.0 + 0.17, vUv.y * 4.5 + uFlowPhase * 2.05)).r;
+    float edgeX = smoothstep(0.0, 0.34, vUv.x) * smoothstep(1.0, 0.66, vUv.x);
+    float edgeY = smoothstep(0.0, 0.28, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+    float threadA = smoothstep(0.26, 0.82, s1 * 0.44 + s2 * 0.36 + s3 * 0.24);
+    float threadB = smoothstep(0.42, 0.88, s2 * 0.55 + s3 * 0.45);
+    float foam = pow(clamp(threadA * 0.68 + threadB * 0.42, 0.0, 1.0), 1.25);
+    float splashMist = smoothstep(0.30, 0.04, vUv.y) * smoothstep(0.0, 0.10, vUv.y) * (0.35 + 0.65 * s1);
+    float fMix = clamp(foam + splashMist * 0.45, 0.0, 1.0);
+    vec3 baseCol = uThemeId > 1.5
+      ? mix(vec3(0.42, 0.35, 0.22), vec3(0.78, 0.71, 0.56), fMix)
+      : mix(vec3(0.44, 0.52, 0.46), vec3(0.76, 0.75, 0.66), fMix);
+    vec3 col = baseCol * uPaintGrade * (0.86 + 0.16 * uSunColor);
+    float a = edgeX * (edgeY * (0.14 + 0.52 * foam) + splashMist * 0.24);
     a *= uFallOpacity;
     if (a < 0.02) discard;
-    gl_FragColor = vec4(col, clamp(a, 0.0, 0.88));
+    gl_FragColor = vec4(col, clamp(a, 0.0, 0.68));
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
@@ -2016,11 +3168,11 @@ function createCraneFleet(gltfLoader, shared, brushTex, count = 14) {
 
   const flightPaths = [
     /* Graceful low-gliding showcase cranes passing visibly over 江上长桥 & 烟波卧岛 (zero hill clipping!) */
-    { cx: -4.5, cy: 7.4, cz: -18.5, rx: 10.2, rz: 6.2, speed: 0.16, scale: 0.65, phase: 0.3 },
-    { cx: -3.2, cy: 7.8, cz: -20.5, rx: 11.8, rz: 6.8, speed: 0.15, scale: 0.58, phase: 1.1 },
-    { cx:  3.8, cy: 7.4, cz: -16.5, rx:  9.8, rz: 5.6, speed: 0.17, scale: 0.60, phase: 2.4 },
-    { cx: -8.5, cy: 8.8, cz: -30.5, rx: 14.0, rz: 8.0, speed: 0.14, scale: 0.66, phase: 3.7 },
-    { cx:  8.0, cy: 10.2, cz: -28.0, rx: 14.5, rz: 7.5, speed: 0.13, scale: 0.62, phase: 4.5 },
+    { cx: -4.5, cy: 11.4, cz: -18.5, rx: 10.2, rz: 6.2, speed: 0.16, scale: 0.44, phase: 0.3 },
+    { cx: -3.2, cy: 12.2, cz: -20.5, rx: 11.8, rz: 6.8, speed: 0.15, scale: 0.42, phase: 1.1 },
+    { cx:  3.8, cy: 11.8, cz: -16.5, rx:  9.8, rz: 5.6, speed: 0.17, scale: 0.42, phase: 2.4 },
+    { cx: -8.5, cy: 12.6, cz: -30.5, rx: 14.0, rz: 8.0, speed: 0.14, scale: 0.46, phase: 3.7 },
+    { cx:  8.0, cy: 13.4, cz: -28.0, rx: 14.5, rz: 7.5, speed: 0.13, scale: 0.45, phase: 4.5 },
     /* Mid-to-high soaring Northern Song crane flock circling 石青峰顶 & Left Twin Peaks */
     { cx: 22.0, cy: 13.5, cz: -38.0, rx: 16.0, rz: 9.0, speed: 0.12, scale: 0.70, phase: 0.8 },
     { cx: 26.5, cy: 14.8, cz: -42.0, rx: 14.5, rz: 8.5, speed: 0.11, scale: 0.65, phase: 1.9 },
@@ -2345,8 +3497,8 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     canvas, antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMapping = THREE.LinearToneMapping;
+  renderer.toneMappingExposure = 1.00;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
   const scene = new THREE.Scene();
@@ -2405,6 +3557,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     uLanternBoost: { value: 0.12 },
     uBlueprint: { value: 0.0 },
     uThemeId: { value: 0.0 },
+    uCompare: { value: false },
     uClipBelowWater: { value: 0.0 },
     uSunShadowMap: { value: sunShadowRT.texture },
     uSunShadowMatrix: { value: new THREE.Matrix4() },
@@ -2837,24 +3990,16 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     scene.add(root);
 
     /* Load native Palace Museum 5.6K painting canvas, relief normal & authentic 斧劈皴 brushwork textures */
-    const canvasTex = texLoader.load(`${cfg.hybridDir}/canvas_full.webp`);
+    const canvasTex = texLoader.load(cfg.id === 2 ? 'art/zaochun.webp' : `${cfg.hybridDir}/canvas_full.webp`);
     canvasTex.colorSpace = THREE.SRGBColorSpace;
     canvasTex.anisotropy = maxAniso;
-    if (cfg.id === 0) {
-      const { eRef, zRef, wRef, hRef, yBase } = cfg.proj;
-      const projection = {
-        uQianliMap: { value: canvasTex }, uProjEye: { value: new THREE.Vector3(...eRef) },
-        uProjWH: { value: new THREE.Vector2(wRef, hRef) }, uProjZRef: { value: zRef }, uProjYBase: { value: yBase }
-      };
-      Object.assign(waterUniforms, projection);
-      Object.assign(skyUniforms, projection);
-    }
 
     const reliefNrmTex = texLoader.load(`${cfg.hybridDir}/${cfg.id === 0 ? 'relief_normal.webp' : 'relief_normal.png'}`);
     reliefNrmTex.colorSpace = THREE.NoColorSpace;
     reliefNrmTex.anisotropy = maxAniso;
 
-    const rockCunfaTex = texLoader.load(`${cfg.hybridDir}/rock_cunfa.webp`);
+    const brush = cfg.id === 2 ? 'cliff11' : 'rock_cunfa';
+    const rockCunfaTex = texLoader.load(`${cfg.hybridDir}/${brush}.webp`);
     rockCunfaTex.colorSpace = THREE.SRGBColorSpace;
     rockCunfaTex.wrapS = rockCunfaTex.wrapT = THREE.RepeatWrapping;
     rockCunfaTex.anisotropy = maxAniso;
@@ -2920,7 +4065,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       const wfMat = new THREE.ShaderMaterial({
         vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
         fragmentShader: WATERFALL_FRAG,
-        uniforms: { uFallOpacity: { value: 1 }, uFlowPhase: shared.uFlowPhase, uSunColor: shared.uSunColor, uPaintGrade: shared.uPaintGrade, uBrushTex: shared.uBrushTex },
+        uniforms: { uFallOpacity: { value: 1 }, uFlowPhase: shared.uFlowPhase, uSunColor: shared.uSunColor, uPaintGrade: shared.uPaintGrade, uBrushTex: shared.uBrushTex, uThemeId: shared.uThemeId, uFogColor: shared.uFogColor },
         transparent: true, depthWrite: false, side: THREE.DoubleSide
       });
       if (cfg.id === 0) {
@@ -2967,17 +4112,37 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         const mGeo = new THREE.BufferGeometry();
         mGeo.setAttribute('position', new THREE.BufferAttribute(mPos, 3));
         const mMat = new THREE.PointsMaterial({
-          map: softParticleTex, color: 0xede8d8, size: 1.05, transparent: true, opacity: 0.34, depthWrite: false
+          map: softParticleTex, color: 0xd4ceb8, size: 0.78, transparent: true, opacity: 0.15, depthWrite: false
         });
         const mPts = new THREE.Points(mGeo, mMat);
         mPts.frustumCulled = false;
         root.add(mPts);
         wfMist = { opacity: wfMat.uniforms.uFallOpacity, geo: mGeo, pos: mPos, seeds: mSeed, mat: mMat, origin: [cfg.waterfallPos[0], cfg.waterfallPos[1] - 2.0, cfg.waterfallPos[2] + 0.55] };
       } else {
-        const wfMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 4.4), wfMat);
-        wfMesh.position.set(...cfg.waterfallPos);
-        wfMesh.rotation.y = -0.14;
-        root.add(wfMesh);
+        wfMat.uniforms.uFallOpacity.value = 0.72;
+        for (const offset of [-0.14, 0.14]) {
+          const ribbon = new THREE.PlaneGeometry(offset < 0 ? 0.58 : 0.30, 8.2, 6, 40);
+          const p = ribbon.attributes.position;
+          for (let i = 0; i < p.count; i++) {
+            const t = 0.5 - p.getY(i) / 8.2;
+            const ledge = THREE.MathUtils.smoothstep(t, 0.38, 0.58);
+            p.setXYZ(i, offset + p.getX(i) * (0.68 + 0.75 * t) - 0.32 * ledge + 0.08 * Math.sin(t * 8),
+              2.2 - 8.2 * t, -1.6 + 2.5 * t + 1.0 * ledge + 0.38 * t * t);
+          }
+          const fall = new THREE.Mesh(ribbon, wfMat);
+          fall.position.set(...cfg.waterfallPos);
+          root.add(fall);
+        }
+        /* Upper cascade in Zaochun right-mid valley smoothly connecting into lower rock basin */
+        const upRibbon = new THREE.PlaneGeometry(0.44, 6.2, 5, 28);
+        const upPos = upRibbon.attributes.position;
+        for (let i = 0; i < upPos.count; i++) {
+          const t = 0.5 - upPos.getY(i) / 6.2;
+          upPos.setXYZ(i, upPos.getX(i) * (0.65 + 0.65 * t) + 0.06 * Math.sin(t * 7), 1.8 - 6.2 * t, -0.8 + 2.3 * t);
+        }
+        const upFall = new THREE.Mesh(upRibbon, wfMat);
+        upFall.position.set(6.21, 14.6, -20.6);
+        root.add(upFall);
       }
     }
 
@@ -3007,7 +4172,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     driftGeo.setAttribute('color', new THREE.BufferAttribute(driftCol, 3));
     const driftPoints = new THREE.Points(
       driftGeo,
-      new THREE.PointsMaterial({ map: softParticleTex, size: 0.20, vertexColors: true, transparent: true, opacity: 0.66, alphaTest: 0.02, depthWrite: false })
+      new THREE.PointsMaterial({ map: softParticleTex, size: cfg.id === 2 ? 0.055 : 0.20, vertexColors: true, transparent: true, opacity: cfg.id === 2 ? 0.28 : 0.66, alphaTest: 0.02, depthWrite: false })
     );
     driftPoints.frustumCulled = false;
     root.add(driftPoints);
@@ -3153,14 +4318,14 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       koiBodyGeo.rotateX(Math.PI * 0.5);
       const koiTailGeo = new THREE.PlaneGeometry(0.06, 0.036);
       koiTailGeo.rotateY(Math.PI * 0.5);
-      const koiColors = [0xc9492c, 0xd88832, 0xe8ddc2, 0xb83e2a, 0xd4a448];
+      const koiColors = [0x8e422e, 0x9c6836, 0xc2b89e, 0x7e3728, 0x9c7c40];
       for (let i = 0; i < 12; i++) {
         const isCove = i < 7;
         const cx = isCove ? -10.05 : -7.65;
         const cz = isCove ? -18.05 : -14.05;
         const fish = new THREE.Group();
         const kMat = new THREE.MeshBasicMaterial({
-          color: koiColors[i % koiColors.length], transparent: true, opacity: 0.72, side: THREE.DoubleSide
+          color: koiColors[i % koiColors.length], transparent: true, opacity: 0.36, side: THREE.DoubleSide
         });
         const body = new THREE.Mesh(koiBodyGeo, kMat);
         const tail = new THREE.Mesh(koiTailGeo, kMat);
@@ -3239,7 +4404,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       const sGeo = new THREE.BufferGeometry();
       sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
       const sMat = new THREE.PointsMaterial({
-        map: softParticleTex, color: 0xe6e0cf, size: 0.72, transparent: true, opacity: 0.22, depthWrite: false
+        map: softParticleTex, color: 0xd9d2be, size: 0.36, transparent: true, opacity: 0.10, depthWrite: false
       });
       const sPts = new THREE.Points(sGeo, sMat);
       sPts.frustumCulled = false;
@@ -3293,16 +4458,20 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     root.add(wireGroup);
 
     const pr = cfg.proj;
+    const sceneKey = cfg.hybridDir.split('/').pop();
+    const cunTex13 = makeCunTexture13(sceneKey, 512);
     const terrainMat = new THREE.ShaderMaterial({
       vertexShader: VOL_MOUNTAIN_VERT,
-      fragmentShader: VOL_MOUNTAIN_FRAG,
+      fragmentShader: VOL_MOUNTAIN_FRAG_13,
       vertexColors: true,
       uniforms: {
         ...shared,
         uCanvasMap: { value: canvasTex },
+        uInkTrace: { value: cfg.id === 0 ? canvasTex : texLoader.load(`${cfg.hybridDir}/ink12.webp`) },
+        uCun13: { value: cunTex13 },
         uReliefNormalMap: { value: reliefNrmTex },
-        uRockCunfaMap: { value: rockCunfaTex },
-        uRockCunfaNormal: { value: rockCunfaNrm },
+        uRockCunfaMap: { value: cunTex13 || rockCunfaTex },
+        uRockCunfaNormal: { value: (cunTex13 && cunTex13.normalMap) || rockCunfaNrm },
         uProjEye: { value: new THREE.Vector3(...pr.eRef) },
         uProjZRef: { value: pr.zRef },
         uProjWH: { value: new THREE.Vector2(pr.wRef, pr.hRef) },
@@ -3472,12 +4641,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     subtree.traverse((obj) => {
       if (!obj.isMesh) return;
       const name = obj.name || '';
-      /* Hide legacy crude wooden boatman meshes stripped from hero_qianli.glb */
-      if (/Hero_Boat_(Lugsail|Canopy)_plaster_Merged/i.test(name)) {
+      /* Hide legacy crude wooden boatman meshes & floating flat cliff-saucer slabs in props_zaochun.glb */
+      if (/Hero_Boat_(Lugsail|Canopy)_plaster_Merged|_CliffStone$|Cloud_Scroll_Mossy_Boulder_Promontory/i.test(name)) {
         obj.visible = false;
         return;
       }
-      const isLanternTrim = /(post|pole|bracket|roof|cap|tassel|frame|grp)/i.test(name);
+      const isLanternTrim = /(post|pole|bracket|roof|cap|tassel|frame|grp|rock|stone|base|moss|pedestal)/i.test(name);
       const isLantern = /lantern/i.test(name) && !isLanternTrim;
       const hasVColor = Boolean(obj.geometry && obj.geometry.attributes && obj.geometry.attributes.color);
 
@@ -3511,9 +4680,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         return new THREE.ShaderMaterial({
           vertexShader: HERO_VERT,
           fragmentShader: HERO_FRAG,
+          defines: slot.cfg.id && (/Liuting_MossyRock/.test(mn) || /MossyRock/i.test(name)) ? { BANK_ROCK: 1 }
+            : /Aged_Xuan_Timber/.test(mn) ? { XUAN_TIMBER: 1 } : {},
           vertexColors: hasVColor,
           uniforms: {
             ...shared,
+            uBankInk: { value: slot.rockCunfaTex },
             uBaseColor: { value: baseColor },
             uEmissive: { value: emissive },
             uHasMap: { value: mapTex ? 1.0 : 0.0 },
@@ -3864,13 +5036,30 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         targetY = Math.max(0.08, thMax - (gh.sink ?? 0.04));
       } else {
         const th = sampleRealTerrainH(slot, gh.x, gh.z, 0);
-        targetY = Math.max(-0.08, th - (gh.sink ?? 0.22));
+        let extraSink = 0.0;
+        if (gh.kind === 'tree' || gh.kind === 'pine' || gh.kind === 'decor') {
+          const eps = 0.48;
+          const h1 = sampleRealTerrainH(slot, gh.x - eps, gh.z, 0);
+          const h2 = sampleRealTerrainH(slot, gh.x + eps, gh.z, 0);
+          const h3 = sampleRealTerrainH(slot, gh.x, gh.z - eps, 0);
+          const h4 = sampleRealTerrainH(slot, gh.x, gh.z + eps, 0);
+          const minN = Math.min(h1, h2, h3, h4);
+          const slopeDrop = Math.max(0.0, th - minN);
+          extraSink = Math.min(0.46, slopeDrop * 0.55);
+          if (gh.kind === 'tree' || gh.kind === 'pine') {
+            const supported = th >= 0.08 && slopeDrop <= 0.64 && Math.max(h1, h2, h3, h4) - minN <= 1.12;
+            gh.holder.visible = supported;
+            if (gh.shadowDisc) gh.shadowDisc.visible = supported;
+          }
+        }
+        targetY = Math.max(-0.18, th - (gh.sink ?? 0.22) - extraSink);
       }
       const dy = targetY - gh.holder.position.y;
-      if (Math.abs(dy) > 0.001) {
+      if (!Number.isFinite(gh.holder.position.y) || Math.abs(dy) > 0.001) {
+        const oldY = Number.isFinite(gh.holder.position.y) ? gh.holder.position.y : 0;
         gh.holder.position.y = targetY;
         gh.holder.updateMatrixWorld(true);
-        for (const sp of gh.lanternSprites) sp.position.y += dy;
+        for (const sp of gh.lanternSprites) sp.position.y += (targetY - oldY);
       }
       if (gh.shadowDisc) {
         const shH = sampleRealTerrainH(slot, gh.x, gh.z, 0);
@@ -3891,10 +5080,11 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     }
   }
 
-  function placeHeroesFromGLB(gltfScene, slot) {
+  function placeHeroesFromGLB(gltfScene, slot, url) {
     const placements = slot.cfg.heroPlacements || [];
     const topChildren = [...gltfScene.children];
     for (const rule of placements) {
+      if (rule.source && rule.source !== url) continue;
       let targetObj = topChildren.find((ch) => rule.match.test(ch.name || ''));
       if (!targetObj) {
         gltfScene.traverse((o) => {
@@ -3965,7 +5155,8 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         const px = cfgItem.pos[0], pz = cfgItem.pos[2];
         let py = cfgItem.pos[1];
         if (itemGround === 'terrain' && slot.terrainMeta) {
-          py = Math.max(-0.08, sampleTerrainH(slot, px, pz) - itemSink);
+          const sampled = sampleTerrainH(slot, px, pz);
+          py = Number.isFinite(sampled) ? Math.max(-0.08, sampled - itemSink) : 0.0;
         }
         holder.position.set(px, py, pz);
         holder.scale.setScalar(cfgItem.scale);
@@ -3975,7 +5166,46 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
         const localBox = new THREE.Box3().setFromObject(inst);
         const localSize = new THREE.Vector3();
         if (!localBox.isEmpty()) localBox.getSize(localSize);
-        if (/^(Prop_|Arch_)/i.test(inst.name || '') && !localBox.isEmpty()) {
+        if (/^Prop_ValleyPavilion$/i.test(inst.name || '')) {
+          const stonePart = inst.getObjectByName('Prop_ValleyPavilion_Stone');
+          if (stonePart) {
+            const sb = new THREE.Box3().setFromObject(stonePart);
+            inst.position.set(-(sb.min.x + sb.max.x) * 0.5, 0, -(sb.min.z + sb.max.z) * 0.5);
+          }
+          /* Strip corrupted stray roof shard extending past x=-5.1 in props_zaochun.glb */
+          const roofPart = inst.getObjectByName('Prop_ValleyPavilion_Roof');
+          if (roofPart && roofPart.geometry && roofPart.geometry.attributes?.position) {
+            const posAttr = roofPart.geometry.attributes.position;
+            const idxAttr = roofPart.geometry.index;
+            if (idxAttr) {
+              const keptIdx = [];
+              for (let ti = 0; ti < idxAttr.count; ti += 3) {
+                const a = idxAttr.getX(ti), b = idxAttr.getX(ti + 1), c = idxAttr.getX(ti + 2);
+                if (posAttr.getX(a) < -5.0 && posAttr.getX(b) < -5.0 && posAttr.getX(c) < -5.0) {
+                  keptIdx.push(a, b, c);
+                }
+              }
+              if (keptIdx.length > 0 && keptIdx.length < idxAttr.count) {
+                roofPart.geometry.setIndex(keptIdx);
+                roofPart.geometry.computeBoundingBox();
+                roofPart.geometry.computeBoundingSphere();
+              }
+            }
+          }
+        } else if ((rule.kind === 'tree' || rule.kind === 'pine') && itemGround === 'terrain') {
+          // Anchor the foot of the trunk, not the centre of an asymmetric canopy.
+          const roots = new THREE.Box3(), point = new THREE.Vector3();
+          inst.traverse(part => {
+            if (!part.isMesh) return;
+            const vertices = part.geometry.attributes.position;
+            for (let i = 0; i < vertices.count; i++) {
+              point.fromBufferAttribute(vertices, i).applyMatrix4(part.matrixWorld);
+              if (point.y <= localBox.min.y + localSize.y * 0.035) roots.expandByPoint(point);
+            }
+          });
+          roots.getCenter(inst.position).negate();
+          inst.position.y = -Math.max(0, roots.min.y);
+        } else if (/^(Prop_|Arch_)/i.test(inst.name || '') && !localBox.isEmpty()) {
           inst.position.set(-(localBox.min.x + localBox.max.x) * 0.5, 0, -(localBox.min.z + localBox.max.z) * 0.5);
         }
         holder.add(inst);
@@ -4012,13 +5242,14 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
           const hz = !localBox.isEmpty() ? (localSize.z * 0.5 * cfgItem.scale) : 0;
           /* F2: Soft painterly ground contact AO shadow under trees & hillside buildings (grounds meshes on slopes!) */
           let shadowDisc = null;
-          if (slot.cfg.id === 0 && (rule.kind === 'tree' || rule.kind === 'arch') && !/StoneStep|MossyRock/i.test(inst.name || '')) {
-            const rad = rule.kind === 'tree'
-              ? clamp(Math.max(hx, hz) * 1.45, 0.55, 1.85)
-              : clamp(Math.max(hx, hz) * 1.22, 0.75, 2.80);
+          if ((rule.kind === 'tree' || rule.kind === 'pine' || rule.kind === 'arch') && !/StoneStep|MossyRock|CliffStair|Terrace|HempBoulder|CloudBoulder/i.test(inst.name || '')) {
+            const rad = (rule.kind === 'tree' || rule.kind === 'pine')
+              ? clamp(Math.max(hx, hz) * 1.35, 0.45, 1.75)
+              : clamp(Math.max(hx, hz) * 1.18, 0.70, 2.65);
+            const sCol = slot.cfg.id === 0 ? 0x14221d : 0x221d16;
             const sMat = new THREE.MeshBasicMaterial({
-              map: softParticleTex, color: 0x14221d, transparent: true,
-              opacity: rule.kind === 'tree' ? 0.34 : 0.30, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+              map: softParticleTex, color: sCol, transparent: true,
+              opacity: slot.cfg.id === 0 ? (rule.kind === 'tree' ? 0.34 : 0.30) : 0.26, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
             });
             shadowDisc = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2.0, rad * 2.0), sMat);
             shadowDisc.rotation.x = -Math.PI / 2;
@@ -4555,8 +5786,9 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     }
     if (slot.loading) return;
     slot.loading = true;
+    const shoreUrl = `models/shore${themeId === 0 ? 13 : 21}_${slot.cfg.hybridDir.split('/').pop()}.glb`;
     const allUrls = [
-      slot.cfg.terrainModel,
+      shoreUrl, slot.cfg.terrainModel,
       ...(slot.cfg.surroundModel ? [slot.cfg.surroundModel] : []),
       ...(slot.tourBoat?.modelUrl ? [slot.tourBoat.modelUrl] : []),
       ...(slot.cfg.heroModels || [])
@@ -4580,11 +5812,18 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       }
     };
 
-    /* 0. Load terrain_meta.json height grid for exact millimeter prop grounding & real-time water shoreline depth! */
-    fetch(`${slot.cfg.hybridDir}/${slot.cfg.terrainMetaFile ?? 'terrain_meta.json'}`)
+    /* 0. Load ridge21/22.json height grid for exact millimeter prop grounding & real-time water shoreline depth! */
+    fetch(`${slot.cfg.hybridDir}/ridge${themeId === 0 ? 21 : 22}.json`)
       .then((r) => (r.ok ? r.json() : null))
       .then((meta) => {
         if (meta) {
+          if (themeId !== 0) {
+            for (let i = 0; i < meta.heights.length; i++) {
+              const x = lerp(meta.xMin, meta.xMax, (i % meta.gridW) / (meta.gridW - 1));
+              const z = lerp(meta.zMin, meta.zMax, Math.floor(i / meta.gridW) / (meta.gridH - 1));
+              meta.heights[i] = ridgeHeight(themeId, x,meta.heights[i], z);
+            }
+          }
           slot.terrainMeta = meta;
           slot.heightTex = buildTerrainHeightTexture(meta);
           if (themeId === currentTheme && slot.heightTex) {
@@ -4604,6 +5843,17 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       (gltf) => {
         gltf.scene.traverse((obj) => {
           if (obj.isMesh) {
+            if (themeId !== 0) {
+              const g = obj.geometry, pos = g.attributes.position;
+              for (let i = 0; i < pos.count; i++) {
+                const x = pos.getX(i), z = pos.getZ(i);
+                const y = ridgeHeight(themeId, x,pos.getY(i), z);
+                pos.setY(i, y);
+              }
+              g.computeVertexNormals();
+              g.computeBoundingBox();
+              g.computeBoundingSphere();
+            }
             obj.material = slot.terrainMat;
             obj.userData.interactKind = 'terrain';
             slot.pickMeshes.push(obj);
@@ -4682,10 +5932,15 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     }
 
     /* 2. Load Hero + Companion Textured 3D Architecture & Calligraphic Brushwork Trees */
+    gltfLoader.load(shoreUrl, (gltf) => {
+      if (themeId !== 0) rebuildBank(gltf.scene, slot);
+      slot.root.add(installShore13(gltf, slot.terrainMat));
+      finishOne();
+    }, undefined, err => { console.warn(shoreUrl, err); finishOne(); });
     for (const url of (slot.cfg.heroModels || [])) {
       gltfLoader.load(
         url,
-        (gltf) => { placeHeroesFromGLB(gltf.scene, slot); finishOne(); },
+        (gltf) => { placeHeroesFromGLB(gltf.scene, slot, url); finishOne(); },
         undefined,
         (err) => { console.warn('Hero/Prop GLB load warning:', url, err); finishOne(); }
       );
@@ -4772,6 +6027,23 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       text: '四面浩渺江水不着一墨，唯以古绢暖色托出青绿孤岛。岛上松荫茅舍与临水小亭相映，构成全卷从近桥向远山过渡的关键“平远”枢纽。'
     }
   ];
+  const treasures = [QIANLI_TREASURES, [
+    { id:'fc_hut', name:'草堂听水', tag:'洲渚', xyz:[6.6,1,-12.2], eye:[4.3,1.45,-7.7], u:.627, v:.75, patch:.32, technique:'屋舍留白', text:'从江面看过去，先找树下几块亮白。屋顶只占几笔，却能让人看出背后山有多高。' },
+    { id:'fc_fish', name:'江心独钓', tag:'平远', xyz:[-9.8,.6,-9.8], eye:[-7.5,1.3,-6.1], u:.552,v:.85, patch:.26, technique:'以小衬大', text:'把视线压到船舷，沿水面看向远岸。纸上没落墨的地方，到了舟边就成了宽阔的江。' },
+    { id:'fc_pine', name:'坡脚疏林', tag:'树法', xyz:[-22.6,2.1,-14.8], eye:[-19.7,2.8,-8.9], u:.508,v:.68, patch:.38, technique:'浓淡分丛', text:'沿岸看树干之间的空隙。近树用墨重，远树只留一层灰，坡脚便有了前后。' },
+    { id:'fc_manor', name:'林间问舍', tag:'深远', xyz:[-4.8,5.5,-21.5], eye:[-8,7.6,-14], u:.58,v:.55, patch:.32, technique:'藏露相间', text:'从树梢上方向里看，顺山脚的折线找院落。再向侧面移动，看屋脊怎样隐进林中。' },
+    { id:'fc_ridge', name:'岭上披麻', tag:'皴法', xyz:[14.5,9,-30], eye:[10,10,-17], u:.652,v:.36, patch:.46, technique:'长线披麻', text:'从山头顺着长线往下看，线条时聚时散。几道笔痕并不封口，却能把缓坡托起来。' }
+  ], [
+    { id:'zc_bridge', name:'溪桥泊舟', tag:'近景', xyz:[-1.4,.65,-8.8], eye:[-3.2,1.5,-4.3], u:.36,v:.91, patch:.2, technique:'小景定尺度', text:'从桥边看起，先辨近岸的石，再抬头找树。山越高，溪边的小景越显得亲近。' },
+    { id:'zc_pine', name:'古松蟹爪', tag:'树法', xyz:[.4,7,-13.2], eye:[-2.6,6.7,-8], u:.43,v:.78, patch:.23, technique:'屈曲出枝', text:'顺着树干追到枝梢，留意向下回钩的细枝。透过枝间空隙，还能望见另一重山。' },
+    { id:'zc_pavilion', name:'幽谷问亭', tag:'深远', xyz:[-6.5,12.2,-20], eye:[-3.8,13.5,-13.6], u:.23,v:.55, patch:.24, technique:'烟岚断山', text:'从左侧山坳向里望。山腰最淡的地方把两层岩壁分开，视线便能沿谷转进去。' },
+    { id:'zc_fall', name:'循涧听瀑', tag:'水法', xyz:[6.45,8,-18], eye:[3.6,8.3,-12], u:.67,v:.63, patch:.23, technique:'夹墨留白', text:'沿两侧石壁之间的亮线向上找水源。水在岩后断开，再从下层岩台露出来。' },
+    { id:'zc_temple', name:'山寺望峰', tag:'高远', xyz:[6.8,14.3,-21.5], eye:[2.2,15.8,-15.2], u:.58,v:.26, patch:.35, technique:'卷云皴', text:'越过檐角仰望主峰，找山石边缘向内回卷的线。近处的石和高处的峰，用的是相似的转折。' }
+  ]];
+  const cinemaByTheme = treasures.map((points, i) => i === 0 ? CINEMA_SHOTS : points.map(tr => ({
+    title:tr.name, sub:tr.text, e0:tr.eye, e1:tr.eye.map((v,j) => lerp(v,tr.xyz[j],0.2)),
+    t0:tr.xyz, t1:tr.xyz, fov:45
+  })));
   let rainRippleTimer = 0;
   let waterfallRippleTimer = 0;
   let lastHoverCheck = 0;
@@ -5245,6 +6517,10 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       waterUniforms.uFlowDir.value.set(cfg.waterFlow.dir[0], cfg.waterFlow.dir[1]).normalize();
     }
     const curSlot = themeSlots[currentTheme];
+    const { uCanvasMap, uProjEye, uProjWH, uProjZRef, uProjYBase } = curSlot.terrainMat.uniforms;
+    const projection = { uCompare: shared.uCompare, uQianliMap: uCanvasMap, uProjEye, uProjWH, uProjZRef, uProjYBase };
+    Object.assign(waterUniforms, projection);
+    Object.assign(skyUniforms, projection);
     if (curSlot?.heightTex && curSlot?.terrainMeta) {
       const m = curSlot.terrainMeta;
       waterUniforms.uHeightMap.value = curSlot.heightTex;
@@ -5279,7 +6555,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
 
   function worldToUV(x, z, y = null) {
     const cfg = THEME_CONFIGS[currentTheme];
-    if (currentTheme === 0 && cfg.proj) {
+    if (cfg.proj) {
       const pr = cfg.proj;
       const eRef = pr.eRef;
       let px = x, py = Number.isFinite(y) ? y : 2.2, pz = z;
@@ -5293,7 +6569,9 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       const sRef = (eRef[2] - pr.zRef) / Math.max(2.5, eRef[2] - pz);
       const pRefX = eRef[0] + (px - eRef[0]) * sRef;
       const pRefY = eRef[1] + (py - eRef[1]) * sRef;
-      const u = pRefX / pr.wRef + 0.5;
+      const localU = pRefX / pr.wRef + 0.5;
+      // The reconstructed section occupies only part of the full Fuchun scroll.
+      const u = currentTheme === 1 ? (6953 + localU * 4284) / 15288 : localU;
       const vGl = (pRefY - pr.yBase) / pr.hRef;
       return [clamp(u, 0.03, 0.97), clamp(1.0 - vGl, 0.05, 0.95)];
     }
@@ -5388,10 +6666,12 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     return c;
   }
 
+  const guideCurves = THEME_CONFIGS.map(({ route }) => ({
+    cEye: new THREE.CatmullRomCurve3(route.map(p => new THREE.Vector3(...p.eye))),
+    cTgt: new THREE.CatmullRomCurve3(route.map(p => new THREE.Vector3(...p.target)))
+  }));
   function sampleGuideSpline(t) {
-    const rt = THEME_CONFIGS[currentTheme].route;
-    const cEye = new THREE.CatmullRomCurve3(rt.map((p) => new THREE.Vector3(...p.eye)));
-    const cTgt = new THREE.CatmullRomCurve3(rt.map((p) => new THREE.Vector3(...p.target)));
+    const { cEye, cTgt } = guideCurves[currentTheme];
     const ct = clamp(t, 0, 1);
     return { eye: cEye.getPoint(ct), target: cTgt.getPoint(ct) };
   }
@@ -5432,6 +6712,13 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     { name: '重檐桥亭北栏', x: -5.50, y: 0.72, z: -15.88, yaw: 3.14, pitch: -0.02, radius: 1.35 },
     { name: '西岸临水小榭', x: -26.85, y: 0.27, z: -10.55, yaw: 1.25, pitch: -0.02, radius: 1.45 }
   ];
+  const seats = [QIANLI_SEATS, [
+    {name:'草堂水榭', x:7.65, y:.32, z:-11.7, yaw:-.85, pitch:.06, radius:1.65},
+    {name:'疏林望江', x:-20.8, z:-15.8, yaw:1.04, pitch:-.06, radius:1.8}
+  ], [
+    {name:'溪桥望松', x:-1.2, y:.52, z:-8.98, yaw:2.84, pitch:.65, radius:1.45},
+    {name:'山亭听瀑', x:-5.55, z:-19.3, yaw:1.41, pitch:-.28, radius:1.7}
+  ]];
   function snapTourBoatToNearestCurveT(slot) {
     const tb = slot?.tourBoat;
     if (!tb || !tb.curve) return;
@@ -5448,11 +6735,11 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     if (active) startCamBlend(0.65);
   }
   function enterSeatSpot(spotIdx) {
-    const st = currentTheme === 0 ? QIANLI_SEATS[spotIdx] : null;
+    const st = seats[currentTheme][spotIdx];
     if (!st || mode !== 'walk') return false;
     walk.seated = true;
     walk.seatName = st.name;
-    walk.x = st.x; walk.z = st.z; walk.y = st.y;
+    walk.x = st.x; walk.z = st.z; walk.y = st.y ?? sampleRealTerrainH(themeSlots[currentTheme], st.x, st.z);
     walk.vx = walk.vy = walk.vz = 0;
     let dSY = st.yaw - walk.curYaw;
     while (dSY > Math.PI) dSY -= Math.PI * 2;
@@ -5724,7 +7011,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     e.preventDefault(); fly = null;
     if (mode === 'cinema') { mode = 'free'; cinemaLastShot = -1; }
     if (mode === 'walk' || mode === 'boat') {
-      camFov = clamp(camFov + (e.deltaY > 0 ? 2.5 : -2.5), 38, 68);
+      camFov = clamp(camFov + (e.deltaY > 0 ? 2.5 : -2.5), 26, 68);
     } else if (mode === 'site') {
       orbitDist = clamp(orbitDist * (e.deltaY > 0 ? 1.09 : 0.91), 2.8, 38.0);
       const ox = orbitCenter.x + Math.sin(orbitYaw) * Math.cos(orbitPitch) * orbitDist;
@@ -6024,10 +7311,11 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       /* S1 + X2: Slow cinematic multi-shot exhibition showcase with synchronized subtitles & recitation */
       cinemaTimer += dt;
       const shotDur = 9.5;
-      const totalShots = CINEMA_SHOTS.length;
+      const shots = cinemaByTheme[currentTheme];
+      const totalShots = shots.length;
       const sIdx = Math.floor(cinemaTimer / shotDur) % totalShots;
       const u = smoothstep((cinemaTimer % shotDur) / shotDur);
-      const sh = CINEMA_SHOTS[sIdx];
+      const sh = shots[sIdx];
       if (sIdx !== cinemaLastShot) {
         cinemaLastShot = sIdx;
         callbacks.onCinemaShot?.(sIdx, sh);
@@ -7280,15 +8568,14 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     }
 
     /* N3: Pavilion "凭栏小坐" seat prompt when walking inside bridge pavilion north balcony or west water pavilion */
-    if (mode === 'walk' && currentTheme === 0 && !boatPrompt) {
+    if (mode === 'walk' && !boatPrompt) {
       if (walk.seated) {
         interactPrompt = { kind: 'stand', key: 'E', label: `起身漫步 · ${walk.seatName || '凭栏小坐'}` };
       } else {
-        for (let si = 0; si < QIANLI_SEATS.length; si++) {
-          const st = QIANLI_SEATS[si];
+        for (const [si, st] of seats[currentTheme].entries()) {
           const sd = Math.hypot(st.x - camEye.x, st.z - camEye.z);
           if (sd <= st.radius) {
-            const anchor = new THREE.Vector3(st.x, st.y + 0.52, st.z);
+            const anchor = new THREE.Vector3(st.x, (st.y ?? walk.y) + 0.52, st.z);
             anchor.project(camera);
             if (anchor.z >= -1 && anchor.z <= 1) {
               const sx = anchor.x * 0.5 + 0.5, sy = -anchor.y * 0.5 + 0.5;
@@ -7335,15 +8622,13 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       const inWaterPav = Math.hypot(walk.x + 27.15, walk.z + 10.65) <= 1.35 && walk.y <= 1.05;
       if (inBridgePav || inWaterPav) shelterAmt = 1.0;
     }
-    const treasurePins = currentTheme === 0
-      ? QIANLI_TREASURES.map((tr) => {
+    const treasurePins = treasures[currentTheme].map((tr) => {
           const v = new THREE.Vector3(...tr.xyz);
           const dist = camEye.distanceTo(v);
           v.project(camera);
           if (v.z > 1 || v.z < -1) return null;
           return [v.x * 0.5 + 0.5, -v.y * 0.5 + 0.5, dist];
-        })
-      : [];
+        });
     callbacks.onCamera?.({
       theme: currentTheme,
       mode, site: activeSite, running: guideRunning, exploded,
@@ -7467,7 +8752,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
 
   /* 4A: Adaptive Planar Reflection Throttle (skips redundant odd frames when camera is still or in standard mode) */
   function renderPlanarReflection(force = false) {
-    const canRefl = planarReflEnabled && currentTheme === 0 && camera.position.y > 0.08 && blueprintAmt < 0.85;
+    const canRefl = planarReflEnabled && camera.position.y > 0.08 && blueprintAmt < 0.85;
     waterUniforms.uHasPlanarRefl.value = canRefl ? 1.0 : 0.0;
     if (!canRefl) return;
     const camMoved = lastReflEye.distanceToSquared(camera.position) + lastReflTgt.distanceToSquared(camTarget);
@@ -7926,32 +9211,35 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       if (Number.isFinite(val)) lookSens = clamp(val, 0.35, 2.4);
       return lookSens;
     },
-    getTreasuresInfo() {
-      return currentTheme === 0 ? QIANLI_TREASURES.map((tr, idx) => ({ idx, ...tr })) : [];
+    getTreasuresInfo(theme = currentTheme) {
+      return treasures[theme].map((tr, idx) => ({ idx, ...tr }));
     },
     inspectTreasure(idx) {
-      if (currentTheme !== 0 || !QIANLI_TREASURES[idx]) return false;
-      const tr = QIANLI_TREASURES[idx];
+      const tr = treasures[currentTheme][idx];
+      if (!tr) return false;
       cleanupActiveRig(true);
       mode = 'free'; activeSite = -1; guideRunning = false;
-      startFlyTo(tr.eye, tr.target, 42, 1.15);
+      startFlyTo(tr.eye, tr.target ?? tr.xyz, 42, 1.15);
       return true;
     },
-    enterCompareView() {
-      if (currentTheme !== 0) return;
-      comparing = true;
-      const { eRef, zRef, wRef, hRef, yBase } = THEME_CONFIGS[0].proj;
+    enterCompareView(pan = 0.5) {
+      shared.uCompare.value = comparing = true;
+      const { eRef, zRef, wRef, hRef, yBase } = THEME_CONFIGS[currentTheme].proj;
       const aspect = canvas.clientWidth / canvas.clientHeight;
       const height = Math.min(hRef, wRef / aspect);
-      // Match the off-centre projection used to paint the terrain, with a centred crop.
+      const width = aspect * height;
+      // Pan the projection window, not the eye: the terrain UVs depend on eRef.
+      const x = (wRef - width) * (pan - 0.5);
+      const y = eRef[1] - yBase - hRef / 2 + (hRef - height) * (pan - 0.5);
       camera.position.set(...eRef);
       camera.rotation.set(0, 0, 0);
       camera.fov = 2 * Math.atan(height / (2 * (eRef[2] - zRef))) * 180 / Math.PI;
-      camera.setViewOffset(aspect * height, height, 0, eRef[1] - yBase - hRef / 2, aspect * height, height);
+      camera.setViewOffset(width, height, x, y, width, height);
+      return wRef / hRef > aspect;
     },
     exitCompareView() {
       if (!comparing) return;
-      comparing = false;
+      shared.uCompare.value = comparing = false;
       camera.fov = camFov;
       camera.clearViewOffset();
     },
@@ -8000,8 +9288,8 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
       boatCtrl.running = true;
       return true;
     },
-    getBoatStops() {
-      return (THEME_CONFIGS[currentTheme]?.tourBoat?.stops || []).map((s, idx) => ({ idx, name: s.name, t: s.t }));
+    getBoatStops(theme = currentTheme) {
+      return (THEME_CONFIGS[theme]?.tourBoat?.stops || []).map((s, idx) => ({ idx, name: s.name, t: s.t }));
     },
     getFiguresInfo() {
       const slot = themeSlots[currentTheme];
@@ -8121,6 +9409,7 @@ function buildLandscapeEngine(canvas, callbacks = {}) {
     worldToUV,
     capture(cb) { renderSunShadow(true); renderPlanarReflection(true); renderSceneToScreen(); if (typeof cb === 'function') cb(canvas); },
     setCameraDirect(eye, target, fov = 44) {
+      camBlend.active = false;
       fly = null; mode = 'free'; guideRunning = false;
       camEye.set(eye[0], eye[1], eye[2]); camTarget.set(target[0], target[1], target[2]);
       camFov = fov; camera.fov = fov; camera.updateProjectionMatrix();
